@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <title>Rail Runner – Driver Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+/* ══════════════════════════════════════════
+   RESET + TOKENS
+══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#1b4a86;
+  --brand-dk:#12325f;
+  --brand-lt:#eaf1f9;
+  --success:#16A34A;
+  --success-lt:#DCFCE7;
+  --danger:#DC2626;
+  --orange:#f2762e;
+  --gold:#f5b921;
+  --gold-lt:#FEF3C7;
+  --text:#111827;
+  --muted:#6B7280;
+  --border:#E5E7EB;
+  --bg:#F3F4F6;
+  --white:#fff;
+  --dark:#0b2447;
+  --dark2:#12325f;
+  --radius:16px;
+  --rsm:10px;
+  --rxs:6px;
+  --shadow:0 4px 24px rgba(0,0,0,.10);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.25);
+  font-size:16px;
+}
+html,body{
+  font-family:'Inter',sans-serif;
+  background:#0b2447;
+  color:var(--text);
+  min-height:100vh;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+
+/* ══════════════════════════════════════════
+   LEGACY SALES-SHELL STYLES (kept inert)
+   This page is the demo only — nothing below is used.
+══════════════════════════════════════════ */
+.site-header{
+  background:rgba(11,36,71,.95);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 20px;
+  position:sticky;
+  top:0;
+  z-index:200;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-icon{font-size:1.6rem}
+.brand-name{font-size:1.15rem;font-weight:900;color:#fff;letter-spacing:-.5px}
+.brand-name strong{color:var(--gold)}
+.header-badge{
+  background:var(--gold);color:#0b2447;
+  font-size:.7rem;font-weight:900;padding:5px 12px;
+  border-radius:100px;letter-spacing:.3px;
+  white-space:nowrap;
+}
+
+/* ══════════════════════════════════════════
+   HERO
+══════════════════════════════════════════ */
+.hero{
+  background:linear-gradient(160deg,#0b2447 0%,#12325f 55%,#1b4a86 100%);
+  padding:40px 20px 50px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 120%,rgba(245,185,33,.15) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(245,185,33,.15);border:1px solid rgba(245,185,33,.3);
+  color:var(--gold);font-size:.75rem;font-weight:800;
+  padding:5px 14px;border-radius:100px;letter-spacing:.4px;
+  margin-bottom:18px;text-transform:uppercase;
+}
+.hero h1{
+  font-size:2.4rem;font-weight:900;color:#fff;
+  line-height:1.1;letter-spacing:-1.5px;margin-bottom:14px;
+}
+.hero h1 span{color:var(--gold)}
+.hero-sub{
+  font-size:1rem;color:rgba(255,255,255,.72);
+  line-height:1.6;max-width:340px;margin:0 auto 28px;
+}
+.hero-cta-row{display:flex;flex-direction:column;gap:12px;align-items:center}
+.btn-hero-primary{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  background:var(--gold);color:#0b2447;
+  font-weight:900;font-size:1.05rem;
+  padding:18px 36px;border-radius:var(--rsm);border:none;
+  cursor:pointer;letter-spacing:-.2px;
+  box-shadow:0 8px 28px rgba(245,185,33,.4);
+  transition:all .2s;width:100%;max-width:320px;
+  text-decoration:none;
+}
+.btn-hero-primary:active{transform:scale(.97)}
+.btn-hero-secondary{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:transparent;color:rgba(255,255,255,.75);
+  font-weight:700;font-size:.9rem;
+  padding:13px 24px;border-radius:var(--rsm);
+  border:2px solid rgba(255,255,255,.2);cursor:pointer;
+  transition:all .2s;width:100%;max-width:320px;
+  text-decoration:none;
+}
+.btn-hero-secondary:active{border-color:rgba(255,255,255,.6)}
+.hero-social-proof{
+  margin-top:24px;display:flex;align-items:center;
+  justify-content:center;gap:6px;
+  font-size:.78rem;color:rgba(255,255,255,.5);
+}
+.stars{color:var(--gold);letter-spacing:-1px;font-size:.9rem}
+
+/* ══════════════════════════════════════════
+   PERKS STRIP
+══════════════════════════════════════════ */
+.perks{
+  background:#fff;
+  padding:28px 20px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:14px;
+}
+.perk{
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:8px;
+  background:var(--bg);border-radius:var(--rsm);
+  padding:18px 12px;
+}
+.perk-icon{font-size:2rem}
+.perk-title{font-size:.88rem;font-weight:900;color:var(--text)}
+.perk-desc{font-size:.73rem;color:var(--muted);line-height:1.45}
+
+/* ══════════════════════════════════════════
+   EARNINGS BANNER
+══════════════════════════════════════════ */
+.earn-banner{
+  background:linear-gradient(135deg,#14532D 0%,#16A34A 100%);
+  padding:32px 20px;text-align:center;
+}
+.earn-eyebrow{
+  font-size:.72rem;font-weight:800;color:rgba(255,255,255,.65);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;
+}
+.earn-amount{
+  font-size:3.4rem;font-weight:900;color:#fff;letter-spacing:-2px;
+  line-height:1;
+}
+.earn-period{font-size:.85rem;color:rgba(255,255,255,.6);margin-top:5px}
+.earn-stats{
+  display:flex;justify-content:center;gap:28px;
+  margin-top:20px;
+}
+.earn-stat{}
+.earn-stat-n{font-size:1.4rem;font-weight:900;color:#fff}
+.earn-stat-l{font-size:.68rem;color:rgba(255,255,255,.6);font-weight:700;text-transform:uppercase}
+
+/* ══════════════════════════════════════════
+   DEMO SECTION HEADER
+══════════════════════════════════════════ */
+.section-header{
+  background:#12325f;
+  padding:28px 20px 18px;
+  text-align:center;
+}
+.section-header h2{font-size:1.4rem;font-weight:900;color:#fff;margin-bottom:6px}
+.section-header p{font-size:.85rem;color:rgba(255,255,255,.6)}
+
+/* ══════════════════════════════════════════
+   PHONE FRAME
+══════════════════════════════════════════ */
+/* App shell — the demo IS the page. No header, no pitch, no chrome. */
+.phone-frame-wrapper{
+  background:#0b2447;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;
+  padding:24px 12px 28px;
+  flex:1;
+}
+.phone-frame{
+  width:375px;max-width:100%;
+  background:#0b2447;border-radius:44px;
+  padding:14px 8px 22px;
+  box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 2px #333,0 0 60px rgba(27,74,134,.15);
+}
+.phone-notch{
+  width:110px;height:24px;background:#111;
+  border-radius:0 0 18px 18px;margin:0 auto 10px;
+}
+.phone-screen{
+  background:#fff;border-radius:28px;
+  overflow:hidden;min-height:620px;position:relative;
+  display:flex;flex-direction:column;
+}
+.screen{display:none;flex-direction:column;flex:1;min-height:0;animation:fadeIn .25s ease}
+.screen.active{display:flex}
+
+/* Screen hero (login) */
+.screen-hero{
+  display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(160deg,#12325f 0%,#1b4a86 100%);
+  padding:36px 20px 28px;
+}
+.app-logo{font-size:3.2rem;margin-bottom:6px}
+.app-title{font-size:1.9rem;font-weight:900;color:#fff;letter-spacing:-1px}
+.app-subtitle{color:rgba(255,255,255,.75);font-size:.88rem}
+
+/* Screen header bar */
+.screen-hdr{
+  display:flex;align-items:center;gap:8px;
+  padding:13px 14px;border-bottom:1px solid var(--border);background:#fff;
+}
+.screen-hdr h2{font-size:1rem;font-weight:800;flex:1}
+.screen-hdr.dark-hdr{background:#111827;border-bottom:none}
+.back-btn{
+  background:var(--bg);border:none;border-radius:50%;
+  width:32px;height:32px;font-size:1.3rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--brand);flex-shrink:0;
+}
+.back-btn.light-back{background:rgba(255,255,255,.15);color:#fff}
+
+/* Screen body */
+.screen-body{
+  flex:1;padding:14px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:11px;
+}
+.screen-body.nop{padding:0;gap:0}
+.screen-body.center{align-items:center;text-align:center}
+
+/* Driver profile */
+.driver-profile-card{
+  display:flex;align-items:center;gap:12px;
+  background:var(--bg);border-radius:var(--rsm);padding:14px;
+}
+.avatar{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,#1b4a86,#12325f);
+  color:#fff;font-weight:900;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(27,74,134,.3);
+}
+.profile-name{font-weight:900;font-size:1rem}
+.profile-meta{font-size:.75rem;color:var(--muted);margin-top:2px}
+.hint{font-size:.72rem;color:var(--muted);text-align:center}
+
+/* Badges */
+.badge{
+  display:inline-block;font-size:.72rem;font-weight:800;
+  padding:3px 10px;border-radius:100px;
+  text-transform:uppercase;letter-spacing:.3px;
+}
+.badge.green{background:var(--success-lt);color:var(--success)}
+.badge.blue {background:var(--brand-lt);color:var(--brand)}
+.badge.gold {background:var(--gold-lt);color:#92400E}
+
+/* Tap buttons */
+.tap-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:var(--rsm);
+  font-family:'Inter',sans-serif;font-weight:800;
+  letter-spacing:.4px;cursor:pointer;
+  transition:all .15s;text-transform:uppercase;
+  user-select:none;-webkit-user-select:none;
+}
+.tap-btn:active{transform:scale(.97)}
+.tap-btn.primary{background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(27,74,134,.30)}
+.tap-btn.primary:hover{background:var(--brand-dk)}
+.tap-btn.gold-btn{background:var(--gold);color:#0b2447;box-shadow:0 4px 14px rgba(245,185,33,.35)}
+.tap-btn.success{background:var(--success);color:#fff;box-shadow:0 4px 14px rgba(22,163,74,.30)}
+.tap-btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.tap-btn.xl{padding:17px 20px;font-size:1rem;min-height:58px}
+.tap-btn.lg{padding:13px 16px;font-size:.9rem;min-height:50px}
+.tap-btn.full{width:100%}
+
+/* Info blocks */
+.info-block{background:var(--bg);border-radius:var(--rsm);overflow:hidden}
+.info-row{display:flex;align-items:center;padding:10px 14px;gap:8px;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.ilabel{font-size:.76rem;color:var(--muted);font-weight:700;min-width:88px;flex-shrink:0}
+.ival{font-size:.88rem;font-weight:600;flex:1}
+.mono{font-family:'SF Mono','Courier New',monospace;font-weight:700}
+
+/* Load cards */
+.load-card{
+  background:#fff;border:2px solid var(--border);
+  border-radius:var(--radius);padding:13px;
+  margin:10px;cursor:pointer;transition:all .2s;
+  display:flex;flex-direction:column;gap:9px;
+}
+.load-card.featured{
+  border-color:var(--brand);
+  box-shadow:0 0 0 3px var(--brand-lt),0 4px 16px rgba(27,74,134,.12);
+}
+.load-card:active{transform:scale(.98);border-color:var(--brand)}
+.load-card.taken{opacity:.5;pointer-events:none;filter:grayscale(.4)}
+.load-card.taken .lpay{color:var(--muted)}
+.load-card.selected{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.load-top{display:flex;align-items:center;justify-content:space-between}
+.ltype{
+  font-size:.72rem;font-weight:900;padding:4px 10px;
+  border-radius:6px;text-transform:uppercase;letter-spacing:1px;
+}
+.ltype.live{background:var(--success-lt);color:var(--success)}
+.ltype.drop{background:var(--gold-lt);color:#92400E}
+.lpay{font-size:1.5rem;font-weight:900;color:var(--success)}
+.route{display:flex;flex-direction:column;gap:3px}
+.rpt{display:flex;align-items:center;gap:7px;font-size:.83rem;font-weight:500}
+.rline{width:2px;height:10px;background:var(--border);margin-left:9px}
+.load-meta{display:flex;gap:10px;font-size:.76rem;color:var(--muted);flex-wrap:wrap}
+
+/* Featured "hot" label */
+.hot-tag{
+  background:linear-gradient(90deg,#DC2626,#f2762e);
+  color:#fff;font-size:.62rem;font-weight:900;
+  padding:2px 8px;border-radius:4px;letter-spacing:.5px;
+  text-transform:uppercase;
+}
+
+/* Mini map */
+.mini-map{
+  background:linear-gradient(135deg,#D4EFC1,#E8F5E0);
+  border-radius:var(--rsm);height:100px;position:relative;overflow:hidden;
+}
+.mm-road{position:absolute;top:50%;left:0;right:0;height:8px;background:#fff;transform:translateY(-50%)}
+.mm-pin{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-size:.95rem;display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.mm-pin span{font-size:.55rem;font-weight:800;background:rgba(255,255,255,.9);padding:1px 4px;border-radius:3px;white-space:nowrap}
+.mm-truck{
+  position:absolute;top:50%;font-size:1.1rem;
+  transform:translateY(-50%);left:14%;
+  animation:truckNav 3s linear infinite;z-index:2;
+}
+.mm-caption{
+  position:absolute;bottom:5px;left:50%;transform:translateX(-50%);
+  font-size:.65rem;color:#555;background:rgba(255,255,255,.9);
+  padding:2px 8px;border-radius:100px;white-space:nowrap;
+}
+
+/* Terminal */
+.big-icon{font-size:3.5rem}
+.arrive-name{font-size:1.1rem;font-weight:800;margin-top:4px}
+.arrive-sub{font-size:.82rem;color:var(--muted);margin-bottom:8px}
+.checklist{
+  background:var(--success-lt);border-radius:var(--rsm);
+  padding:14px;width:100%;display:flex;flex-direction:column;gap:8px;
+}
+.check-row{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.88rem}
+.ck{font-size:1rem}
+
+/* Scan */
+.scan-screen{background:#111827;display:flex;flex-direction:column;flex:1}
+.viewfinder{
+  position:relative;flex:1;min-height:280px;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.vf-dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.vf-frame{position:absolute;width:250px;height:120px;z-index:2}
+.vfc{position:absolute;width:22px;height:22px;border-color:var(--gold);border-style:solid}
+.vfc.tl{top:0;left:0;border-width:4px 0 0 4px;border-radius:4px 0 0 0}
+.vfc.tr{top:0;right:0;border-width:4px 4px 0 0;border-radius:0 4px 0 0}
+.vfc.bl{bottom:0;left:0;border-width:0 0 4px 4px;border-radius:0 0 0 4px}
+.vfc.br{bottom:0;right:0;border-width:0 4px 4px 0;border-radius:0 0 4px 0}
+.vf-laser{
+  position:absolute;left:calc(50% - 125px);width:250px;height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  z-index:3;top:40%;opacity:0;transition:opacity .3s;
+  box-shadow:0 0 10px var(--gold);
+}
+.vf-laser.on{opacity:1;animation:laserScan 1.1s ease-in-out infinite}
+.vf-hint{
+  position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.65);font-size:.73rem;text-align:center;
+  white-space:nowrap;z-index:4;
+}
+.vf-container-sim{position:absolute;z-index:1;width:260px}
+.sim-box{
+  background:linear-gradient(180deg,#2563EB,#1b4a86);
+  border-radius:4px;width:260px;height:95px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;border:3px solid #12325f;
+}
+.sim-ribs{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent 28px,rgba(0,0,0,.15) 28px,rgba(0,0,0,.15) 30px);
+}
+.sim-num{
+  font-family:'SF Mono','Courier New',monospace;font-size:1.05rem;
+  font-weight:900;color:#fff;letter-spacing:2px;z-index:1;
+  text-shadow:0 2px 4px rgba(0,0,0,.5);
+  background:rgba(0,0,0,.35);padding:3px 10px;border-radius:4px;
+}
+.sim-logo{font-size:.65rem;font-weight:900;color:rgba(255,255,255,.6);z-index:1;margin-top:4px;letter-spacing:2px}
+.scan-flash{position:absolute;inset:0;background:#fff;z-index:10;animation:none;opacity:0}
+.scan-flash.flash{animation:flashAnim .3s ease forwards}
+.scan-controls{padding:14px;background:#111827}
+.scan-steps{display:flex;gap:8px;margin-bottom:10px}
+.scan-step{
+  flex:1;text-align:center;padding:7px;border-radius:var(--rxs);
+  font-size:.75rem;font-weight:700;
+  background:rgba(255,255,255,.1);color:rgba(255,255,255,.5);
+}
+.scan-step.active{background:rgba(255,255,255,.2);color:var(--gold)}
+
+/* Scan result */
+.scan-ok-banner{
+  display:flex;align-items:center;gap:10px;
+  background:var(--success-lt);color:var(--success);
+  font-weight:700;padding:12px 14px;border-radius:var(--rsm);
+}
+.scan-ok-icon{font-size:1.4rem}
+.auto-field{display:flex;align-items:center;gap:6px;flex:1}
+.auto-tag{
+  font-size:.6rem;font-weight:900;background:var(--success);
+  color:#fff;padding:2px 6px;border-radius:4px;letter-spacing:.4px;
+}
+.dmg-btn{
+  flex:1;padding:8px;border-radius:var(--rxs);border:2px solid var(--border);
+  background:var(--bg);font-family:'Inter',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .15s;
+}
+.dmg-btn.active{border-color:var(--success);background:var(--success-lt);color:var(--success)}
+.confirm-note{text-align:center;font-weight:600;color:var(--muted);font-size:.88rem}
+
+/* Transit */
+.status-banner{padding:10px 14px;border-radius:var(--rsm);font-weight:700;font-size:.85rem}
+.blue-banner{background:var(--brand-lt);color:var(--brand)}
+.green-banner{background:var(--success-lt);color:var(--success)}
+.pulse-badge{animation:pulseBadge 1.5s ease-in-out infinite}
+.transit-map{
+  background:linear-gradient(135deg,#D4EFC1,#C3E6A8);
+  border-radius:var(--rsm);height:80px;position:relative;overflow:hidden;
+}
+.transit-road{position:absolute;top:50%;left:0;right:0;height:10px;background:rgba(255,255,255,.8);transform:translateY(-50%)}
+.transit-label{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-size:.6rem;font-weight:800;color:#333;
+  background:rgba(255,255,255,.85);padding:2px 5px;border-radius:4px;
+}
+.transit-truck{
+  position:absolute;font-size:1.3rem;top:50%;left:8%;
+  transform:translateY(-50%) scaleX(1);   /* faces right = toward destination */
+  transition:left .25s linear;z-index:2;
+}
+.transit-truck.flip{transform:translateY(-50%) scaleX(-1)}
+.eta-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
+  background:var(--border);border:1px solid var(--border);border-radius:var(--rsm);overflow:hidden;
+}
+.eta-cell{background:#fff;padding:10px 12px;text-align:center}
+.eta-val{font-size:1rem;font-weight:900}
+.eta-lbl{font-size:.65rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-top:2px}
+
+/* Signer + typed signature */
+.signer-input{
+  flex:1;border:1.5px solid var(--border);border-radius:8px;
+  padding:9px 12px;font:600 .9rem Inter,sans-serif;color:#111;
+}
+.signer-input:focus{outline:none;border-color:var(--brand)}
+.sig-pad{
+  border:2px dashed var(--border);border-radius:10px;background:#fff;
+  min-height:64px;display:flex;align-items:center;justify-content:center;
+  font-family:'Segoe Script','Brush Script MT',cursive;
+  font-size:1.5rem;color:#1b4a86;padding:8px;
+}
+.sig-pad.signed{border-style:solid;border-color:var(--success)}
+.sig-pad #sig-text{color:#9CA3AF;font-family:Inter,sans-serif;font-size:.8rem;font-weight:600}
+.sig-pad.signed #sig-text{color:#1b4a86;font-family:'Segoe Script','Brush Script MT',cursive;font-size:1.5rem}
+
+/* Delivery / POD */
+.pod-section{width:100%;text-align:left}
+.pod-label{font-size:.82rem;font-weight:800;margin-bottom:6px}
+.pod-zone{
+  width:100%;height:110px;background:var(--bg);
+  border:3px dashed var(--border);border-radius:var(--rsm);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  cursor:pointer;transition:all .2s;
+}
+.pod-zone:active{border-color:var(--brand);background:var(--brand-lt)}
+.pod-cam{font-size:1.9rem}
+.pod-hint{font-size:.75rem;color:var(--muted);font-weight:700}
+.pod-zone.captured{background:var(--success-lt);border-color:var(--success);border-style:solid}
+
+/* Complete */
+.complete-screen{gap:12px;padding:20px 14px;background:linear-gradient(180deg,#fff 0%,#f0fdf4 100%)}
+.big-check{font-size:3.8rem;animation:popIn .5s ease}
+.complete-title{font-size:1.5rem;font-weight:900}
+.complete-sub{color:var(--muted);font-size:.88rem}
+.summary-card{
+  width:100%;background:#fff;border:2px solid var(--success-lt);
+  border-radius:var(--rsm);padding:14px;
+  box-shadow:0 4px 20px rgba(22,163,74,.08);
+}
+.sum-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;font-size:.85rem;border-bottom:1px solid var(--border);
+}
+.sum-row:last-child{border-bottom:none}
+.sum-row span:first-child{color:var(--muted)}
+.sum-row span:last-child{font-weight:800}
+.green-text{color:var(--success);font-size:1.1rem;font-weight:900}
+.next-load-hint{
+  background:var(--gold-lt);border-radius:var(--rsm);
+  padding:10px 12px;font-size:.78rem;font-weight:700;
+  color:#92400E;text-align:center;width:100%;
+}
+
+/* Step dots */
+.step-dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .2s}
+.dot.active{background:var(--gold);width:22px;border-radius:4px}
+.dot.done{background:rgba(22,163,74,.7)}
+
+/* Step pills */
+.step-pills-wrap{margin-top:14px;width:375px;max-width:100%;overflow-x:auto;padding-bottom:4px}
+.step-pills{display:flex;gap:5px;padding:0 4px}
+.pill{
+  flex-shrink:0;padding:5px 11px;border-radius:100px;
+  font-size:.68rem;font-weight:800;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.5);
+  letter-spacing:.2px;transition:all .2s;
+}
+.pill.active{background:var(--gold);color:#0b2447}
+.pill.done{background:rgba(22,163,74,.8);color:#fff}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(12px);
+  background:#111827;color:#fff;
+  padding:11px 22px;border-radius:100px;
+  font-size:.85rem;font-weight:700;
+  opacity:0;pointer-events:none;
+  transition:all .3s;z-index:9999;
+  white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ══════════════════════════════════════════
+   TESTIMONIALS
+══════════════════════════════════════════ */
+.testimonials{
+  background:#12325f;
+  padding:36px 20px;
+}
+.testimonials h2{
+  font-size:1.2rem;font-weight:900;color:#fff;
+  text-align:center;margin-bottom:20px;
+}
+.testi-grid{display:flex;flex-direction:column;gap:14px}
+.testi-card{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--rsm);padding:16px;
+}
+.testi-stars{color:var(--gold);font-size:.95rem;margin-bottom:6px}
+.testi-text{font-size:.84rem;color:rgba(255,255,255,.85);line-height:1.55;margin-bottom:10px}
+.testi-author{display:flex;align-items:center;gap:9px}
+.testi-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,#1b4a86,#12325f);
+  color:#fff;font-weight:900;font-size:.75rem;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.testi-name{font-size:.8rem;font-weight:800;color:#fff}
+.testi-role{font-size:.7rem;color:rgba(255,255,255,.5)}
+
+/* ══════════════════════════════════════════
+   HOW IT WORKS
+══════════════════════════════════════════ */
+.hiw{background:#fff;padding:36px 20px}
+.hiw h2{font-size:1.2rem;font-weight:900;text-align:center;margin-bottom:22px}
+.hiw-steps{display:flex;flex-direction:column;gap:16px}
+.hiw-step{display:flex;align-items:flex-start;gap:14px}
+.hiw-num{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--brand),var(--brand-dk));
+  color:#fff;font-weight:900;font-size:.9rem;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;box-shadow:0 4px 12px rgba(27,74,134,.25);
+}
+.hiw-content{}
+.hiw-title{font-weight:800;font-size:.95rem;margin-bottom:3px}
+.hiw-desc{font-size:.8rem;color:var(--muted);line-height:1.5}
+
+/* ══════════════════════════════════════════
+   JOIN CTA
+══════════════════════════════════════════ */
+.join-cta{
+  background:linear-gradient(160deg,#0b2447 0%,#12325f 60%,#1b4a86 100%);
+  padding:44px 20px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.join-cta::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 100%,rgba(245,185,33,.2) 0%,transparent 60%);
+  pointer-events:none;
+}
+.join-cta h2{font-size:1.7rem;font-weight:900;color:#fff;line-height:1.15;margin-bottom:10px}
+.join-cta p{font-size:.9rem;color:rgba(255,255,255,.65);margin-bottom:24px;max-width:320px;margin-left:auto;margin-right:auto}
+.join-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  background:var(--gold);color:#0b2447;
+  font-weight:900;font-size:1.1rem;
+  padding:20px 36px;border-radius:var(--rsm);border:none;
+  cursor:pointer;width:100%;max-width:340px;margin:0 auto;
+  box-shadow:0 8px 28px rgba(245,185,33,.4);
+  transition:all .2s;text-decoration:none;
+}
+.join-btn:active{transform:scale(.97)}
+.join-fine{font-size:.72rem;color:rgba(255,255,255,.35);margin-top:14px}
+
+/* ══════════════════════════════════════════
+   EQUIPMENT GUIDE (boxes + chassis)
+══════════════════════════════════════════ */{display:flex;gap:6px;padding:9px;background:#fff;border-bottom:1px solid var(--border)}
+
+/* Fit check bar — pinned above the tab bar */{
+  padding:9px 10px;background:#fff;
+  border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:6px;
+}
+
+/* ══════════════════════════════════════════
+   APP BOTTOM NAV (inside phone)
+══════════════════════════════════════════ */
+.app-tabbar{
+  display:flex;background:#fff;
+  border-top:1px solid var(--border);
+  padding:6px 4px 8px;gap:2px;
+  position:relative;z-index:20;
+}
+.atab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:none;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:1.1rem;line-height:1;
+  padding:6px 2px;border-radius:10px;
+  color:#9CA3AF;transition:all .15s;
+}
+.atab span{font-size:.58rem;font-weight:800;letter-spacing:.2px;margin-top:1px}
+.atab.active{color:var(--brand);background:var(--brand-lt)}
+.atab.sos.active{color:var(--danger);background:#FEE2E2}
+
+/* ══════════════════════════════════════════
+   RESCUE / SOS NETWORK
+══════════════════════════════════════════ */
+.sos-hero{
+  background:linear-gradient(135deg,#7F1D1D 0%,#DC2626 100%);
+  border-radius:var(--rsm);padding:14px;color:#fff;
+  display:flex;align-items:center;gap:12px;
+}
+.sos-pulse{
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;
+  animation:sosPulse 1.4s ease-in-out infinite;
+}
+  0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}
+  50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}
+.sos-title{font-size:.95rem;font-weight:900;letter-spacing:-.2px}
+.sos-sub{font-size:.71rem;opacity:.88;margin-top:2px;line-height:1.4}
+
+.rescue-card{
+  border:2px solid var(--border);border-radius:var(--radius);
+  padding:12px;margin:8px 10px;background:#fff;
+  display:flex;flex-direction:column;gap:8px;transition:all .2s;
+}
+.rescue-card.urgent{border-color:#FCA5A5;background:#FEF2F2}
+.rescue-card.claimed{border-color:var(--success);background:var(--success-lt)}
+.rescue-top{display:flex;align-items:center;gap:9px}
+.rescue-em{font-size:1.5rem;line-height:1}
+.rescue-who{flex:1;min-width:0}
+.rescue-name{font-size:.85rem;font-weight:900}
+.rescue-reason{font-size:.68rem;color:var(--danger);font-weight:800;margin-top:1px}
+.rescue-card.claimed .rescue-reason{color:var(--success)}
+.rescue-bonus{font-size:1rem;font-weight:900;color:var(--success);white-space:nowrap;text-align:right}
+.rescue-bonus small{display:block;font-size:.52rem;color:var(--muted);font-weight:800;letter-spacing:.3px}
+.rescue-route{font-size:.75rem;color:#4B5563;line-height:1.45}
+.rescue-timer{
+  font-size:.66rem;font-weight:800;color:#92400E;
+  background:var(--gold-lt);padding:3px 8px;border-radius:100px;
+  align-self:flex-start;
+}
+
+/* Rescue math: load + bonus = total */
+.rescue-math{
+  background:var(--bg);border-radius:var(--rxs);
+  padding:9px 10px;display:flex;flex-direction:column;gap:5px;
+}
+.rm-line{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-weight:700}
+.rm-line span:last-child{color:var(--text);font-weight:800}
+.rm-line.bonus span:last-child{color:var(--success)}
+.rm-total{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-top:1px dashed var(--border);padding-top:6px;margin-top:1px;
+  font-size:.8rem;font-weight:900;color:var(--text);
+}
+.rm-total span:last-child{color:var(--success);font-size:1.05rem;letter-spacing:-.4px}
+
+/* ══════════════════════════════════════════
+   PER-LOAD INSURANCE (rental-car style)
+══════════════════════════════════════════ */
+.ins-card{
+  background:linear-gradient(135deg,#F0F9FF 0%,#E0F2FE 100%);
+  border:2px solid #BAE6FD;border-radius:var(--rsm);
+  padding:12px;display:flex;flex-direction:column;gap:9px;
+}
+.ins-top{display:flex;align-items:center;gap:10px}
+.ins-ic{font-size:1.35rem;line-height:1}
+.ins-t{flex:1;min-width:0}
+.ins-title{font-size:.84rem;font-weight:900;color:#075985}
+.ins-sub{font-size:.66rem;color:#0369A1;margin-top:2px;line-height:1.35}
+.ins-price{
+  font-size:.95rem;font-weight:900;color:#075985;
+  white-space:nowrap;text-align:right;
+}
+.ins-price small{display:block;font-size:.53rem;font-weight:800;color:#0369A1;letter-spacing:.3px}
+.ins-toggle{
+  width:100%;padding:9px;border-radius:var(--rxs);
+  border:2px solid #0284C7;background:#fff;color:#0284C7;
+  font-family:'Inter',sans-serif;font-size:.76rem;font-weight:900;
+  cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:.4px;
+}
+.ins-toggle.on{background:#0284C7;color:#fff}
+.ins-toggle:active{transform:scale(.98)}
+.ins-bullets{display:flex;flex-direction:column;gap:3px}
+.ins-bullet{font-size:.64rem;color:#0369A1;font-weight:700;display:flex;gap:5px;align-items:flex-start;line-height:1.4}
+.ins-bullet i{font-style:normal;color:#0284C7}
+.ins-off-note{
+  font-size:.63rem;color:#B45309;background:#FEF3C7;
+  padding:6px 9px;border-radius:var(--rxs);font-weight:700;
+  line-height:1.4;text-align:center;
+}
+.claim-btn{
+  width:100%;padding:11px;border:none;border-radius:var(--rxs);
+  background:var(--danger);color:#fff;
+  font-family:'Inter',sans-serif;font-weight:900;font-size:.82rem;
+  letter-spacing:.4px;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 3px 12px rgba(220,38,38,.3);transition:all .15s;
+}
+.claim-btn:active{transform:scale(.97)}
+.claim-btn.done{
+  background:var(--success);box-shadow:none;cursor:default;
+}
+
+/* ══════════════════════════════════════════
+   PAY BREAKDOWN
+══════════════════════════════════════════ */
+.seg{display:flex;gap:5px;background:var(--bg);padding:4px;border-radius:100px}
+.seg-btn{
+  flex:1;padding:8px 6px;border:none;border-radius:100px;background:none;
+  font-family:'Inter',sans-serif;font-size:.74rem;font-weight:800;
+  color:var(--muted);cursor:pointer;transition:all .15s;
+}
+.seg-btn.active{background:#fff;color:var(--brand);box-shadow:0 1px 5px rgba(0,0,0,.1)}
+
+.pay-total{
+  background:linear-gradient(135deg,#14532D 0%,#16A34A 100%);
+  border-radius:var(--rsm);padding:16px;text-align:center;color:#fff;
+}
+.pay-total-lbl{font-size:.64rem;font-weight:800;opacity:.82;text-transform:uppercase;letter-spacing:.6px}
+.pay-total-val{font-size:2.15rem;font-weight:900;letter-spacing:-1.2px;line-height:1.1;margin-top:2px}
+.pay-total-note{font-size:.67rem;opacity:.82;margin-top:3px}
+
+.pay-card{background:#fff;border:2px solid var(--border);border-radius:var(--rsm);padding:4px 12px}
+.pay-line{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  padding:9px 0;border-bottom:1px dashed var(--border);
+}
+.pay-line:last-child{border-bottom:none}
+.pay-line-l{display:flex;flex-direction:column;min-width:0}
+.pay-line-name{font-size:.8rem;font-weight:800}
+.pay-line-desc{font-size:.64rem;color:var(--muted);margin-top:1px}
+.pay-line-amt{font-size:.85rem;font-weight:900;white-space:nowrap}
+.pay-line-amt.neg{color:var(--danger)}
+.pay-line-amt.pos{color:var(--success)}
+
+.pay-sum{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 13px;background:var(--brand-lt);border-radius:var(--rsm);
+  font-size:.9rem;font-weight:900;color:var(--brand);
+}
+.payout-card{
+  display:flex;align-items:center;gap:10px;
+  border:2px solid var(--success-lt);border-radius:var(--rsm);
+  padding:11px;background:#fff;
+}
+.payout-ic{font-size:1.35rem;line-height:1}
+.payout-t{flex:1}
+.payout-lbl{font-size:.6rem;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.payout-val{font-size:.9rem;font-weight:900;margin-top:1px}
+.payout-sub{font-size:.64rem;color:var(--muted);margin-top:1px}
+
+.week-row{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 0;border-bottom:1px solid var(--border);
+}
+.week-row:last-child{border-bottom:none}
+.week-ic{font-size:1rem}
+.week-t{flex:1;min-width:0}
+.week-name{font-size:.78rem;font-weight:800}
+.week-desc{font-size:.64rem;color:var(--muted)}
+.week-amt{font-size:.82rem;font-weight:900;color:var(--success)}
+.week-amt.pending{color:var(--orange)}
+.pay-note{
+  font-size:.68rem;color:var(--muted);text-align:center;line-height:1.5;
+}
+
+/* ══════════════════════════════════════════
+   RESCUE NETWORK FEATURE (landing)
+══════════════════════════════════════════ */
+.rescue-feature{
+  background:linear-gradient(170deg,#1A0A0A 0%,#3B0D0D 55%,#7F1D1D 100%);
+  padding:40px 20px;text-align:center;
+}
+.rf-badge{
+  display:inline-block;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,120,120,.35);color:#FCA5A5;
+  font-size:.68rem;font-weight:900;padding:5px 14px;
+  border-radius:100px;letter-spacing:1px;margin-bottom:16px;
+}
+.rescue-feature h2{
+  font-size:1.7rem;font-weight:900;color:#fff;
+  line-height:1.15;letter-spacing:-.8px;margin-bottom:12px;
+}
+.rescue-feature h2 span{color:#FCA5A5}
+.rf-lead{
+  font-size:.88rem;color:rgba(255,255,255,.7);
+  line-height:1.6;max-width:400px;margin:0 auto 24px;
+}
+.rf-lead em{color:#FCA5A5;font-style:normal;font-weight:800}
+.rf-grid{display:grid;grid-template-columns:1fr;gap:11px;text-align:left}
+.rf-card{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--rsm);padding:15px;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.rf-icon{font-size:1.5rem;line-height:1;flex-shrink:0}
+.rf-title{font-size:.9rem;font-weight:900;color:#fff;margin-bottom:3px}
+.rf-desc{font-size:.76rem;color:rgba(255,255,255,.65);line-height:1.5}
+.rf-desc strong{color:#FCA5A5}
+.rf-stats{
+  display:flex;justify-content:center;gap:24px;
+  margin-top:24px;padding-top:20px;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.rf-stat-n{font-size:1.3rem;font-weight:900;color:#FCA5A5}
+.rf-stat-l{font-size:.62rem;color:rgba(255,255,255,.5);font-weight:700;text-transform:uppercase;margin-top:2px}
+
+/* ══════════════════════════════════════════
+   PAY BREAKDOWN FEATURE (landing)
+══════════════════════════════════════════ */
+.pay-feature{
+  background:#fff;padding:40px 20px;text-align:center;
+}
+.pf-badge{
+  display:inline-block;background:var(--success-lt);color:var(--success);
+  font-size:.68rem;font-weight:900;padding:5px 14px;
+  border-radius:100px;letter-spacing:1px;margin-bottom:16px;
+}
+.pay-feature h2{
+  font-size:1.7rem;font-weight:900;color:var(--text);
+  line-height:1.15;letter-spacing:-.8px;margin-bottom:12px;
+}
+.pay-feature h2 span{color:var(--success)}
+.pf-lead{
+  font-size:.88rem;color:var(--muted);
+  line-height:1.6;max-width:400px;margin:0 auto 24px;
+}
+.pf-receipt{
+  background:var(--bg);border:2px solid var(--border);
+  border-radius:var(--radius);padding:16px;text-align:left;
+  max-width:420px;margin:0 auto;
+}
+.pf-receipt-hdr{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding-bottom:12px;border-bottom:2px solid var(--border);
+  font-size:.8rem;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;
+}
+.pf-receipt-total{font-size:1.5rem;font-weight:900;color:var(--success);text-transform:none;letter-spacing:-.5px}
+.pf-line{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:9px 0;border-bottom:1px dashed var(--border);
+  font-size:.79rem;color:#4B5563;font-weight:600;
+}
+.pf-line .pos{color:var(--success);font-weight:900;white-space:nowrap}
+.pf-line .neg{color:var(--muted);font-weight:900;white-space:nowrap}
+.pf-line-total{
+  border-bottom:none;border-top:2px solid var(--border);
+  margin-top:2px;padding-top:11px;
+  font-size:.92rem;font-weight:900;color:var(--text);
+}
+.pf-receipt-foot{
+  margin-top:12px;padding-top:11px;border-top:1px solid var(--border);
+  font-size:.72rem;color:var(--muted);font-weight:700;text-align:center;
+}
+.pf-points{
+  max-width:420px;margin:20px auto 0;
+  display:flex;flex-direction:column;gap:11px;text-align:left;
+}
+.pf-point{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:var(--muted);line-height:1.5}
+.pf-point span{
+  color:var(--success);font-weight:900;font-size:.95rem;
+  flex-shrink:0;line-height:1.35;
+}
+.pf-point strong{color:var(--text);font-weight:800}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer{
+  background:#050D1A;padding:20px;text-align:center;
+  font-size:.72rem;color:rgba(255,255,255,.3);
+  border-top:1px solid rgba(255,255,255,.05);
+}from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}0%{top:28%}50%{top:62%}100%{top:28%}0%{left:14%}100%{left:72%}0%{left:8%}100%{left:82%}0%,100%{opacity:1}50%{opacity:.5}0%{opacity:.9}100%{opacity:0}from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}0%,100%{box-shadow:0 8px 28px rgba(245,185,33,.4)}50%{box-shadow:0 8px 40px rgba(245,185,33,.7)}
+  .perks{grid-template-columns:repeat(4,1fr)}
+  .testi-grid{flex-direction:row;flex-wrap:wrap}
+  .testi-card{flex:1;min-width:200px}
+  .hero h1{font-size:3rem}
+  .hero-cta-row{flex-direction:row;justify-content:center}
+  .btn-hero-primary,.btn-hero-secondary{width:auto}
+
+/* Login screen: branded area grows, card + big tap sit at the bottom */
+#d-login .screen-body{justify-content:flex-start;gap:14px}
+  html,body{background:#fff}
+  .phone-frame-wrapper{display:block;justify-content:flex-start;min-height:0;padding:0;background:#fff}
+  .phone-frame{width:100%;max-width:100%;background:#fff;border-radius:0;padding:0;box-shadow:none}
+  .phone-notch{display:none}
+  .phone-screen{border-radius:0;min-height:100vh;min-height:100dvh}
+
+/* ── Manual view toggle (backup if auto device detection isn't what you want) ── */
+.view-toggle{
+  position:fixed;top:10px;right:10px;z-index:9999;
+  background:rgba(11,36,71,.78);color:#fff;
+  border:1px solid rgba(255,255,255,.28);border-radius:999px;
+  padding:6px 13px;font:600 .72rem Inter,sans-serif;letter-spacing:.02em;
+  cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.view-toggle:active{transform:scale(.96)}
+
+/* FORCE PHONE — full-screen app on any device */
+body.force-phone{background:#fff}
+body.force-phone .phone-frame-wrapper{display:block;min-height:0;padding:0;background:#fff}
+body.force-phone .phone-frame{width:100%;max-width:100%;background:#fff;border-radius:0;padding:0;box-shadow:none}
+body.force-phone .phone-notch{display:none}
+body.force-phone .phone-screen{border-radius:0;min-height:100vh;min-height:100dvh}
+
+/* FORCE DESKTOP — centered phone mockup on any device */
+body.force-desktop{background:#0b2447}
+body.force-desktop .phone-frame-wrapper{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px 12px 28px;background:#0b2447}
+body.force-desktop .phone-frame{width:375px;background:#0b2447;border-radius:44px;padding:14px 8px 22px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 2px #333,0 0 60px rgba(27,74,134,.15)}
+body.force-desktop .phone-notch{display:block;width:110px;height:24px;background:#111;border-radius:0 0 18px 18px;margin:0 auto 10px}
+body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
+</head>
+<body>
+
+<!-- ══════════════════════ THE DEMO (only content on this page) ══════════════════════ -->
+<main class="phone-frame-wrapper">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-screen" id="driver-screen">
+
+      <!-- ── LOGIN ── -->
+      <div class="screen active" id="d-login">
+        <div class="screen-hero">
+          <div class="app-logo">🚂</div>
+          <h1 class="app-title">Rail Runner</h1>
+          <p class="app-subtitle">Drayage Made Simple</p>
+        </div>
+        <div class="screen-body">
+          <div class="driver-profile-card">
+            <div class="avatar">DP</div>
+            <div>
+              <div class="profile-name">Daniel Porter</div>
+              <div class="profile-meta">CDL-A &nbsp;·&nbsp; Truck #4712 &nbsp;·&nbsp; Atlanta, GA</div>
+            </div>
+          </div>
+          <button class="tap-btn gold-btn xl full" onclick="DS('d-loads')">
+            👆 TAP TO LOG IN
+          </button>
+          <p class="hint">Tap the big buttons — see how easy it is</p>
+        </div>
+      </div>
+
+      <!-- ── LOAD BOARD ── -->
+      <div class="screen" id="d-loads">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-login')">‹</button>
+          <h2>Your Loads Today</h2>
+          <span class="badge green">5 Ready</span>
+        </div>
+        <div class="screen-body nop">
+
+          <!-- Rescue network strip -->
+          <div style="padding:10px 10px 0">
+            <div class="sos-hero" style="cursor:pointer" onclick="appTab('rescue')">
+              <div class="sos-pulse">🆘</div>
+              <div style="flex:1">
+                <div class="sos-title">2 Rescue Loads Available</div>
+                <div class="sos-sub">Another driver needs help — claim it and earn a bonus</div>
+              </div>
+              <div style="font-size:1.1rem;opacity:.8">›</div>
+            </div>
+          </div>
+
+          <div class="load-card featured" id="lc-featured" onclick="selectLoad('lc-featured','d-detail')">
+            <div class="load-top">
+              <span class="ltype live">LIVE</span>
+              <span class="lpay">$587.97</span>
+            </div>
+            <div style="margin-bottom:2px"><span class="hot-tag">🔥 HOT LOAD</span></div>
+            <div class="route">
+              <div class="rpt"><span>🔵</span><span>CSX Hulsey Yard – 1950 Main St NE, Atlanta, GA 30374</span></div>
+              <div class="rline"></div>
+              <div class="rpt"><span>🔴</span><span>Walmart DC – 1700 GA-155 N, McDonough, GA 30252</span></div>
+            </div>
+            <div class="load-meta"><span>📦 40' Container</span><span>📍 38 mi</span><span>⏱ ~55 min</span></div>
+          </div>
+
+          <div class="load-card" id="lc-2" onclick="selectLoad('lc-2','d-detail')">
+            <div class="load-top">
+              <span class="ltype drop">DROP</span>
+              <span class="lpay">$412.50</span>
+            </div>
+            <div class="route">
+              <div class="rpt"><span>🔵</span><span>NS Inman Yard – 1500 Memorial Dr SE, Atlanta, GA 30317</span></div>
+              <div class="rline"></div>
+              <div class="rpt"><span>🔴</span><span>Amazon FC – 400 Lakeside Way, Hampton, GA 30228</span></div>
+            </div>
+            <div class="load-meta"><span>📦 20' Container</span><span>📍 14 mi</span><span>⏱ ~35 min</span></div>
+          </div>
+
+          <div class="load-card" id="lc-3" onclick="selectLoad('lc-3','d-detail')">
+            <div class="load-top">
+              <span class="ltype live">LIVE</span>
+              <span class="lpay">$463.75</span>
+            </div>
+            <div class="route">
+              <div class="rpt"><span>🔵</span><span>CSX Hulsey Yard – 1950 Main St NE, Atlanta, GA 30374</span></div>
+              <div class="rline"></div>
+              <div class="rpt"><span>🔴</span><span>Home Depot DC – 4800 Gulfstream Rd, Savannah, GA 31408</span></div>
+            </div>
+            <div class="load-meta"><span>📦 40' Container</span><span>📍 19 mi</span><span>⏱ ~48 min</span></div>
+          </div>
+
+          <div class="load-card" id="lc-4" onclick="selectLoad('lc-4','d-detail')">
+            <div class="load-top">
+              <span class="ltype drop">DROP</span>
+              <span class="lpay">$694.20</span>
+            </div>
+            <div class="route">
+              <div class="rpt"><span>🔵</span><span>NS Inman Yard – 1500 Memorial Dr SE, Atlanta, GA 30317</span></div>
+              <div class="rline"></div>
+              <div class="rpt"><span>🔴</span><span>Target DC – 2200 Highway 155 N, McDonough, GA 30252</span></div>
+            </div>
+            <div class="load-meta"><span>📦 40' Container</span><span>📍 26 mi</span><span>⏱ ~1h 5m</span></div>
+          </div>
+
+          <div class="load-card" id="lc-5" onclick="selectLoad('lc-5','d-detail')">
+            <div class="load-top">
+              <span class="ltype live">LIVE</span>
+              <span class="lpay">$521.40</span>
+            </div>
+            <div class="route">
+              <div class="rpt"><span>🔵</span><span>CSX Hulsey Yard – 1950 Main St NE, Atlanta, GA 30374</span></div>
+              <div class="rline"></div>
+              <div class="rpt"><span>🔴</span><span>Amazon FC – 400 Lakeside Way, Hampton, GA 30228</span></div>
+            </div>
+            <div class="load-meta"><span>📦 45' Container</span><span>📍 20 mi</span><span>⏱ ~48 min</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── LOAD DETAIL ── -->
+      <div class="screen" id="d-detail">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-loads')">‹</button>
+          <h2>Load #RR-8842</h2>
+          <span class="badge gold">Accepted ✓</span>
+        </div>
+        <div class="screen-body">
+          <div class="info-block">
+            <div class="info-row"><span class="ilabel">Load pays</span><span class="ival green-text">$587.97</span></div>
+            <div class="info-row"><span class="ilabel">Container</span><span class="ival mono">MSCU 123456-7</span></div>
+            <div class="info-row"><span class="ilabel">Chassis</span><span class="ival mono">TTLU 88491</span></div>
+            <div class="info-row"><span class="ilabel">Seal #</span><span class="ival mono">ML-9920341</span></div>
+            <div class="info-row"><span class="ilabel">Shipper</span><span class="ival">Global Fresh Foods Inc.</span></div>
+            <div class="info-row"><span class="ilabel">Appt.</span><span class="ival">08:00 – 10:00 AM</span></div>
+            <div class="info-row"><span class="ilabel">Weight</span><span class="ival">42,500 lbs</span></div>
+          </div>
+
+          <!-- Per-load insurance — deducted automatically on every load -->
+          <div class="ins-card" id="ins-card" style="opacity:.95">
+            <div class="ins-left">
+              <div class="ins-title">Load Insurance — $500,000 Coverage <span class="badge green">AUTO</span></div>
+              <div style="font-size:.68rem;color:var(--muted);font-weight:600">Deducted automatically on every load</div>
+            </div>
+            <div class="ins-price" id="ins-price">$88.20<small>THIS LOAD</small></div>
+          </div>
+          <!-- Scan camera — tap the viewfinder OR the button -->
+          <div class="scan-screen">
+            <div class="viewfinder" id="viewfinder" onclick="startScan()" style="cursor:pointer">
+              <div class="vf-dim"></div>
+              <div class="vf-frame">
+                <span class="vfc tl"></span><span class="vfc tr"></span>
+                <span class="vfc bl"></span><span class="vfc br"></span>
+              </div>
+              <div class="vf-laser" id="vf-laser"></div>
+              <div class="vf-hint" id="vf-hint">Align container number within frame</div>
+              <div class="vf-container-sim">
+                <div class="sim-box">
+                  <div class="sim-ribs"></div>
+                  <div class="sim-num">MSCU 123456-7</div>
+                  <div class="sim-logo">MSC</div>
+                </div>
+              </div>
+              <div class="scan-flash hidden" id="scan-flash"></div>
+            </div>
+          </div>
+          <div class="scan-controls">
+            <div class="scan-steps">
+              <div class="scan-step active" id="ss1">📦 Container</div>
+              <div class="scan-step" id="ss2">🚛 Chassis</div>
+              <div class="scan-step" id="ss3">🔢 Plate</div>
+              <div class="scan-step" id="ss4">🔒 Seal</div>
+            </div>
+            <button class="tap-btn gold-btn xl full" id="scan-btn" onclick="startScan()">📷 TAP TO SCAN</button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ── PICKUP TRIP — heading to pickup after confirming ── -->
+      <div class="screen" id="d-pickuptrip">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-detail')">‹</button>
+          <h2>Heading to Pickup</h2>
+          <span class="badge green pulse-badge">🟢 LIVE</span>
+        </div>
+        <div class="screen-body">
+          <div class="status-banner blue-banner" id="pu-banner">🚛 Driving to CSX Hulsey Yard — 1950 Main St NE, Atlanta, GA 30374</div>
+          <div class="transit-map">
+            <div class="transit-road"></div>
+            <div class="transit-label" style="left:6px">🔵 You</div>
+            <div class="transit-label" style="right:6px">🔴 Pickup</div>
+            <div class="transit-truck" id="pu-truck">🚛</div>
+          </div>
+          <div class="eta-grid" style="margin-top:10px">
+            <div class="eta-cell"><div class="eta-val" id="pu-eta">--:--</div><div class="eta-lbl">Arrival</div></div>
+            <div class="eta-cell"><div class="eta-val" id="pu-rem">--</div><div class="eta-lbl">Remaining</div></div>
+            <div class="eta-cell"><div class="eta-val" id="pu-speed">58 mph</div><div class="eta-lbl">Speed</div></div>
+            <div class="eta-cell"><div class="eta-val" id="pu-dist">--</div><div class="eta-lbl">Distance</div></div>
+          </div>
+          <div class="info-block" style="margin-top:4px">
+            <div class="info-row"><span class="ilabel">Load</span><span class="ival">#RR-8842 · Global Fresh Foods</span></div>
+            <div class="info-row"><span class="ilabel">Pickup</span><span class="ival">1950 Main St NE, Atlanta, GA</span></div>
+            <div class="info-row"><span class="ilabel">Earning</span><span class="ival green-text">$587.97</span></div>
+          </div>
+          <button class="tap-btn success xl full" id="pu-btn" onclick="pickupArrived()" style="margin-top:12px;opacity:.4;pointer-events:none">🏁 ARRIVED — START SCAN</button>
+        </div>
+      </div>
+
+      <!-- ── SCAN RESULTS ── -->
+            <!-- ── SCAN ── -->
+      <div class="screen" id="d-scan">
+        <div class="screen-hdr dark-hdr">
+          <button class="back-btn light-back" onclick="DS('d-pickuptrip')">‹</button>
+          <h2 style="color:#fff">Scan Load</h2>
+          <span style="font-size:.75rem;color:rgba(255,255,255,.6)">Step 1 of 4</span>
+        </div>
+        <div class="scan-screen">
+          <div class="viewfinder" id="viewfinder" onclick="startScan()" style="cursor:pointer">
+            <div class="vf-dim"></div>
+            <div class="vf-frame">
+              <span class="vfc tl"></span><span class="vfc tr"></span>
+              <span class="vfc bl"></span><span class="vfc br"></span>
+            </div>
+            <div class="vf-laser" id="vf-laser"></div>
+            <div class="vf-hint" id="vf-hint">Align container number within frame</div>
+            <div class="vf-container-sim">
+              <div class="sim-box">
+                <div class="sim-ribs"></div>
+                <div class="sim-num">MSCU 123456-7</div>
+                <div class="sim-logo">MSC</div>
+              </div>
+            </div>
+            <div class="scan-flash hidden" id="scan-flash"></div>
+          </div>
+          <div class="scan-controls">
+            <div class="scan-steps">
+              <div class="scan-step active" id="ss1">📦 Container</div>
+              <div class="scan-step" id="ss2">🚛 Chassis</div>
+              <div class="scan-step" id="ss3">🔢 Plate</div>
+              <div class="scan-step" id="ss4">🔒 Seal</div>
+            </div>
+            <button class="tap-btn gold-btn xl full" id="scan-btn" onclick="startScan()">📷 TAP TO SCAN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SCAN RESULTS ── -->
+
+      <div class="screen" id="d-scanresult">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-scan')">‹</button>
+          <h2>Scan Results</h2>
+        </div>
+        <div class="screen-body">
+          <div class="scan-ok-banner">
+            <span class="scan-ok-icon">✅</span>
+            <div>
+              <div style="font-weight:800">Numbers filled automatically!</div>
+              <div style="font-size:.75rem;opacity:.8">Zero typing. Just scan &amp; go.</div>
+            </div>
+          </div>
+          <div class="info-block">
+            <div class="info-row">
+              <span class="ilabel">Container #</span>
+              <div class="auto-field">
+                <span class="ival mono" id="r-container">MSCU 123456-7</span>
+                <span class="auto-tag">AUTO</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="ilabel">Chassis #</span>
+              <div class="auto-field">
+                <span class="ival mono" id="r-chassis">TTLU 88491</span>
+                <span class="auto-tag">AUTO</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="ilabel">Plate #</span>
+              <div class="auto-field">
+                <span class="ival mono" id="r-plate">GA · RTR8421</span>
+                <span class="auto-tag">AUTO</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="ilabel">Seal #</span>
+              <div class="auto-field">
+                <span class="ival mono" id="r-seal">ML-9920341</span>
+                <span class="auto-tag">AUTO</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="ilabel">Damage?</span>
+              <div style="display:flex;gap:8px;flex:1">
+                <button class="dmg-btn active" id="dmg-no" onclick="setDamage(false)">✅ None</button>
+                <button class="dmg-btn" id="dmg-yes" onclick="setDamage(true)">⚠️ Flag</button>
+              </div>
+            </div>
+          </div>
+          <p class="confirm-note">Everything match your paperwork?</p>
+          <button class="tap-btn primary xl full" onclick="gateOut()">✅ CONFIRM &amp; PICK UP</button>
+          <button class="tap-btn ghost full" onclick="DS('d-scan')" style="margin-top:8px">🔄 Re-scan</button>
+        </div>
+      </div>
+
+      <!-- ── GATE CHECK-OUT — sign out at the terminal gate ── -->
+      <div class="screen" id="d-gateout">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-scanresult')">‹</button>
+          <h2>🚪 Gate Check-Out</h2>
+          <span class="badge green">Verified</span>
+        </div>
+        <div class="screen-body center">
+          <div class="big-icon">🚪</div>
+          <h3 class="arrive-name">Leaving CSX Hulsey Yard</h3>
+          <p class="arrive-sub">1950 Main St NE, Atlanta, GA 30374 — Gate 7 North</p>
+          <div class="info-block" style="width:100%;text-align:left">
+            <div class="info-row"><span class="ilabel">Driver</span><span class="ival">Daniel Porter · Truck #4712</span></div>
+            <div class="info-row"><span class="ilabel">Container</span><span class="ival mono">MSCU 123456-7</span></div>
+            <div class="info-row"><span class="ilabel">Chassis</span><span class="ival mono">TTLU 88491</span></div>
+            <div class="info-row"><span class="ilabel">Seal</span><span class="ival mono">ML-9920341</span></div>
+            <div class="info-row"><span class="ilabel">Time out</span><span class="ival" id="go-time">--:-- --</span></div>
+          </div>
+          <div class="pod-section" style="width:100%;text-align:left">
+            <div class="pod-label">✍️ Driver sign-out — type your name</div>
+            <input id="gate-sign" class="signer-input full" type="text" placeholder="Type full name to sign out" oninput="gateSign()" style="width:100%"/>
+            <div class="sig-pad" id="gate-pad" style="margin-top:8px"><span id="gate-sig">— sign by typing your name —</span></div>
+          </div>
+          <button class="tap-btn success xl full" id="go-btn" onclick="DS('d-transit')" style="margin-top:12px;opacity:.4;pointer-events:none">
+            🚛 LEAVE YARD — HIT THE ROAD
+          </button>
+        </div>
+      </div>
+
+      <!-- ── IN TRANSIT ── -->
+      <div class="screen" id="d-transit">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-scanresult')">‹</button>
+          <h2>In Transit</h2>
+          <span class="badge green pulse-badge">🟢 LIVE</span>
+        </div>
+        <div class="screen-body">
+          <div class="status-banner blue-banner" id="tr-banner">🚛 Traveling to 1700 GA-155 N, McDonough, GA 30252…</div>
+          <div class="transit-map">
+            <div class="transit-road"></div>
+            <div class="transit-label" style="left:6px">🔵 CSX</div>
+            <div class="transit-label" style="right:6px">🔴 Walmart</div>
+            <div class="transit-truck" id="tr-truck">🚛</div>
+          </div>
+          <div class="eta-grid">
+            <div class="eta-cell"><div class="eta-val">09:29 AM</div><div class="eta-lbl">ETA</div></div>
+            <div class="eta-cell"><div class="eta-val" id="eta-rem">55 min</div><div class="eta-lbl">Remaining</div></div>
+            <div class="eta-cell"><div class="eta-val">62 mph</div><div class="eta-lbl">Speed</div></div>
+            <div class="eta-cell"><div class="eta-val" id="tr-eta-dist">38.6 mi</div><div class="eta-lbl">Distance</div></div>
+          </div>
+          <div class="info-block" style="margin-top:4px">
+            <div class="info-row"><span class="ilabel">Container</span><span class="ival mono">MSCU 123456-7</span></div>
+            <div class="info-row"><span class="ilabel">Load</span><span class="ival">#RR-8842 · Global Fresh Foods</span></div>
+            <div class="info-row"><span class="ilabel">Earning</span><span class="ival green-text">$587.97</span></div>
+          </div>
+          <button class="tap-btn success xl full" id="tr-arrive-btn" onclick="arriveDelivery()" style="margin-top:12px;opacity:.4;pointer-events:none">🏁 ARRIVED AT DELIVERY</button>
+        </div>
+      </div>
+
+      <!-- ── DELIVERY ── -->
+      <div class="screen" id="d-delivery">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-transit')">‹</button>
+          <h2>Delivery</h2>
+        </div>
+        <div class="screen-body center">
+          <div class="big-icon">🏭</div>
+          <h3 class="arrive-name">Walmart Distribution Center</h3>
+          <p class="arrive-sub">1700 GA-155 N, McDonough, GA 30252 — Dock Door 14</p>
+          <div class="info-block" style="width:100%;text-align:left">
+            <div class="info-row"><span class="ilabel">Receiver</span><span class="ival">J. Thompson</span></div>
+            <div class="info-row"><span class="ilabel">Arrived</span><span class="ival">09:27 AM ✅</span></div>
+            <div class="info-row"><span class="ilabel">Type</span><span class="ival"><span class="badge green">LIVE UNLOAD</span></span></div>
+          </div>
+          <div class="pod-section" style="width:100%">
+            <div class="pod-label">📸 Proof of Delivery</div>
+            <div class="pod-zone" id="pod-zone" onclick="takePOD()">
+              <div class="pod-cam">📷</div>
+              <div class="pod-hint">Tap to capture photo of delivery</div>
+            </div>
+          </div>
+          <div class="pod-section" id="signer-section" style="width:100%;display:none">
+            <div class="pod-label">✍️ Who signed for it?</div>
+            <div class="info-block">
+              <div class="info-row">
+                <span class="ilabel">Full name</span>
+                <input id="signer-name" class="signer-input" type="text" placeholder="Type receiver's name" oninput="updateSigner()"/>
+              </div>
+              <div class="info-row" style="flex-direction:column;align-items:stretch">
+                <span class="ilabel">Signature (type name)</span>
+                <div class="sig-pad" id="sig-pad"><span id="sig-text">— sign by typing your name —</span></div>
+              </div>
+            </div>
+          </div>
+          <button class="tap-btn success xl full" id="complete-btn" onclick="DS('d-complete')" style="opacity:.4;pointer-events:none">
+            ✅ COMPLETE DELIVERY
+          </button>
+        </div>
+      </div>
+
+      <!-- ── COMPLETE ── -->
+      <div class="screen" id="d-complete">
+        <div class="screen-body center complete-screen">
+          <div class="big-check" id="big-check">💰</div>
+          <h2 class="complete-title">Load Complete!</h2>
+          <p class="complete-sub">Crushing it, Daniel 🔥 That's another load done.</p>
+          <div class="summary-card">
+            <div class="sum-row"><span>📸 POD photo</span><span id="sum-pod">✅ Captured</span></div>
+            <div class="sum-row"><span>✍️ Signed by</span><span id="sum-signer">—</span></div>
+            <div class="sum-row"><span>Load #</span><span class="mono">RR-8842</span></div>
+            <div class="sum-row"><span>Load pays</span><span>$587.97</span></div>
+            <div class="sum-row"><span>🛡️ Insurance</span><span id="sum-ins" style="color:var(--muted)">−$88.20</span></div>
+            <div class="sum-row"><span>Platform fee (7%)</span><span id="sum-fee" style="color:var(--danger)">−$41.16</span></div>
+            <div class="sum-row"><span>💵 You earn</span><span class="green-text" id="sum-net">$587.97</span></div>
+            <div class="sum-row"><span>Distance</span><span>38.6 mi</span></div>
+            <div class="sum-row"><span>On-Time</span><span class="badge green">YES ✓</span></div>
+          </div>
+          <div class="next-load-hint">💰 Payment in your account within 48 hrs</div>
+          <button class="tap-btn gold-btn xl full" onclick="DS('d-loads')" style="margin-top:4px">🔄 FIND NEXT LOAD</button>
+          <button class="tap-btn ghost full" onclick="DS('d-login')" style="margin-top:8px">↩ Restart Demo</button>
+        </div>
+      </div>
+
+      <!-- ── RESCUE NETWORK ── -->
+      <div class="screen" id="d-rescue">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-loads')">‹</button>
+          <h2>🆘 Rescue Network</h2>
+          <span class="badge" style="background:#FEE2E2;color:#DC2626">2 Open</span>
+        </div>
+        <div class="screen-body nop">
+          <div style="padding:10px 10px 0">
+            <div class="sos-hero">
+              <div class="sos-pulse">🤝</div>
+              <div>
+                <div class="sos-title">Drivers helping drivers</div>
+                <div class="sos-sub">A driver broke down or got held up? Take their load. Get paid extra.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rescue-card urgent" id="rc1">
+            <div class="rescue-top">
+              <div class="rescue-em">🔧</div>
+              <div class="rescue-who">
+                <div class="rescue-name">Marcus T. · Truck #2831</div>
+                <div class="rescue-reason">⚙️ Broke down — DEF system fault</div>
+              </div>
+              <div class="rescue-bonus">$145<small>BONUS</small></div>
+            </div>
+            <div class="rescue-route">🔵 1950 Main St NE, Atlanta → 🔴 1700 GA-155 N, McDonough<br>MSCU 447192-3 · 40' · LIVE unload</div>
+            <div class="rescue-math">
+              <div class="rm-line"><span>Load pays</span><span>$549.05</span></div>
+              <div class="rm-line bonus"><span>Rescue bonus</span><span>+$145.00</span></div>
+              <div class="rm-total"><span>You earn</span><span>$694.05</span></div>
+            </div>
+            <div class="rescue-timer">⏰ Needs coverage in 1h 12m</div>
+            <button class="claim-btn" onclick="claimRescue('rc1','Marcus T.',145,549.05,72)">🤝 CLAIM THIS LOAD</button>
+          </div>
+
+          <div class="rescue-card" id="rc2">
+            <div class="rescue-top">
+              <div class="rescue-em">⏱️</div>
+              <div class="rescue-who">
+                <div class="rescue-name">Dee W. · Truck #5104</div>
+                <div class="rescue-reason">🚦 Stuck — 3+ hrs at gate</div>
+              </div>
+              <div class="rescue-bonus">$120<small>BONUS</small></div>
+            </div>
+            <div class="rescue-route">🔵 1500 Memorial Dr SE, Atlanta → 🔴 400 Lakeside Way, Hampton<br>TCLU 883014-1 · 20' · DROP</div>
+            <div class="rescue-math">
+              <div class="rm-line"><span>Load pays</span><span>$412.50</span></div>
+              <div class="rm-line bonus"><span>Rescue bonus</span><span>+$120.00</span></div>
+              <div class="rm-total"><span>You earn</span><span>$532.50</span></div>
+            </div>
+            <div class="rescue-timer">⏰ Needs coverage in 2h 40m</div>
+            <button class="claim-btn" onclick="claimRescue('rc2','Dee W.',120,412.50,160)">🤝 CLAIM THIS LOAD</button>
+          </div>
+
+          <div style="padding:4px 10px 14px">
+            <div class="pay-note">
+              The load rate is paid as normal. The rescue bonus comes from the driver you're helping.<br>
+              <strong>Rail Runner keeps $0 of either.</strong> Insurance covers up to $500,000 per load.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RESCUE TRIP — EN ROUTE TO PICKUP ── -->
+      <div class="screen" id="d-rescuetransit">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-rescue')">‹</button>
+          <h2>🤝 Rescue Trip</h2>
+          <span class="badge green pulse-badge">🟢 LIVE</span>
+        </div>
+        <div class="screen-body">
+          <div class="status-banner blue-banner" id="rt-banner">🤝 Covering Marcus T.'s load — dispatcher notified</div>
+          <div class="transit-map">
+            <div class="transit-road"></div>
+            <div class="transit-label" style="left:6px" id="rt-from">🔵 You</div>
+            <div class="transit-label" style="right:6px" id="rt-to">🔴 Pickup</div>
+            <div class="transit-truck" id="rt-truck">🚛</div>
+          </div>
+          <div class="eta-grid" style="margin-top:10px">
+            <div class="eta-cell"><div class="eta-val" id="rt-eta">--:--</div><div class="eta-lbl">Arrival</div></div>
+            <div class="eta-cell"><div class="eta-val" id="rt-rem">--</div><div class="eta-lbl">Remaining</div></div>
+            <div class="eta-cell"><div class="eta-val" id="rt-speed">62 mph</div><div class="eta-lbl">Speed</div></div>
+            <div class="eta-cell"><div class="eta-val" id="rt-dist">--</div><div class="eta-lbl">Distance</div></div>
+          </div>
+          <div class="info-block" style="margin-top:4px">
+            <div class="info-row"><span class="ilabel">Rescue</span><span class="ival" id="rt-driver">Marcus T. · Truck #2831</span></div>
+            <div class="info-row"><span class="ilabel">Container</span><span class="ival mono" id="rt-cont">MSCU 447192-3</span></div>
+            <div class="info-row"><span class="ilabel">You earn</span><span class="ival green-text" id="rt-earn">$694.05</span></div>
+          </div>
+          <button class="tap-btn success xl full" id="rt-btn" onclick="arriveRescue()" style="margin-top:12px;opacity:.4;pointer-events:none">🏁 ARRIVED — SCAN LOAD</button>
+          <button class="tap-btn ghost full" onclick="DS('d-rescue')" style="margin-top:8px">↩ Back to Rescue Board</button>
+        </div>
+      </div>
+
+      <!-- ── PAY BREAKDOWN ── -->
+      <div class="screen" id="d-pay">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-loads')">‹</button>
+          <h2>💰 Pay Breakdown</h2>
+          <span class="badge green" id="pay-badge">This Load</span>
+        </div>
+        <div class="screen-body">
+          <div class="seg">
+            <button class="seg-btn active" id="seg-load" onclick="paySeg('load')">This Load</button>
+            <button class="seg-btn" id="seg-week" onclick="paySeg('week')">This Week</button>
+          </div>
+
+          <!-- THIS LOAD -->
+          <div id="pay-load">
+            <div class="pay-total">
+              <div class="pay-total-lbl">You Take Home</div>
+              <div class="pay-total-val" id="pay-net">$587.97</div>
+              <div class="pay-total-note" id="pb-hero-note">Load #RR-8842 · paid within 48 hrs</div>
+            </div>
+
+            <div class="pay-card" style="margin-top:10px">
+              <div class="pay-line">
+                <div class="pay-line-l">
+                  <div class="pay-line-name">Line haul rate</div>
+                  <div class="pay-line-desc">1950 Main St NE, Atlanta → 1700 GA-155 N, McDonough · 38 mi</div>
+                </div>
+                <div class="pay-line-amt pos">+$405.00</div>
+              </div>
+              <div class="pay-line">
+                <div class="pay-line-l">
+                  <div class="pay-line-name">Live unload wait time</div>
+                  <div class="pay-line-desc">1 hr 30 min @ $72/hr · shipper pays wait</div>
+                </div>
+                <div class="pay-line-amt pos">+$108.00</div>
+              </div>
+              <div class="pay-line">
+                <div class="pay-line-l">
+                  <div class="pay-line-name">Fuel surcharge</div>
+                  <div class="pay-line-desc">FSC · $3.84/gal diesel index</div>
+                </div>
+                <div class="pay-line-amt pos">+$74.97</div>
+              </div>
+              <div class="pay-line">
+                <div class="pay-line-l">
+                  <div class="pay-line-name">Rescue network bonus</div>
+                  <div class="pay-line-desc">On-time coverage of a stranded load</div>
+                </div>
+                <div class="pay-line-amt pos">+$0.00</div>
+              </div>
+              <div class="pay-line" id="pb-ins-line" style="opacity:.55">
+                <div class="pay-line-l">
+                  <div class="pay-line-name">🛡️ Load insurance</div>
+                  <div class="pay-line-desc">Up to $500,000 coverage · every load</div>
+                </div>
+                <div class="pay-line-amt pos" id="pb-ins-amt">−$0.00</div>
+              </div>
+              <div class="pay-line">
+                <div class="pay-line-l">
+                  <div class="pay-line-name">Platform fee (7%)</div>
+                  <div class="pay-line-desc">Rail Runner dispatch · 7% of the load</div>
+                </div>
+                <div class="pay-line-amt neg" id="pb-fee-amt">−$41.16</div>
+              </div>
+            </div>
+
+            <div class="pay-sum" style="margin-top:9px">
+              <span>Total payout</span>
+              <span id="pb-total">$587.97</span>
+            </div>
+
+            <div class="payout-card" style="margin-top:9px">
+              <div class="payout-ic">🏦</div>
+              <div class="payout-t">
+                <div class="payout-lbl">Instant transfer</div>
+                <div class="payout-val">Same-day available</div>
+                <div class="payout-sub">Or free ACH in 48 hrs · no fee</div>
+              </div>
+              <div style="font-size:1.2rem;color:var(--success)">✓</div>
+            </div>
+
+            <p class="pay-note" style="margin-top:10px">
+              Up to $500,000 coverage per load — deducted automatically, no subscription.<br>
+              <strong>The number you see is the number you get.</strong>
+            </p>
+          </div>
+
+          <!-- THIS WEEK -->
+          <div id="pay-week" style="display:none">
+            <div class="pay-total">
+              <div class="pay-total-lbl">This Week So Far</div>
+              <div class="pay-total-val">$5,498.15</div>
+              <div class="pay-total-note">10 loads · Mon–Fri · avg $549.82/load</div>
+            </div>
+
+            <div class="pay-card" style="margin-top:10px">
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Mon · 3 loads</div>
+                  <div class="week-desc">CSX, NS, UP</div>
+                </div>
+                <div class="week-amt">$1,742.30</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Tue · 3 loads</div>
+                  <div class="week-desc">CSX, NS, BNSF</div>
+                </div>
+                <div class="week-amt">$1,588.60</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Wed · 2 loads</div>
+                  <div class="week-desc">NS, CSX</div>
+                </div>
+                <div class="week-amt">$1,102.45</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Thu · 2 loads</div>
+                  <div class="week-desc">CSX, NS</div>
+                </div>
+                <div class="week-amt">$1,064.80</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">⏳</div>
+                <div class="week-t">
+                  <div class="week-name">Fri · 2 loads</div>
+                  <div class="week-desc">In progress · 1 delivered</div>
+                </div>
+                <div class="week-amt pending">pending</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">🛡️</div>
+                <div class="week-t">
+                  <div class="week-name">Load insurance (this load)</div>
+                  <div class="week-desc">Up to $500,000 · every load</div>
+                </div>
+                <div class="week-amt" id="pb-week-ins" style="color:var(--danger)">$0.00</div>
+              </div>
+            </div>
+
+            <div class="payout-card" style="margin-top:9px">
+              <div class="payout-ic">📅</div>
+              <div class="payout-t">
+                <div class="payout-lbl">Next deposit</div>
+                <div class="payout-val"><span id="pb-week-net">$5,498.15</span> · Friday 6 AM</div>
+                <div class="payout-sub">Direct deposit to Chase ••4412</div>
+              </div>
+            </div>
+
+            <p class="pay-note" style="margin-top:10px">
+              Insurance is deducted automatically per load — never a monthly subscription.<br>
+              Fuel and tolls are covered by Rail Runner on company loads.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ACCOUNT ── -->
+      <div class="screen" id="d-account">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-loads')">‹</button>
+          <h2>My Account</h2>
+        </div>
+        <div class="screen-body">
+          <div class="driver-profile-card">
+            <div class="avatar">DP</div>
+            <div style="flex:1">
+              <div class="profile-name">Daniel Porter</div>
+              <div class="profile-meta">CDL-A · Truck #4712 · Atlanta, GA</div>
+            </div>
+          </div>
+          <div class="info-block">
+            <div class="info-row"><span class="ilabel">Rating</span><span class="ival">⭐⭐⭐⭐⭐ 4.9</span></div>
+            <div class="info-row"><span class="ilabel">Loads done</span><span class="ival">1,284</span></div>
+            <div class="info-row"><span class="ilabel">On-time</span><span class="ival">98.6%</span></div>
+            <div class="info-row"><span class="ilabel">Rescues</span><span class="ival">17 helped 🤝</span></div>
+            <div class="info-row"><span class="ilabel">TWIC</span><span class="ival"><span class="badge green">Verified ✓</span></span></div>
+          </div>
+          <div class="payout-card">
+            <div class="payout-ic">🏦</div>
+            <div class="payout-t">
+              <div class="payout-lbl">Payout method</div>
+              <div class="payout-val">Chase ••4412</div>
+              <div class="payout-sub">Instant transfer enabled</div>
+            </div>
+          </div>
+          <button class="tap-btn primary lg full" onclick="DS('d-pay')">💰 View Pay Breakdown</button>
+          <button class="tap-btn ghost full" onclick="DS('d-login')">↩ Restart Demo</button>
+        </div>
+      </div>
+      <!-- ── APP BOTTOM NAV ── -->
+      <div class="app-tabbar" id="app-tabbar">
+        <button class="atab active" id="atab-loads" onclick="appTab('loads')">🚛<span>Loads</span></button>
+        <button class="atab sos" id="atab-rescue" onclick="appTab('rescue')">🆘<span>SOS</span></button>
+        <button class="atab" id="atab-pay" onclick="appTab('pay')">💰<span>Pay</span></button>
+        <button class="atab" id="atab-account" onclick="appTab('account')">👤<span>Me</span></button>
+      </div>
+
+    </div><!-- /phone-screen -->
+  </div><!-- /phone-frame -->
+</main>
+
+<button class="view-toggle" id="view-toggle" onclick="cycleView()" title="Switch view">✨ Auto view</button>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ── Step navigation ── */
+const STEPS = ['d-login','d-loads','d-detail','d-arrive','d-scan','d-scanresult','d-transit','d-delivery','d-complete'];
+const PILL_IDX = {
+  'd-login':0,'d-loads':1,'d-detail':2,'d-arrive':3,
+  'd-scan':4,'d-scanresult':5,'d-transit':6,'d-delivery':7,'d-complete':7,
+  'd-rescue':1,'d-pay':1,'d-account':1
+};
+/* Which bottom-nav tab owns each screen */
+const TAB_OF = {
+  'd-login':'loads','d-loads':'loads','d-detail':'loads','d-arrive':'loads',
+  'd-scan':'loads','d-scanresult':'loads','d-transit':'loads','d-delivery':'loads',
+  'd-complete':'loads','d-rescue':'rescue','d-pay':'pay','d-account':'account'
+};
+let currentStep = 'd-login';
+let etaTimer = null;
+let scanTimer = null;
+let scanPhase = 0;
+
+window.DS = function(targetId) {
+  const prev = document.getElementById(currentStep);
+  const next = document.getElementById(targetId);
+  if (!next) return;
+  if (prev) prev.classList.remove('active');
+  next.classList.add('active');
+  const scr = document.getElementById('driver-screen');
+  if (scr) scr.scrollTop = 0;
+  currentStep = targetId;
+  updateProgress(targetId);
+  syncTabbar(targetId);
+  onEnter(targetId);
+};
+
+/* ── Bottom nav ── */
+function syncTabbar(screenId) {
+  const active = TAB_OF[screenId] || 'loads';
+  document.querySelectorAll('#app-tabbar .atab').forEach(b => {
+    b.classList.toggle('active', b.id === 'atab-' + active);
+  });
+}
+
+window.appTab = function(tab) {
+  const map = { loads:'d-loads', rescue:'d-rescue', pay:'d-pay', account:'d-account' };
+  DS(map[tab] || 'd-loads');
+};
+
+function updateProgress(id) {
+  const idx = PILL_IDX[id] ?? 0;
+  document.querySelectorAll('#driver-dots .dot').forEach((d, i) => {
+    d.classList.remove('active','done');
+    if (i < idx) d.classList.add('done');
+    if (i === idx) d.classList.add('active');
+  });
+  document.querySelectorAll('#driver-pills .pill').forEach((p, i) => {
+    p.classList.remove('active','done');
+    if (i < idx) p.classList.add('done');
+    if (i === idx) p.classList.add('active');
+  });
+}
+
+function onEnter(id) {
+  if (id === 'd-pickuptrip') startPickupTrip();
+  if (id === 'd-scan')     resetScan();
+  if (id === 'd-rescuetransit') startRescueTick();
+  if (id === 'd-transit')  startETA();
+  if (id === 'd-delivery') resetDelivery();
+  if (id === 'd-complete') animateComplete();
+}
+
+/* ── Scan ── */
+function resetScan() {
+  scanPhase = 0;
+  const laser = document.getElementById('vf-laser');
+  const btn   = document.getElementById('scan-btn');
+  const ss1   = document.getElementById('ss1');
+  const ss2   = document.getElementById('ss2');
+  const ss3   = document.getElementById('ss3');
+  const flash = document.getElementById('scan-flash');
+  const hint  = document.getElementById('vf-hint');
+  if (laser) laser.classList.remove('on');
+  if (btn)   { btn.textContent = '📷 TAP TO SCAN'; btn.disabled = false; }
+  if (ss1)   ss1.classList.add('active');
+  if (ss2)   ss2.classList.remove('active');
+  if (ss3)   ss3.classList.remove('active');
+  const ss4  = document.getElementById('ss4');
+  if (ss4)   ss4.classList.remove('active');
+  if (hint)  hint.textContent = 'Align container number within frame';
+  if (flash) { flash.classList.remove('flash','hidden'); flash.classList.add('hidden'); }
+  if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+}
+
+window.startScan = function() {
+  const laser = document.getElementById('vf-laser');
+  const btn   = document.getElementById('scan-btn');
+  const flash = document.getElementById('scan-flash');
+  if (!laser || !btn) return;
+  laser.classList.add('on');
+  btn.disabled = true;
+  btn.textContent = '⏳ Reading...';
+  if (scanTimer) clearTimeout(scanTimer);
+  if (scanPhase === 0) {
+    scanTimer = setTimeout(() => {
+      triggerFlash();
+      setTimeout(() => {
+        laser.classList.remove('on');
+        scanPhase = 1;
+        const ss1 = document.getElementById('ss1');
+        const ss2 = document.getElementById('ss2');
+        if (ss1) ss1.classList.remove('active');
+        if (ss2) ss2.classList.add('active');
+        btn.disabled = false;
+        btn.textContent = '📷 SCAN CHASSIS';
+        const h1 = document.getElementById('vf-hint');
+        if (h1) h1.textContent = 'Align chassis number within frame';
+        showToast('✅ Container scanned! Now scan chassis.');
+      }, 350);
+    }, 900);
+  } else if (scanPhase === 1) {
+    scanTimer = setTimeout(() => {
+      triggerFlash();
+      setTimeout(() => {
+        laser.classList.remove('on');
+        scanPhase = 2;
+        const ss2 = document.getElementById('ss2');
+        const ss3 = document.getElementById('ss3');
+        if (ss2) ss2.classList.remove('active');
+        if (ss3) ss3.classList.add('active');
+        btn.disabled = false;
+        btn.textContent = '📸 PICTURE PLATE';
+        const h2 = document.getElementById('vf-hint');
+        if (h2) h2.textContent = 'Center the license plate in frame';
+        showToast('✅ Chassis scanned! Now picture the plate.');
+      }, 350);
+    }, 800);
+  } else if (scanPhase === 2) {
+    scanTimer = setTimeout(() => {
+      triggerFlash();
+      setTimeout(() => {
+        laser.classList.remove('on');
+        scanPhase = 3;
+        const ss3 = document.getElementById('ss3');
+        const ss4 = document.getElementById('ss4');
+        if (ss3) ss3.classList.remove('active');
+        if (ss4) ss4.classList.add('active');
+        btn.disabled = false;
+        btn.textContent = '📸 PICTURE SEAL';
+        const h3 = document.getElementById('vf-hint');
+        if (h3) h3.textContent = 'Center the bolt seal in frame';
+        showToast('✅ Plate captured! Now picture the seal.');
+      }, 350);
+    }, 800);
+  } else {
+    scanTimer = setTimeout(() => {
+      triggerFlash();
+      setTimeout(() => {
+        laser.classList.remove('on');
+        DS('d-scanresult');
+        animateScanResult();
+      }, 300);
+    }, 700);
+  }
+};
+
+function triggerFlash() {
+  const flash = document.getElementById('scan-flash');
+  if (!flash) return;
+  flash.classList.remove('hidden','flash');
+  void flash.offsetWidth;
+  flash.classList.add('flash');
+}
+
+function animateScanResult() {
+  const cEl = document.getElementById('r-container');
+  const xEl = document.getElementById('r-chassis');
+  if (cEl) typeOut(cEl, 'MSCU 123456-7', 14);
+  if (xEl) setTimeout(() => typeOut(xEl, 'TTLU 88491', 14), 350);
+  const pEl = document.getElementById('r-plate');
+  if (pEl) setTimeout(() => typeOut(pEl, 'GA · RTR8421', 14), 700);
+  const sEl = document.getElementById('r-seal');
+  if (sEl) setTimeout(() => typeOut(sEl, 'ML-9920341', 14), 1050);
+  setTimeout(() => showToast('🎉 All 4 auto-filled — container, chassis, plate & seal!'), 1500);
+}
+
+function typeOut(el, text, speed) {
+  el.textContent = '';
+  let i = 0;
+  const iv = setInterval(() => {
+    el.textContent += text[i++];
+    if (i >= text.length) clearInterval(iv);
+  }, speed);
+}
+
+window.setDamage = function(flag) {
+  document.getElementById('dmg-no').classList.toggle('active', !flag);
+  document.getElementById('dmg-yes').classList.toggle('active', flag);
+  if (flag) showToast('⚠️ Damage flagged — photo required at delivery');
+  else showToast('✅ No damage noted');
+};
+
+/* ── Pickup trip: driving to the pickup location — REAL 3 sec countdown ── */
+const PU_MINS = 0.05;       /* displayed as seconds-speed demo drive */
+const PU_REAL_SECONDS = 3;   /* countdown finishes in 3 real seconds */
+let puTimer = null;
+function startPickupTrip() {
+  if (puTimer) clearInterval(puTimer);
+  const el = id => document.getElementById(id);
+  const rem = el('pu-rem'), dist = el('pu-dist'), eta = el('pu-eta'), spd = el('pu-speed');
+  const ban = el('pu-banner'), btn = el('pu-btn'), truck = el('pu-truck');
+  if (!rem) return;
+  const t0 = Date.now();
+  const end = t0 + PU_REAL_SECONDS * 1000;   /* real completion */
+  const dispEnd = Date.now() + PU_MINS * 60000; /* displayed 24-min clock (falls faster) */
+  if (truck) { truck.classList.remove('flip'); truck.style.left = '8%'; }
+  if (ban) ban.textContent = '🚛 Driving to CSX Hulsey Yard — 1950 Main St NE, Atlanta, GA 30374';
+  if (btn) { btn.style.opacity = '.4'; btn.style.pointerEvents = 'none'; btn.textContent = '🏁 ARRIVED — START SCAN'; }
+  const erTruck = document.getElementById('er-truck');
+  const erRem = document.getElementById('er-rem');
+  const erDist = document.getElementById('er-dist');
+  const tick = () => {
+    const leftMs = Math.max(0, end - Date.now());
+    const frac = Math.min(1, (Date.now() - t0) / (PU_REAL_SECONDS * 1000));
+    const dispLeft = Math.max(0, dispEnd - Date.now());
+    if (erTruck) erTruck.style.left = (8 + 74 * Math.min(0.97, frac)) + '%';
+    if (erRem) erRem.textContent = dispLeft > 0 ? (dispLeft / 60000 >= 1 ? Math.ceil(dispLeft / 60000) + ' min' : '<1 min') : 'Arrived';
+    if (erDist) erDist.textContent = (Math.round(9.4 * (1 - frac) * 10) / 10).toFixed(1) + ' mi';
+    const leftMin = dispLeft / 60000;
+    rem.textContent = dispLeft > 0 ? (leftMin >= 1 ? Math.ceil(leftMin) + ' min' : '<1 min') : 'Arrived';
+    eta.textContent = fmtClock(dispEnd);
+    dist.textContent = (Math.round(9.4 * (1 - frac) * 10) / 10).toFixed(1) + ' mi';
+    if (spd) spd.textContent = (52 + Math.floor(Math.random() * 14)) + ' mph';
+    if (truck) truck.style.left = (8 + 74 * Math.min(0.97, frac)) + '%';
+    if (frac >= 1) {
+      clearInterval(puTimer); puTimer = null;
+      if (ban) { ban.textContent = '🏁 Arrived at 1950 Main St NE, Atlanta, GA — Gate 7 North'; ban.classList.remove('blue-banner'); ban.classList.add('green-banner'); }
+      if (btn) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; btn.textContent = '✅ START SCAN'; }
+      showToast('🏁 You have arrived at the pickup — start the scan!');
+    }
+  };
+  tick();
+  puTimer = setInterval(tick, 1000);
+}
+window.pickupArrived = function() {
+  if (puTimer) { clearInterval(puTimer); puTimer = null; }
+  DS('d-scan');
+};
+
+/* ── Gate check-out sign-out ── */
+function gateOut() {
+  const t = document.getElementById('go-time');
+  if (t) {
+    const d = new Date();
+    let h = d.getHours(), m = d.getMinutes();
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    t.textContent = h + ':' + String(m).padStart(2,'0') + ' ' + ap;
+  }
+  const inp = document.getElementById('gate-sign');
+  if (inp) { inp.value = ''; inp.focus(); }
+  const pad = document.getElementById('gate-pad'), sig = document.getElementById('gate-sig');
+  if (pad) pad.classList.remove('signed');
+  if (sig) sig.textContent = '— sign by typing your name —';
+  const btn = document.getElementById('go-btn');
+  if (btn) { btn.style.opacity = '.4'; btn.style.pointerEvents = 'none'; }
+  DS('d-gateout');
+}
+window.gateSign = function() {
+  const inp = document.getElementById('gate-sign');
+  const pad = document.getElementById('gate-pad');
+  const sig = document.getElementById('gate-sig');
+  const btn = document.getElementById('go-btn');
+  const name = (inp && inp.value || '').trim();
+  const ok = name.length >= 3;
+  if (pad && sig) {
+    if (ok) { pad.classList.add('signed'); sig.textContent = name; }
+    else { pad.classList.remove('signed'); sig.textContent = name ? 'keep typing…' : '— sign by typing your name —'; }
+  }
+  if (btn) { btn.style.opacity = ok ? '1' : '.4'; btn.style.pointerEvents = ok ? 'auto' : 'none'; }
+};
+
+/* ── Transit: traveling simulation → counts down → auto-arrives ── */
+const TRAVEL_MINS = 55;        /* real trip: 55 min  */
+const TRAVEL_SECONDS = 3;      /* demo: compress to ~3 s */
+function startETA() {
+  const el  = document.getElementById('eta-rem');
+  const dst = document.getElementById('tr-eta-dist');
+  const ban = document.getElementById('tr-banner');
+  const btn = document.getElementById('tr-arrive-btn');
+  if (!el) return;
+  if (etaTimer) clearInterval(etaTimer);
+
+  /* traveling state — truck starts at the origin, faces the destination */
+  const truck = document.getElementById('tr-truck');
+  if (truck) truck.classList.remove('flip');
+  el.textContent = TRAVEL_MINS + ' min';
+  if (dst) dst.textContent = '38.6 mi';
+  if (ban) { ban.textContent = '🚛 Traveling to 1700 GA-155 N, McDonough, GA 30252…'; ban.classList.remove('green-banner'); ban.classList.add('blue-banner'); }
+  if (btn) { btn.style.opacity = '.4'; btn.style.pointerEvents = 'none'; btn.textContent = '🏁 ARRIVED AT DELIVERY'; }
+
+  const t0 = Date.now();
+  etaTimer = setInterval(() => {
+    const elapsed = (Date.now() - t0) / 1000;
+    const frac    = Math.min(1, elapsed / TRAVEL_SECONDS);
+    const mins    = Math.max(0, Math.ceil(TRAVEL_MINS * (1 - frac)));
+    const miles   = Math.max(0, 38.6 * (1 - frac));
+
+    el.textContent = mins > 0 ? mins + ' min' : 'Arrived';
+    if (dst) dst.textContent = miles.toFixed(1) + ' mi';
+    /* truck drives WITH the countdown: origin → destination */
+    if (truck) truck.style.left = (8 + 74 * frac) + '%';
+
+    if (frac >= 1) {
+      clearInterval(etaTimer); etaTimer = null;
+      /* ── ARRIVED state ── */
+      if (ban) {
+        ban.textContent = '🏁 Arrived at 1700 GA-155 N, McDonough, GA · Dock Door 14';
+        ban.classList.remove('blue-banner'); ban.classList.add('green-banner');
+      }
+      if (btn) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; btn.textContent = '✅ CHECK IN AT DELIVERY'; }
+      showToast('🏁 You have arrived — 1700 GA-155 N, McDonough, GA');
+      setTimeout(() => DS('d-delivery'), 1800);
+    }
+  }, 250);
+}
+
+window.arriveDelivery = function() {
+  if (etaTimer) { clearInterval(etaTimer); etaTimer = null; }
+  const truck = document.getElementById('tr-truck');
+  if (truck) truck.style.left = '82%';
+  DS('d-delivery');
+};
+
+/* ── POD Photo ── */
+function resetDelivery() {
+  const zone = document.getElementById('pod-zone');
+  const btn  = document.getElementById('complete-btn');
+  const sec  = document.getElementById('signer-section');
+  const inp  = document.getElementById('signer-name');
+  const sig  = document.getElementById('sig-pad');
+  const txt  = document.getElementById('sig-text');
+  if (zone) {
+    zone.classList.remove('captured');
+    zone.innerHTML = '<div class="pod-cam">📷</div><div class="pod-hint">Tap to capture photo of delivery</div>';
+    zone.onclick = takePOD;
+  }
+  if (sec) sec.style.display = 'none';
+  if (inp) inp.value = '';
+  if (sig) sig.classList.remove('signed');
+  if (txt) txt.textContent = '— sign by typing your name —';
+  window.podPhoto = false;
+  window.signerDone = false;
+  if (btn) { btn.style.opacity = '.4'; btn.style.pointerEvents = 'none'; }
+}
+
+window.podPhoto = false;
+window.signerDone = false;
+
+window.takePOD = function() {
+  const zone = document.getElementById('pod-zone');
+  if (!zone) return;
+  zone.style.background = '#fff';
+  setTimeout(() => {
+    zone.classList.add('captured');
+    const n = new Date();
+    const ts = `${n.getFullYear()}${pad(n.getMonth()+1)}${pad(n.getDate())}_${pad(n.getHours())}${pad(n.getMinutes())}`;
+    zone.innerHTML = `
+      <div style="font-size:2rem">✅</div>
+      <div style="font-size:.8rem;font-weight:800;color:#16A34A">Photo captured!</div>
+      <div style="font-size:.65rem;color:#6B7280;margin-top:2px">Delivery_dock14_${ts}.jpg</div>
+    `;
+    zone.onclick = null;
+    window.podPhoto = true;
+    const sec = document.getElementById('signer-section');
+    if (sec) sec.style.display = 'block';
+    showToast('📸 Photo captured — now get the signature!');
+    const inp = document.getElementById('signer-name');
+    if (inp) inp.focus();
+  }, 220);
+};
+
+window.updateSigner = function() {
+  const inp = document.getElementById('signer-name');
+  const sig = document.getElementById('sig-pad');
+  const txt = document.getElementById('sig-text');
+  const btn = document.getElementById('complete-btn');
+  const name = (inp && inp.value || '').trim();
+  window.signerDone = name.length >= 3;
+  if (sig && txt) {
+    if (window.signerDone) {
+      sig.classList.add('signed');
+      txt.textContent = name;
+    } else {
+      sig.classList.remove('signed');
+      txt.textContent = name ? 'keep typing…' : '— sign by typing your name —';
+    }
+  }
+  if (btn) {
+    const ok = window.podPhoto && window.signerDone;
+    btn.style.opacity = ok ? '1' : '.4';
+    btn.style.pointerEvents = ok ? 'auto' : 'none';
+  }
+};
+
+function pad(n) { return String(n).padStart(2,'0'); }
+
+/* ── Complete ── */
+function animateComplete() {
+  const signerEl = document.getElementById('sum-signer');
+  if (signerEl) signerEl.textContent = (document.getElementById('signer-name') || {}).value || '—';
+  const feeRow = document.getElementById('sum-fee');
+  if (feeRow) feeRow.textContent = '−' + money(FEE_RATE);
+  const el = document.getElementById('big-check');
+  if (!el) return;
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = 'popIn .5s ease';
+
+  const insRow = document.getElementById('sum-ins');
+  const netRow = document.getElementById('sum-net');
+  const ded = window.insOn ? INS_RATE : 0;
+  if (insRow) {
+    insRow.textContent = '−' + money(ded);
+    insRow.style.color = 'var(--danger)';
+  }
+  if (netRow) netRow.textContent = money(LOAD_PAY - ded);
+
+  setTimeout(() => showToast('💰 ' + netOf(LOAD_PAY) + ' logged! Pays out in 48 hrs.'), 600);
+}
+
+/* ── Per-load insurance ── */
+const LOAD_PAY = 587.97;
+/* Insurance is a percentage of the load pay — changes per load, never a flat fee */
+const INS_PCT = 0.15;
+const FEE_PCT = 0.07;   /* Rail Runner platform fee = 7% of the load */
+function insCost(pay) { return Math.round(pay * INS_PCT * 100) / 100; }
+function feeCost(pay) { return Math.round(pay * FEE_PCT * 100) / 100; }
+const INS_RATE = insCost(LOAD_PAY);   /* $88.20 on this load */
+const FEE_RATE = feeCost(LOAD_PAY);   /* $41.16 on this load */
+window.insOn = true;   /* insurance auto-deducted on every load */
+
+function money(n) {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function netOf(pay) {
+  return money((window.insOn ? pay - INS_RATE : pay) - FEE_RATE);
+}
+
+
+/* Recalculate the pay-breakdown screen so the math always adds up */
+function recalcPay() {
+  const insLine  = document.getElementById('pb-ins-line');
+  const insAmt   = document.getElementById('pb-ins-amt');
+  const total    = document.getElementById('pb-total');
+  const hero     = document.getElementById('pay-net');
+  const heroNote = document.getElementById('pb-hero-note');
+  const weekIns  = document.getElementById('pb-week-ins');
+  const weekNet  = document.getElementById('pb-week-net');
+
+  const ded = window.insOn ? INS_RATE : 0;
+  const net = LOAD_PAY - ded - FEE_RATE;
+
+  if (insAmt) {
+    insAmt.textContent = ded ? '−' + money(ded) : '−$0.00';
+    insAmt.classList.toggle('neg', !!ded);
+    insAmt.classList.toggle('pos', !ded);
+  }
+  if (insLine) insLine.style.opacity = ded ? '1' : '.55';
+  if (total) total.textContent = money(net);
+  if (hero) hero.textContent = money(net);
+  if (heroNote) heroNote.textContent = ded
+    ? 'Load #RR-8842 · ' + money(ded) + ' insurance deducted · paid within 48 hrs'
+    : 'Load #RR-8842 · paid within 48 hrs';
+
+  if (weekIns) weekIns.textContent = money(ded);
+  if (weekNet) {
+    const wk = 5498.15 - ded - Math.round(5498.15 * FEE_PCT * 100) / 100;
+    weekNet.textContent = money(wk);
+  }
+}
+
+/* ── Rescue network ── */
+const RESCUE_TRIPS = {
+  rc1: { driver:'Marcus T. · Truck #2831', cont:'MSCU 447192-3', from:'🔵 Hulsey Yard', to:'🔴 1700 GA-155 N', banner:"🤝 Covering Marcus T.'s load — dispatcher notified" },
+  rc2: { driver:'Dee W. · Truck #5104',   cont:'TCLU 883014-1', from:'🔵 Inman Yard',  to:'🔴 400 Lakeside Wy', banner:"🤝 Covering Dee W.'s load — dispatcher notified" }
+};
+let rescueTimer  = null;
+let rescueEnd    = 0;      /* timestamp of arrival */
+let rescueMiles0 = 0;      /* distance at start */
+
+window.claimRescue = function(cardId, driverName, bonus, loadPay, minsLeft) {
+  const card = document.getElementById(cardId);
+  if (!card || card.classList.contains('claimed')) return;
+  card.classList.remove('urgent');
+  card.classList.add('claimed');
+  const btn = card.querySelector('.claim-btn');
+  if (btn) {
+    btn.classList.remove('done');
+    btn.onclick = function(){ DS('d-rescuetransit'); };
+    btn.textContent = '🗺️ EN ROUTE — VIEW TRIP';
+  }
+  const reason = card.querySelector('.rescue-reason');
+  if (reason) reason.textContent = '✅ You are covering this load';
+
+  const timer = card.querySelector('.rescue-timer');
+  if (timer) timer.textContent = '✅ You earn ' + money(loadPay + bonus) + ' all-in';
+
+  const tot = card.querySelector('.rm-total span:last-child');
+  if (tot) tot.textContent = money(loadPay + bonus);
+
+  /* set up the moving trip */
+  const t = RESCUE_TRIPS[cardId] || RESCUE_TRIPS.rc1;
+  rescueEnd    = Date.now() + minsLeft * 60000;
+  rescueMiles0 = Math.round(minsLeft * 0.33 * 10) / 10;
+  const el = id => document.getElementById(id);
+  if (el('rt-banner')) el('rt-banner').textContent = t.banner;
+  if (el('rt-driver')) el('rt-driver').textContent = t.driver;
+  if (el('rt-cont'))   el('rt-cont').textContent   = t.cont;
+  if (el('rt-from'))   el('rt-from').textContent   = t.from;
+  if (el('rt-to'))     el('rt-to').textContent     = t.to;
+  if (el('rt-earn'))   el('rt-earn').textContent   = money(loadPay + bonus);
+
+  showToast('🤝 You rescued ' + driverName + "'s load! Heading to pickup…");
+  setTimeout(() => DS('d-rescuetransit'), 1000);
+};
+
+/* ── Rescue trip: live countdown of arrival time & distance ── */
+function fmtClock(ts) {
+  const d = new Date(ts);
+  let h = d.getHours(), m = d.getMinutes();
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return h + ':' + String(m).padStart(2,'0') + ' ' + ap;
+}
+function fmtRem(mins) {
+  if (mins >= 60) return Math.floor(mins/60) + 'h ' + (mins%60) + 'm';
+  return mins + ' min';
+}
+let rescueT0 = 0;
+const RT_REAL_SECONDS = 3;   /* SOS countdown finishes in 3 real seconds */
+function startRescueTick() {
+  if (rescueTimer) clearInterval(rescueTimer);
+  const rt = document.getElementById('rt-truck');
+  if (rt) rt.classList.remove('flip');
+  const btn = document.getElementById('rt-btn');
+  if (btn) { btn.style.opacity = '.4'; btn.style.pointerEvents = 'none'; btn.textContent = '🏁 ARRIVED — SCAN LOAD'; }
+  rescueT0 = Date.now();
+  const tick = () => {
+    const elapsedFrac = Math.min(1, (Date.now() - rescueT0) / (RT_REAL_SECONDS * 1000));
+    const leftMs  = Math.max(0, rescueEnd - Date.now() * (rescueEnd - rescueT0 - RT_REAL_SECONDS*1000 >= 0 ? 1 : 1)); /* keep real deadline for clock */
+    const dispMs  = Math.max(0, (rescueEnd - rescueT0) - elapsedFrac * (rescueEnd - rescueT0));
+    const dispMin = dispMs / 60000;
+    const el = id => document.getElementById(id);
+    const rem = el('rt-rem'), dist = el('rt-dist'), eta = el('rt-eta'), spd = el('rt-speed');
+    if (!rem) { clearInterval(rescueTimer); return; }
+    rem.textContent  = fmtRem(Math.ceil(dispMin));
+    eta.textContent  = fmtClock(rescueT0 + (rescueEnd - rescueT0) * (1 - 0) + 0 + (dispMs));
+    dist.textContent = (Math.round(dispMin * 0.33 * 10) / 10).toFixed(1) + ' mi';
+    if (spd) spd.textContent = (55 + Math.floor(Math.random()*12)) + ' mph';
+    if (rt) rt.style.left = (8 + 74 * elapsedFrac) + '%';
+    if (elapsedFrac >= 1) {
+      clearInterval(rescueTimer); rescueTimer = null;
+      if (btn) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; btn.textContent = '✅ START SCAN'; }
+      showToast('🏁 Arrived at the pickup — scan container, chassis, plate & seal!');
+    }
+  };
+  tick();
+  rescueTimer = setInterval(tick, 250);
+}
+window.arriveRescue = function() {
+  if (rescueTimer) { clearInterval(rescueTimer); rescueTimer = null; }
+  const rt = document.getElementById('rt-truck');
+  if (rt) rt.style.left = '82%';
+  showToast('🏁 Checked in — now scan container, chassis, plate & seal.');
+  DS('d-scan');
+};
+
+/* ── Pay breakdown segments ── */
+window.paySeg = function(which) {
+  const loadView = document.getElementById('pay-load');
+  const weekView = document.getElementById('pay-week');
+  const loadBtn  = document.getElementById('seg-load');
+  const weekBtn  = document.getElementById('seg-week');
+  const badge    = document.getElementById('pay-badge');
+
+  if (which === 'week') {
+    loadView.style.display = 'none';
+    weekView.style.display = 'block';
+    loadBtn.classList.remove('active');
+    weekBtn.classList.add('active');
+    if (badge) { badge.textContent = 'This Week'; }
+  } else {
+    weekView.style.display = 'none';
+    loadView.style.display = 'block';
+    weekBtn.classList.remove('active');
+    loadBtn.classList.add('active');
+    if (badge) { badge.textContent = 'This Load'; }
+  }
+  const scr = document.getElementById('driver-screen');
+  if (scr) scr.scrollTop = 0;
+};
+
+/* ── Toast ── */
+let _toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ── Smooth scroll ── */
+window.smoothScroll = function(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+};
+
+/* ── Earnings counter animation ── */
+function animateEarnings() {
+  const el = document.getElementById('earn-counter');
+  if (!el) return;
+  const target = 6412;
+  const duration = 2200;
+  const start = Date.now();
+  const tick = () => {
+    const elapsed = Date.now() - start;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(eased * target);
+    el.textContent = '$' + current.toLocaleString();
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = '$6,412';
+  };
+  requestAnimationFrame(tick);
+}
+
+/* Trigger earnings counter when scrolled into view */
+let earningsAnimated = false;
+const earnObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !earningsAnimated) {
+      earningsAnimated = true;
+      animateEarnings();
+    }
+  });
+}, { threshold: 0.3 });
+const earnEl = document.getElementById('earn-counter');
+if (earnEl) earnObserver.observe(earnEl);
+
+/* ── Single-load selection: one load at a time ── */
+window.selectLoad = function(cardId, target) {
+  document.querySelectorAll('.load-card').forEach(c => c.classList.toggle('selected', c.id === cardId));
+  DS(target);
+};
+
+/* ── View mode: auto (device detection) / forced phone / forced desktop ── */
+let viewMode = 'auto';
+
+function applyView() {
+  document.body.classList.toggle('force-phone',   viewMode === 'phone');
+  document.body.classList.toggle('force-desktop', viewMode === 'desktop');
+  const b = document.getElementById('view-toggle');
+  if (b) b.textContent =
+    viewMode === 'auto'    ? '✨ Auto view'  :
+    viewMode === 'phone'   ? '📱 Phone view' :
+                             '🖥️ Desktop view';
+}
+
+window.cycleView = function() {
+  viewMode = viewMode === 'auto'  ? 'phone'
+           : viewMode === 'phone' ? 'desktop'
+           :                        'auto';
+  applyView();
+  const msg = viewMode === 'auto'
+    ? '✨ Auto — follows your device'
+    : viewMode === 'phone'
+    ? '📱 Forced phone view (full-screen app)'
+    : '🖥️ Forced desktop view (phone mockup)';
+  showToast(msg);
+};
+
+/* ── Boot ── */
+applyView();
+DS('d-login');
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
