@@ -1,0 +1,2 @@
+self.addEventListener('push',e=>{let d={title:'RailRunner',body:'You have a new RailRunner update.',url:'/'};try{d={...d,...e.data.json()}}catch(_){if(e.data)d.body=e.data.text()}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'/favicon.ico',badge:'/favicon.ico',data:{url:d.url}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow(e.notification.data.url||'/'))});
