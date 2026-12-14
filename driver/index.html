@@ -414,6 +414,22 @@ html,body{
   background:rgba(0,0,0,.35);padding:3px 10px;border-radius:4px;
 }
 .sim-logo{font-size:.65rem;font-weight:900;color:rgba(255,255,255,.6);z-index:1;margin-top:4px;letter-spacing:2px}
+
+/* Uniform scan scenes */
+.scan-scene{width:260px;height:95px;border-radius:6px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #12325f;background:linear-gradient(180deg,#2563EB,#1b4a86)}
+.scan-scene .scene-num{font-family:'SF Mono','Courier New',monospace;font-size:1.05rem;font-weight:900;color:#fff;letter-spacing:2px;z-index:2;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:4px;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.scan-scene .scene-lbl{font-size:.62rem;font-weight:900;color:rgba(255,255,255,.75);z-index:2;margin-top:5px;letter-spacing:2px;text-transform:uppercase}
+.scene-plate{background:linear-gradient(180deg,#ffffff,#dbe4ef);border-color:#0b2447}
+.scene-plate:before{content:'GEORGIA';position:absolute;top:0;left:0;right:0;background:#0b2447;color:#f5b921;text-align:center;font-weight:900;letter-spacing:4px;font-size:.72rem;padding:4px}
+.scene-plate .scene-num{color:#0b2447;background:none;text-shadow:none;font-size:1.45rem;margin-top:14px}
+.scene-plate .scene-lbl{color:#1b4a86}
+.scene-chassis{background:linear-gradient(180deg,#334155,#111827)}
+.scene-chassis:before,.scene-chassis:after{content:'';position:absolute;left:14px;right:14px;height:10px;background:#f5b921;border-radius:3px}
+.scene-chassis:before{top:22px}.scene-chassis:after{bottom:16px}
+.scene-seal{background:linear-gradient(180deg,#475569,#1e293b)}
+.scene-seal .seal-bolt{width:16px;height:58px;background:linear-gradient(90deg,#94a3b8,#f8fafc,#64748b);border-radius:8px;position:absolute;left:42px;top:16px;z-index:1}
+.scene-seal .seal-lock{width:52px;height:38px;background:#f2762e;border:3px solid #7a2e0e;border-radius:8px;position:absolute;left:24px;top:34px;z-index:1}
+.scan-steps{flex-wrap:wrap}.scan-step{flex:1 1 30%}
 .scan-flash{position:absolute;inset:0;background:#fff;z-index:10;animation:none;opacity:0}
 .scan-flash.flash{animation:flashAnim .3s ease forwards}
 .scan-controls{padding:14px;background:#111827}
@@ -1137,25 +1153,20 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
                 <span class="vfc bl"></span><span class="vfc br"></span>
               </div>
               <div class="vf-laser" id="vf-laser"></div>
-              <div class="vf-hint" id="vf-hint">Align container number within frame</div>
-              <div class="vf-container-sim">
-                <div class="sim-box">
-                  <div class="sim-ribs"></div>
-                  <div class="sim-num">MSCU 123456-7</div>
-                  <div class="sim-logo">MSC</div>
-                </div>
-              </div>
+              <div class="vf-hint" id="vf-hint">Align truck license plate within frame</div>
+              <div class="vf-container-sim"><div class="scan-scene scene-plate"><div class="scene-num">TRK-4821</div><div class="scene-lbl">Truck License Plate</div></div></div>
               <div class="scan-flash hidden" id="scan-flash"></div>
             </div>
           </div>
           <div class="scan-controls">
             <div class="scan-steps">
-              <div class="scan-step active" id="ss1">📦 Container</div>
-              <div class="scan-step" id="ss2">🚛 Chassis</div>
-              <div class="scan-step" id="ss3">🔢 Plate</div>
-              <div class="scan-step" id="ss4">🔒 Seal</div>
+              <div class="scan-step active">🚛 Truck License Plate</div>
+              <div class="scan-step">📦 Container Number</div>
+              <div class="scan-step">🚛 Chassis Number</div>
+              <div class="scan-step">🔢 Chassis License Plate</div>
+              <div class="scan-step">🔒 Photo of Seal</div>
             </div>
-            <button class="tap-btn gold-btn xl full" id="scan-btn" onclick="startScan()">📷 TAP TO SCAN</button>
+            <button class="tap-btn gold-btn xl full" id="scan-btn" onclick="startScan()">📷 SCAN TRUCK LICENSE PLATE</button>
           </div>
         </div>
       </div>
@@ -1197,7 +1208,7 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
         <div class="screen-hdr dark-hdr">
           <button class="back-btn light-back" onclick="DS('d-pickuptrip')">‹</button>
           <h2 style="color:#fff">Scan Load</h2>
-          <span style="font-size:.75rem;color:rgba(255,255,255,.6)">Step 1 of 4</span>
+          <span style="font-size:.75rem;color:rgba(255,255,255,.6)">Step 1 of 5</span>
         </div>
         <div class="scan-screen">
           <div class="viewfinder" id="viewfinder" onclick="startScan()" style="cursor:pointer">
@@ -1207,24 +1218,19 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
               <span class="vfc bl"></span><span class="vfc br"></span>
             </div>
             <div class="vf-laser" id="vf-laser"></div>
-            <div class="vf-hint" id="vf-hint">Align container number within frame</div>
-            <div class="vf-container-sim">
-              <div class="sim-box">
-                <div class="sim-ribs"></div>
-                <div class="sim-num">MSCU 123456-7</div>
-                <div class="sim-logo">MSC</div>
-              </div>
-            </div>
-            <div class="scan-flash hidden" id="scan-flash"></div>
+            <div class="vf-hint" id="vf-hint">Align truck license plate within frame</div>
+            <div class="vf-container-sim"><div class="scan-scene scene-plate"><div class="scene-num">TRK-4821</div><div class="scene-lbl">Truck License Plate</div></div></div>
+              <div class="scan-flash hidden" id="scan-flash"></div>
           </div>
           <div class="scan-controls">
             <div class="scan-steps">
-              <div class="scan-step active" id="ss1">📦 Container</div>
-              <div class="scan-step" id="ss2">🚛 Chassis</div>
-              <div class="scan-step" id="ss3">🔢 Plate</div>
-              <div class="scan-step" id="ss4">🔒 Seal</div>
+              <div class="scan-step active">🚛 Truck License Plate</div>
+              <div class="scan-step">📦 Container Number</div>
+              <div class="scan-step">🚛 Chassis Number</div>
+              <div class="scan-step">🔢 Chassis License Plate</div>
+              <div class="scan-step">🔒 Photo of Seal</div>
             </div>
-            <button class="tap-btn gold-btn xl full" id="scan-btn" onclick="startScan()">📷 TAP TO SCAN</button>
+            <button class="tap-btn gold-btn xl full" id="scan-btn" onclick="startScan()">📷 SCAN TRUCK LICENSE PLATE</button>
           </div>
         </div>
       </div>
@@ -1246,6 +1252,13 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
           </div>
           <div class="info-block">
             <div class="info-row">
+              <span class="ilabel">Truck License Plate #</span>
+              <div class="auto-field">
+                <span class="ival mono" id="r-truckplate">GA · TRK-4821</span>
+                <span class="auto-tag">AUTO</span>
+              </div>
+            </div>
+            <div class="info-row">
               <span class="ilabel">Container #</span>
               <div class="auto-field">
                 <span class="ival mono" id="r-container">MSCU 123456-7</span>
@@ -1260,9 +1273,9 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
               </div>
             </div>
             <div class="info-row">
-              <span class="ilabel">Plate #</span>
+              <span class="ilabel">Chassis License Plate #</span>
               <div class="auto-field">
-                <span class="ival mono" id="r-plate">GA · RTR8421</span>
+                <span class="ival mono" id="r-plate">GA · CHS-7392</span>
                 <span class="auto-tag">AUTO</span>
               </div>
             </div>
@@ -1789,117 +1802,73 @@ function onEnter(id) {
 }
 
 /* ── Scan ── */
+const SCAN_PHASES=[
+ {btn:'📷 SCAN TRUCK LICENSE PLATE',hint:'Align truck license plate within frame',done:'✅ Truck license plate scanned! Now scan container number.',
+  scene:`<div class="scan-scene scene-plate"><div class="scene-num">TRK-4821</div><div class="scene-lbl">Truck License Plate</div></div>`},
+ {btn:'📷 SCAN CONTAINER NUMBER',hint:'Align container number within frame',done:'✅ Container scanned! Now scan chassis number.',
+  scene:`<div class="sim-box"><div class="sim-ribs"></div><div class="sim-num">MSCU 123456-7</div><div class="sim-logo">CONTAINER NUMBER</div></div>`},
+ {btn:'📷 SCAN CHASSIS NUMBER',hint:'Align chassis number within frame',done:'✅ Chassis scanned! Now scan chassis license plate.',
+  scene:`<div class="scan-scene scene-chassis"><div class="scene-num">TTLU 88491</div><div class="scene-lbl">Chassis Number</div></div>`},
+ {btn:'📷 SCAN CHASSIS LICENSE PLATE',hint:'Align chassis license plate within frame',done:'✅ Chassis license plate scanned! Now take photo of seal.',
+  scene:`<div class="scan-scene scene-plate"><div class="scene-num">CHS-7392</div><div class="scene-lbl">Chassis License Plate</div></div>`},
+ {btn:'📷 PHOTO OF SEAL',hint:'Center the bolt seal in frame',done:'✅ Seal captured!',
+  scene:`<div class="scan-scene scene-seal"><div class="seal-bolt"></div><div class="seal-lock"></div><div class="scene-num" style="margin-left:70px">ML-9920341</div><div class="scene-lbl" style="margin-left:70px">Photo of Seal</div></div>`}
+];
+function setScanScene(){
+  const ph=SCAN_PHASES[Math.min(scanPhase,SCAN_PHASES.length-1)];
+  document.querySelectorAll('.vf-container-sim').forEach(el=>{el.innerHTML=ph.scene;});
+  document.querySelectorAll('.vf-hint').forEach(el=>{el.textContent=ph.hint;});
+  document.querySelectorAll('#scan-btn').forEach(el=>{el.textContent=ph.btn;el.disabled=false;});
+  document.querySelectorAll('.scan-steps').forEach(row=>{
+    row.querySelectorAll('.scan-step').forEach((chip,i)=>chip.classList.toggle('active',i===scanPhase));
+  });
+}
 function resetScan() {
   scanPhase = 0;
-  const laser = document.getElementById('vf-laser');
-  const btn   = document.getElementById('scan-btn');
-  const ss1   = document.getElementById('ss1');
-  const ss2   = document.getElementById('ss2');
-  const ss3   = document.getElementById('ss3');
-  const flash = document.getElementById('scan-flash');
-  const hint  = document.getElementById('vf-hint');
-  if (laser) laser.classList.remove('on');
-  if (btn)   { btn.textContent = '📷 TAP TO SCAN'; btn.disabled = false; }
-  if (ss1)   ss1.classList.add('active');
-  if (ss2)   ss2.classList.remove('active');
-  if (ss3)   ss3.classList.remove('active');
-  const ss4  = document.getElementById('ss4');
-  if (ss4)   ss4.classList.remove('active');
-  if (hint)  hint.textContent = 'Align container number within frame';
-  if (flash) { flash.classList.remove('flash','hidden'); flash.classList.add('hidden'); }
+  document.querySelectorAll('.vf-laser').forEach(el=>el.classList.remove('on'));
+  document.querySelectorAll('.scan-flash').forEach(el=>{el.classList.remove('flash');el.classList.add('hidden');});
   if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+  setScanScene();
 }
 
 window.startScan = function() {
-  const laser = document.getElementById('vf-laser');
-  const btn   = document.getElementById('scan-btn');
-  const flash = document.getElementById('scan-flash');
-  if (!laser || !btn) return;
-  laser.classList.add('on');
-  btn.disabled = true;
-  btn.textContent = '⏳ Reading...';
+  const btns=document.querySelectorAll('#scan-btn');
+  if (!btns.length) return;
+  document.querySelectorAll('.vf-laser').forEach(el=>el.classList.add('on'));
+  btns.forEach(el=>{el.disabled=true;el.textContent='⏳ Reading...';});
   if (scanTimer) clearTimeout(scanTimer);
-  if (scanPhase === 0) {
-    scanTimer = setTimeout(() => {
-      triggerFlash();
-      setTimeout(() => {
-        laser.classList.remove('on');
-        scanPhase = 1;
-        const ss1 = document.getElementById('ss1');
-        const ss2 = document.getElementById('ss2');
-        if (ss1) ss1.classList.remove('active');
-        if (ss2) ss2.classList.add('active');
-        btn.disabled = false;
-        btn.textContent = '📷 SCAN CHASSIS';
-        const h1 = document.getElementById('vf-hint');
-        if (h1) h1.textContent = 'Align chassis number within frame';
-        showToast('✅ Container scanned! Now scan chassis.');
-      }, 350);
-    }, 900);
-  } else if (scanPhase === 1) {
-    scanTimer = setTimeout(() => {
-      triggerFlash();
-      setTimeout(() => {
-        laser.classList.remove('on');
-        scanPhase = 2;
-        const ss2 = document.getElementById('ss2');
-        const ss3 = document.getElementById('ss3');
-        if (ss2) ss2.classList.remove('active');
-        if (ss3) ss3.classList.add('active');
-        btn.disabled = false;
-        btn.textContent = '📸 PICTURE PLATE';
-        const h2 = document.getElementById('vf-hint');
-        if (h2) h2.textContent = 'Center the license plate in frame';
-        showToast('✅ Chassis scanned! Now picture the plate.');
-      }, 350);
-    }, 800);
-  } else if (scanPhase === 2) {
-    scanTimer = setTimeout(() => {
-      triggerFlash();
-      setTimeout(() => {
-        laser.classList.remove('on');
-        scanPhase = 3;
-        const ss3 = document.getElementById('ss3');
-        const ss4 = document.getElementById('ss4');
-        if (ss3) ss3.classList.remove('active');
-        if (ss4) ss4.classList.add('active');
-        btn.disabled = false;
-        btn.textContent = '📸 PICTURE SEAL';
-        const h3 = document.getElementById('vf-hint');
-        if (h3) h3.textContent = 'Center the bolt seal in frame';
-        showToast('✅ Plate captured! Now picture the seal.');
-      }, 350);
-    }, 800);
-  } else {
-    scanTimer = setTimeout(() => {
-      triggerFlash();
-      setTimeout(() => {
-        laser.classList.remove('on');
+  scanTimer = setTimeout(() => {
+    triggerFlash();
+    setTimeout(() => {
+      document.querySelectorAll('.vf-laser').forEach(el=>el.classList.remove('on'));
+      const doneMsg=SCAN_PHASES[scanPhase].done;
+      scanPhase++;
+      if (scanPhase >= SCAN_PHASES.length) {
         DS('d-scanresult');
         animateScanResult();
-      }, 300);
-    }, 700);
-  }
+      } else {
+        setScanScene();
+        showToast(doneMsg);
+      }
+    }, 350);
+  }, 900);
 };
 
 function triggerFlash() {
-  const flash = document.getElementById('scan-flash');
-  if (!flash) return;
-  flash.classList.remove('hidden','flash');
-  void flash.offsetWidth;
-  flash.classList.add('flash');
+  document.querySelectorAll('.scan-flash').forEach(flash=>{
+    flash.classList.remove('hidden','flash');
+    void flash.offsetWidth;
+    flash.classList.add('flash');
+  });
 }
 
 function animateScanResult() {
-  const cEl = document.getElementById('r-container');
-  const xEl = document.getElementById('r-chassis');
-  if (cEl) typeOut(cEl, 'MSCU 123456-7', 14);
-  if (xEl) setTimeout(() => typeOut(xEl, 'TTLU 88491', 14), 350);
-  const pEl = document.getElementById('r-plate');
-  if (pEl) setTimeout(() => typeOut(pEl, 'GA · RTR8421', 14), 700);
-  const sEl = document.getElementById('r-seal');
-  if (sEl) setTimeout(() => typeOut(sEl, 'ML-9920341', 14), 1050);
-  setTimeout(() => showToast('🎉 All 4 auto-filled — container, chassis, plate & seal!'), 1500);
+  const rows=[['r-truckplate','GA · TRK-4821'],['r-container','MSCU 123456-7'],['r-chassis','TTLU 88491'],['r-plate','GA · CHS-7392'],['r-seal','ML-9920341']];
+  rows.forEach(([id,val],i)=>{
+    const el=document.getElementById(id);
+    if (el) setTimeout(()=>typeOut(el,val,14), i*350);
+  });
+  setTimeout(()=>showToast('🎉 All 5 auto-filled — truck plate, container, chassis, chassis plate & seal!'),1900);
 }
 
 function typeOut(el, text, speed) {
