@@ -1144,30 +1144,7 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
             </div>
             <div class="ins-price" id="ins-price">$88.20<small>THIS LOAD</small></div>
           </div>
-          <!-- Scan camera — tap the viewfinder OR the button -->
-          <div class="scan-screen">
-            <div class="viewfinder" id="viewfinder" onclick="startScan()" style="cursor:pointer">
-              <div class="vf-dim"></div>
-              <div class="vf-frame">
-                <span class="vfc tl"></span><span class="vfc tr"></span>
-                <span class="vfc bl"></span><span class="vfc br"></span>
-              </div>
-              <div class="vf-laser" id="vf-laser"></div>
-              <div class="vf-hint" id="vf-hint">Align truck license plate within frame</div>
-              <div class="vf-container-sim"><div class="scan-scene scene-plate"><div class="scene-num">TRK-4821</div><div class="scene-lbl">Truck License Plate</div></div></div>
-              <div class="scan-flash hidden" id="scan-flash"></div>
-            </div>
-          </div>
-          <div class="scan-controls">
-            <div class="scan-steps">
-              <div class="scan-step active">🚛 Truck License Plate</div>
-              <div class="scan-step">📦 Container Number</div>
-              <div class="scan-step">🚛 Chassis Number</div>
-              <div class="scan-step">🔢 Chassis License Plate</div>
-              <div class="scan-step">🔒 Photo of Seal</div>
-            </div>
-            <button class="tap-btn gold-btn xl full" id="scan-btn" onclick="startScan()">📷 SCAN TRUCK LICENSE PLATE</button>
-          </div>
+          <button class="tap-btn success xl full" onclick="DS('d-pickuptrip')" style="margin-top:12px">✅ ACCEPT LOAD — HEAD TO PICKUP</button>
         </div>
       </div>
 
@@ -1901,7 +1878,7 @@ function startPickupTrip() {
   const end = t0 + PU_REAL_SECONDS * 1000;   /* real completion */
   const dispEnd = Date.now() + PU_MINS * 60000; /* displayed 24-min clock (falls faster) */
   if (truck) { truck.classList.remove('flip'); truck.style.left = '8%'; }
-  if (ban) ban.textContent = '🚛 Driving to CSX Hulsey Yard — 1950 Main St NE, Atlanta, GA 30374';
+  if (ban) ban.classList.remove('green-banner'); ban.classList.add('blue-banner'); ban.textContent = '🚛 Driving to CSX Hulsey Yard — 1950 Main St NE, Atlanta, GA 30374';
   if (btn) { btn.style.opacity = '.4'; btn.style.pointerEvents = 'none'; btn.textContent = '🏁 ARRIVED — START SCAN'; }
   const erTruck = document.getElementById('er-truck');
   const erRem = document.getElementById('er-rem');
