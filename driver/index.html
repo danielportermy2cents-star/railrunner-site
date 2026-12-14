@@ -481,8 +481,8 @@ html,body{
 .signer-input:focus{outline:none;border-color:var(--brand)}
 /* Gate sign-out: flash red until typing starts */
 @keyframes gateSignFlash{0%,100%{border-color:#dc2626;box-shadow:0 0 0 0 rgba(220,38,38,.0);background:#fff}50%{border-color:#dc2626;box-shadow:0 0 0 5px rgba(220,38,38,.35);background:#fee2e2}}
-#gate-sign{animation:gateSignFlash 1s ease-in-out infinite}
-#gate-sign:not(:placeholder-shown){animation:none;border-color:var(--brand);box-shadow:none;background:#fff}
+#gate-sign,#signer-name{animation:gateSignFlash 1s ease-in-out infinite}
+#gate-sign:not(:placeholder-shown),#signer-name:not(:placeholder-shown){animation:none;border-color:var(--brand);box-shadow:none;background:#fff}
 .sig-pad{
   border:2px dashed var(--border);border-radius:10px;background:#fff;
   min-height:64px;display:flex;align-items:center;justify-content:center;
