@@ -1122,12 +1122,12 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
       <div class="screen" id="d-detail">
         <div class="screen-hdr">
           <button class="back-btn" onclick="DS('d-loads')">‹</button>
-          <h2>Load #RR-8842</h2>
+          <h2 id="dt-title">Load #RR-8842</h2>
           <span class="badge gold">Accepted ✓</span>
         </div>
         <div class="screen-body">
           <div class="info-block">
-            <div class="info-row"><span class="ilabel">Load pays</span><span class="ival green-text">$587.97</span></div>
+            <div class="info-row"><span class="ilabel">Load pays</span><span class="ival green-text" id="dt-pay">$587.97</span></div>
             <div class="info-row"><span class="ilabel">Container</span><span class="ival mono">MSCU 123456-7</span></div>
             <div class="info-row"><span class="ilabel">Chassis</span><span class="ival mono">TTLU 88491</span></div>
             <div class="info-row"><span class="ilabel">Seal #</span><span class="ival mono">ML-9920341</span></div>
@@ -1171,8 +1171,8 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
             <div class="eta-cell"><div class="eta-val" id="pu-dist">--</div><div class="eta-lbl">Distance</div></div>
           </div>
           <div class="info-block" style="margin-top:4px">
-            <div class="info-row"><span class="ilabel">Load</span><span class="ival">#RR-8842 · Global Fresh Foods</span></div>
-            <div class="info-row"><span class="ilabel">Pickup</span><span class="ival">1950 Main St NE, Atlanta, GA</span></div>
+            <div class="info-row"><span class="ilabel">Load</span><span class="ival" id="pu-load">#RR-8842 · Global Fresh Foods</span></div>
+            <div class="info-row"><span class="ilabel">Pickup</span><span class="ival" id="pu-addr">1950 Main St NE, Atlanta, GA</span></div>
             <div class="info-row"><span class="ilabel">Earning</span><span class="ival green-text">$587.97</span></div>
           </div>
           <button class="tap-btn success xl full" id="pu-btn" onclick="pickupArrived()" style="margin-top:12px;opacity:.4;pointer-events:none">🏁 ARRIVED — START SCAN</button>
@@ -1330,7 +1330,7 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
           <div class="info-block" style="margin-top:4px">
             <div class="info-row"><span class="ilabel">Container</span><span class="ival mono">MSCU 123456-7</span></div>
             <div class="info-row"><span class="ilabel">Load</span><span class="ival">#RR-8842 · Global Fresh Foods</span></div>
-            <div class="info-row"><span class="ilabel">Earning</span><span class="ival green-text">$587.97</span></div>
+            <div class="info-row"><span class="ilabel">Earning</span><span class="ival green-text" id="pu-pay">$587.97</span></div>
           </div>
           <button class="tap-btn success xl full" id="tr-arrive-btn" onclick="arriveDelivery()" style="margin-top:12px;opacity:.4;pointer-events:none">🏁 ARRIVED AT DELIVERY</button>
         </div>
@@ -1878,7 +1878,7 @@ function startPickupTrip() {
   const end = t0 + PU_REAL_SECONDS * 1000;   /* real completion */
   const dispEnd = Date.now() + PU_MINS * 60000; /* displayed 24-min clock (falls faster) */
   if (truck) { truck.classList.remove('flip'); truck.style.left = '8%'; }
-  if (ban) ban.classList.remove('green-banner'); ban.classList.add('blue-banner'); ban.textContent = '🚛 Driving to CSX Hulsey Yard — 1950 Main St NE, Atlanta, GA 30374';
+  if (ban) ban.classList.remove('green-banner'); ban.classList.add('blue-banner'); ban.textContent = '🚛 Driving to '+currentLoad.yard+' — '+currentLoad.addr;
   if (btn) { btn.style.opacity = '.4'; btn.style.pointerEvents = 'none'; btn.textContent = '🏁 ARRIVED — START SCAN'; }
   const erTruck = document.getElementById('er-truck');
   const erRem = document.getElementById('er-rem');
@@ -1889,16 +1889,16 @@ function startPickupTrip() {
     const dispLeft = Math.max(0, dispEnd - Date.now());
     if (erTruck) erTruck.style.left = (8 + 74 * Math.min(0.97, frac)) + '%';
     if (erRem) erRem.textContent = dispLeft > 0 ? (dispLeft / 60000 >= 1 ? Math.ceil(dispLeft / 60000) + ' min' : '<1 min') : 'Arrived';
-    if (erDist) erDist.textContent = (Math.round(9.4 * (1 - frac) * 10) / 10).toFixed(1) + ' mi';
+    if (erDist) erDist.textContent = (Math.round(currentLoad.puDist * (1 - frac) * 10) / 10).toFixed(1) + ' mi';
     const leftMin = dispLeft / 60000;
     rem.textContent = dispLeft > 0 ? (leftMin >= 1 ? Math.ceil(leftMin) + ' min' : '<1 min') : 'Arrived';
     eta.textContent = fmtClock(dispEnd);
-    dist.textContent = (Math.round(9.4 * (1 - frac) * 10) / 10).toFixed(1) + ' mi';
+    dist.textContent = (Math.round(currentLoad.puDist * (1 - frac) * 10) / 10).toFixed(1) + ' mi';
     if (spd) spd.textContent = (52 + Math.floor(Math.random() * 14)) + ' mph';
     if (truck) truck.style.left = (8 + 74 * Math.min(0.97, frac)) + '%';
     if (frac >= 1) {
       clearInterval(puTimer); puTimer = null;
-      if (ban) { ban.textContent = '🏁 Arrived at 1950 Main St NE, Atlanta, GA — Gate 7 North'; ban.classList.remove('blue-banner'); ban.classList.add('green-banner'); }
+      if (ban) { ban.textContent = '🏁 Arrived at '+currentLoad.short+' — Gate 7 North'; ban.classList.remove('blue-banner'); ban.classList.add('green-banner'); }
       if (btn) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; btn.textContent = '✅ START SCAN'; }
       showToast('🏁 You have arrived at the pickup — start the scan!');
     }
@@ -2316,7 +2316,23 @@ const earnEl = document.getElementById('earn-counter');
 if (earnEl) earnObserver.observe(earnEl);
 
 /* ── Single-load selection: one load at a time ── */
+
+/* ── All selectable loads: accept flow per load ── */
+const LOADS={
+ 'lc-featured':{id:'#RR-8842',pay:'$587.97',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Global Fresh Foods',puDist:9.4},
+ 'lc-2':{id:'#RR-8843',pay:'$412.50',yard:'NS Inman Yard',addr:'1500 Memorial Dr SE, Atlanta, GA 30317',short:'1500 Memorial Dr SE, Atlanta, GA',shipper:'Amazon FC',puDist:6.2},
+ 'lc-3':{id:'#RR-8844',pay:'$463.75',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Home Depot DC',puDist:9.4},
+ 'lc-4':{id:'#RR-8845',pay:'$694.20',yard:'NS Inman Yard',addr:'1500 Memorial Dr SE, Atlanta, GA 30317',short:'1500 Memorial Dr SE, Atlanta, GA',shipper:'Target DC',puDist:6.2},
+ 'lc-5':{id:'#RR-8846',pay:'$521.40',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Amazon FC',puDist:9.4}
+};
+let currentLoad=LOADS['lc-featured'];
+function applyLoad(){
+  const L=currentLoad, set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
+  set('dt-title','Load '+L.id); set('dt-pay',L.pay);
+  set('pu-load',L.id+' · '+L.shipper); set('pu-addr',L.short); set('pu-pay',L.pay);
+}
 window.selectLoad = function(cardId, target) {
+  if (LOADS[cardId]) { currentLoad=LOADS[cardId]; applyLoad(); }
   document.querySelectorAll('.load-card').forEach(c => c.classList.toggle('selected', c.id === cardId));
   DS(target);
 };
