@@ -477,10 +477,10 @@ html,body{
 }
 .transit-truck{
   position:absolute;font-size:1.3rem;top:50%;left:8%;
-  transform:translateY(-50%) scaleX(1);   /* faces right = toward destination */
+  transform:translateY(-50%) scaleX(-1);   /* truck emoji faces left, flip to face direction of travel (right) */
   transition:left .25s linear;z-index:2;
 }
-.transit-truck.flip{transform:translateY(-50%) scaleX(-1)}
+.transit-truck.flip{transform:translateY(-50%) scaleX(1)}
 .eta-grid{
   display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
   background:var(--border);border:1px solid var(--border);border-radius:var(--rsm);overflow:hidden;
