@@ -1554,7 +1554,63 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}
             <div class="info-row"><span class="ilabel">Nearest rescue</span><span class="ival green-text">2 drivers within 15 mi</span></div>
           </div>
           <div class="pay-note" style="margin-top:10px;text-align:left">Stay safe. When a certified driver accepts, you'll see their name, truck, score, and arrival time here. Rest — we handle the load.</div>
-          <button class="tap-btn ghost full" onclick="DS('d-rescue')" style="margin-top:10px">↩ Back to SOS Board</button>
+          <div class="info-block" style="margin-top:10px">
+            <div class="info-row"><span class="ilabel">Rescue driver</span><span class="ival">✅ James R. · Truck #4417 · 4.9★</span></div>
+            <div class="info-row"><span class="ilabel">Arriving in</span><span class="ival mono" id="sos-countdown">12:00</span></div>
+            <div class="info-row"><span class="ilabel">Distance</span><span class="ival mono" id="sos-dist">9.4 mi</span></div>
+            <div class="info-row"><span class="ilabel">Who can see this</span><span class="ival">You · Rescue driver · Shipper · Receiver</span></div>
+          </div>
+          <div class="transit-map" style="margin-top:10px">
+            <div class="transit-road"></div>
+            <div class="transit-label" style="left:6px">🆘 You</div>
+            <div class="transit-label" style="right:6px">🚛 Rescue</div>
+            <div class="transit-truck" id="sos-truck" style="left:88%">🚛</div>
+          </div>
+          <button class="tap-btn success xl full" id="sos-hooked-btn" onclick="DS('d-sostransfer')" style="margin-top:12px;opacity:.45;pointer-events:none">🔗 RESCUE HOOKED — READY TO GO</button>
+          <div class="pay-note" style="margin-top:8px">Documents do NOT transfer yet. Final BOL transfer + signatures happen only when the rescue driver is hooked and ready to roll.</div>
+          <button class="tap-btn ghost full" onclick="DS('d-rescue')" style="margin-top:8px">↩ Back to SOS Board</button>
+        </div>
+      </div>
+
+      <!-- ── SOS FINAL TRANSFER ── -->
+      <div class="screen" id="d-sostransfer">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-sossent')">‹</button>
+          <h2>🔗 Final Transfer</h2>
+          <span class="badge green">HOOKED</span>
+        </div>
+        <div class="screen-body">
+          <div class="status-banner blue-banner">✅ Rescue driver hooked and ready to go — now documents transfer</div>
+          <div class="info-block" style="margin-top:10px">
+            <div class="info-row"><span class="ilabel">BOL</span><span class="ival">Transfers to James R.</span></div>
+            <div class="info-row"><span class="ilabel">Container / Chassis / Seal</span><span class="ival">Scanned + photos attached</span></div>
+            <div class="info-row"><span class="ilabel">Insurance</span><span class="ival">Follows the load</span></div>
+            <div class="info-row"><span class="ilabel">Shipper / Receiver</span><span class="ival">Notified — tracking continues</span></div>
+          </div>
+          <div class="sos-q">Down driver — sign to release the load</div>
+          <input id="sos-sign-down" class="flash-input" placeholder="Type full name to sign" style="width:100%;padding:14px;border-radius:12px;border:2px solid #E5E7EB;font-size:1rem" oninput="sosSignCheck()">
+          <div class="sos-q">Rescue driver — sign to accept the load</div>
+          <input id="sos-sign-rescue" class="flash-input" placeholder="Type full name to sign" style="width:100%;padding:14px;border-radius:12px;border:2px solid #E5E7EB;font-size:1rem" oninput="sosSignCheck()">
+          <button class="sos-send-btn" id="sos-final-btn" onclick="DS('d-sosdone')" style="margin-top:14px;background:#16A34A;opacity:.45;pointer-events:none">✅ FINALIZE TRANSFER</button>
+        </div>
+      </div>
+
+      <!-- ── SOS TRANSFER DONE ── -->
+      <div class="screen" id="d-sosdone">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-rescue')">‹</button>
+          <h2>✅ Transfer Complete</h2>
+          <span class="badge green pulse-badge">🟢 LIVE</span>
+        </div>
+        <div class="screen-body">
+          <div class="status-banner blue-banner">🎉 Load is now on the rescue driver — documents final</div>
+          <div class="info-block" style="margin-top:10px">
+            <div class="info-row"><span class="ilabel">New driver</span><span class="ival">James R. · Truck #4417</span></div>
+            <div class="info-row"><span class="ilabel">BOL</span><span class="ival">Signed by both drivers</span></div>
+            <div class="info-row"><span class="ilabel">Tracking</span><span class="ival">Shipper + receiver see it live</span></div>
+            <div class="info-row"><span class="ilabel">You</span><span class="ival green-text">Rest. You're covered.</span></div>
+          </div>
+          <button class="tap-btn ghost full" onclick="DS('d-rescue')" style="margin-top:12px">↩ Back to SOS Board</button>
         </div>
       </div>
 
@@ -2465,6 +2521,21 @@ var done=[...document.querySelectorAll('#d-sossend .chip-grid')].every(x=>x.quer
 var b=document.getElementById('sos-send-final');b.style.opacity=done?'1':'.45';b.style.pointerEvents=done?'auto':'none';}
 function sendSOS(){var picks=[...document.querySelectorAll('#d-sossend .chip.sel')].map(c=>c.textContent.trim());
 document.getElementById('sos-summary').textContent=picks.join(' · ');DS('d-sossent');}
+
+let sosTimer=null;
+function sendSOS2(){}
+const _sendSOS=sendSOS;
+sendSOS=function(){_sendSOS();let sec=720,dist=9.4;
+clearInterval(sosTimer);
+sosTimer=setInterval(()=>{sec=Math.max(0,sec-12);dist=Math.max(0,dist-0.16);
+var c=document.getElementById('sos-countdown'),d=document.getElementById('sos-dist'),t=document.getElementById('sos-truck'),b=document.getElementById('sos-hooked-btn');
+if(c)c.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+if(d)d.textContent=dist.toFixed(1)+' mi';
+if(t)t.style.left=(8+ (dist/9.4)*80)+'%';
+if(sec<=0){clearInterval(sosTimer);if(c)c.textContent='ARRIVED';if(b){b.style.opacity='1';b.style.pointerEvents='auto';}}},200);};
+function sosSignCheck(){var a=document.getElementById('sos-sign-down').value.trim(),b=document.getElementById('sos-sign-rescue').value.trim();
+var btn=document.getElementById('sos-final-btn');var ok=a.length>2&&b.length>2;
+btn.style.opacity=ok?'1':'.45';btn.style.pointerEvents=ok?'auto':'none';}
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
