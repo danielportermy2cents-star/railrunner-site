@@ -330,37 +330,85 @@ window.pickupNow=async id=>{
 };
 async function vSOS(){
   const d = profile?.role==='driver' ? await myDriver() : null;
-  const {data:open}=await sb.from('sos_requests').select('*').eq('status','open').order('created_at',{ascending:false});
+  const {data:open}=await sb.from('sos_requests').select('*').in('status',['open','claimed','hooked']).order('created_at',{ascending:false});
   const {data:mine}=d?await sb.from('sos_requests').select('*').eq('driver_id',d.id).order('created_at',{ascending:false}):{data:[]};
+  const active=(mine||[]).find(s=>['open','claimed','hooked'].includes(s.status));
   app.innerHTML=`<h1>SOS Rescue</h1>
-  <p class="sub">Breakdown, out of service, out of time, or fatigued — send SOS and a certified driver nearby comes, hooks up, and completes the load. Shippers: make sure your driver has SOS to protect the load.</p>
-  ${d?`<div class="card"><h2>Send SOS</h2><form id="sos">
-    ${sel('What happened?','reason',[['breakdown','Breakdown'],['out_of_service','DOT out of service'],['out_of_time','Out of time'],['fatigued','Fatigued — need rest'],['other','Other']],true)}
-    ${field('Where are you?','location_text','placeholder="City, state, yard or mile marker"',true)}
-    ${area('Anything else','note')}
-    <button class="btn red">● Send SOS</button></form></div>`
+  <p class="sub">One tap. Your name, truck, live location, load and BOL are stored automatically and sent only to the certified driver who accepts. Documents transfer final only when the rescue driver is hooked and ready to go — both drivers sign.</p>
+  ${d?`<div class="card"><h2>Your rescue record</h2>
+    <p class="sub"><b>${d.rescues_done||0}</b> rescues performed · <b>${d.score||'—'}★</b> score · <b>${d.on_time_pct??'—'}%</b> on time · rescued ${d.times_rescued||0} times</p></div>
+  <div class="card"><h2>🆘 Send SOS</h2><form id="sos">
+    ${sel('1. What happened?','reason',[['breakdown','🔧 Breakdown'],['out_of_service','🚔 DOT out of service'],['sick','🤒 Sick'],['accident','💥 Accident'],['fatigued','😴 Fatigue / out of hours'],['weather','🌧️ Weather'],['tire','🛞 Tire / wheel'],['fuel_def','⛽ Out of fuel / DEF'],['locked_out','🔒 Locked out / keys'],['other','❓ Other']],true)}
+    ${sel('2. Can your truck move from under the load on its own?','can_move',[['yes','✅ Yes — I can pull out'],['chains','⛓️ No — pull me out with chains'],['cannot','🚫 Truck cannot move at all']],true)}
+    ${sel('3. Weather / road condition','weather',[['clear','☀️ Clear'],['rain','🌧️ Rain'],['ice_snow','❄️ Ice / snow'],['fog','🌫️ Fog'],['safe_shoulder','🛣️ Shoulder — safe'],['unsafe_traffic','⚠️ In traffic — unsafe']],true)}
+    ${sel('4. How urgent is the load?','urgency',[['time_sensitive','🔴 Time-sensitive'],['today','🟡 Today'],['flexible','🟢 Flexible']],true)}
+    ${field('Where are you? (GPS fills automatically)','location_text','placeholder="City, state, yard or mile marker"')}
+    <button class="btn red">🆘 SEND SOS NOW</button></form></div>`
   :'<div class="card"><p class="sub">Drivers send SOS from their account. Enroll to be covered.</p><button class="btn" onclick="go(\'join\')">Join as a driver</button></div>'}
+  ${active?`<div class="card"><h2>Your active SOS — ${esc(active.status)}</h2>
+    <p class="sub">${esc(active.reason.replaceAll('_',' '))} · ${esc(active.location_text||'GPS sent')}
+    ${active.status==='claimed'?`<br>Rescue driver is coming. Everyone — you, rescue driver, shipper, receiver — can see the live location and countdown.`:''}
+    ${active.status==='hooked'?`<br><b>Rescue hooked.</b> Sign below to finalize the BOL transfer.</p>
+    <form id="sos-sign">${field('Type full name to sign — release the load','down_signature','required',true)}
+    <button class="btn">✅ Sign + finalize transfer</button></form>`:''}
+    </p></div>`:''}
   <h2>Rescue board</h2>
-  ${(open||[]).map(s=>`<div class="load"><h3>SOS — ${esc(s.reason.replaceAll('_',' '))}</h3>
-    <p class="mut">${esc(s.location_text)} · ${new Date(s.created_at).toLocaleString()}${s.note?`<br>${esc(s.note)}`:''}</p>
-    ${d?.sos_certified && s.driver_id!==d.id?`<button class="btn small" onclick="claimSOS('${s.id}')">Claim this rescue</button>`:''}</div>`).join('')||'<p class="mut">No open SOS calls.</p>'}
-  ${(mine||[]).length?`<h2>My SOS calls</h2>${mine.map(s=>`<div class="load"><span class="badge ${s.status==='open'?'red':s.status==='claimed'?'gold':'green'}">${esc(s.status)}</span> ${esc(s.reason.replaceAll('_',' '))} — ${esc(s.location_text)}</div>`).join('')}`:''}`;
+  ${(open||[]).map(s=>`<div class="load"><h3>SOS — ${esc(s.reason.replaceAll('_',' '))} <span class="badge ${s.status==='open'?'red':'gold'}">${esc(s.status)}</span></h3>
+    <p class="mut">${esc(s.location_text||'')} · ${new Date(s.created_at).toLocaleString()}
+    ${s.can_move?`<br>Truck: ${esc(s.can_move.replaceAll('_',' '))} · Weather: ${esc((s.weather||'').replaceAll('_',' '))} · Urgency: ${esc((s.urgency||'').replaceAll('_',' '))}`:''}
+    ${s.lat?`<br>📍 <a target="_blank" href="https://maps.google.com/?q=${s.lat},${s.lng}">Live location</a>`:''}</p>
+    ${d?.sos_certified && s.driver_id!==d.id && s.status==='open'?`<button class="btn small" onclick="claimSOS('${s.id}')">Claim this rescue</button>`:''}
+    ${d && s.claimed_by_driver_id===d.id && s.status==='claimed'?`<button class="btn small" onclick="hookedSOS('${s.id}')">🔗 I'm hooked — ready to go</button>`:''}
+    ${d && s.claimed_by_driver_id===d.id && s.status==='hooked'?`<form onsubmit="return rescueSign(event,'${s.id}')">${field('Type full name to sign — accept the load','rescue_signature','required',true)}<button class="btn small">✅ Sign + accept transfer</button></form>`:''}
+    </div>`).join('')||'<p class="mut">No open SOS calls.</p>'}
+  ${(mine||[]).length?`<h2>My SOS calls</h2>${mine.map(s=>`<div class="load"><span class="badge ${s.status==='open'?'red':s.status==='claimed'?'gold':'green'}">${esc(s.status)}</span> ${esc(s.reason.replaceAll('_',' '))} — ${esc(s.location_text||'')}</div>`).join('')}`:''}`;
   const f=document.getElementById('sos');
   if(f)f.onsubmit=async e=>{e.preventDefault();const o=clean(formData(e.target));
     const {data:myLoad}=await sb.from('loads').select('id').eq('assigned_driver_id',d.id)
       .not('status','in','("delivered","cancelled")').order('created_at',{ascending:false}).limit(1).maybeSingle();
-    const {error}=await sb.from('sos_requests').insert({driver_id:d.id,load_id:myLoad?.id||null,...o});
+    const send=async(lat,lng)=>{
+      const {error}=await sb.from('sos_requests').insert({driver_id:d.id,load_id:myLoad?.id||null,lat,lng,...o});
+      if(error)return say(error.message,false);
+      say('SOS sent. Certified drivers nearby are being alerted — help is coming.');render();};
+    if(navigator.geolocation){navigator.geolocation.getCurrentPosition(
+      pos=>send(pos.coords.latitude,pos.coords.longitude),
+      ()=>send(null,null),{timeout:6000});}
+    else send(null,null);};
+  const sf=document.getElementById('sos-sign');
+  if(sf)sf.onsubmit=async e=>{e.preventDefault();const o=formData(e.target);
+    const {error}=await sb.from('sos_requests').update({down_signature:o.down_signature}).eq('id',active.id);
     if(error)return say(error.message,false);
-    say('SOS sent. Certified drivers nearby are being alerted — help is coming.');render()};
+    say('Signed. Transfer finalizes when the rescue driver signs.');render();};
 }
 window.claimSOS=async id=>{
   const d=await myDriver();
-  const {error}=await sb.from('sos_requests')
-    .update({claimed_by_driver_id:d.id,status:'claimed',claimed_at:new Date().toISOString()})
-    .eq('id',id).eq('status','open');
-  if(error)return say(error.message,false);
-  say('Rescue claimed. Go get that load — scan, hook up, deliver.');render();
+  const claim=async(lat,lng)=>{
+    const {error}=await sb.from('sos_requests')
+      .update({claimed_by_driver_id:d.id,status:'claimed',claimed_at:new Date().toISOString(),rescue_lat:lat,rescue_lng:lng})
+      .eq('id',id).eq('status','open');
+    if(error)return say(error.message,false);
+    say('Rescue claimed. Head to the driver — live location is on the board. Documents transfer when you are hooked.');render();};
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(
+    pos=>claim(pos.coords.latitude,pos.coords.longitude),()=>claim(null,null),{timeout:6000});}
+  else claim(null,null);
 };
+window.hookedSOS=async id=>{
+  const {error}=await sb.from('sos_requests')
+    .update({status:'hooked',hooked_at:new Date().toISOString()}).eq('id',id).eq('status','claimed');
+  if(error)return say(error.message,false);
+  say('Hooked. Both drivers sign now to finalize the BOL transfer.');render();
+};
+window.rescueSign=async(e,id)=>{e.preventDefault();const o=formData(e.target);
+  const {data:s}=await sb.from('sos_requests').select('*').eq('id',id).maybeSingle();
+  const patch={rescue_signature:o.rescue_signature};
+  if(s?.down_signature){patch.status='transferred';patch.transferred_at=new Date().toISOString();}
+  const {error}=await sb.from('sos_requests').update(patch).eq('id',id);
+  if(error){say(error.message,false);return false;}
+  if(patch.status==='transferred' && s?.load_id){
+    await sb.from('loads').update({assigned_driver_id:s.claimed_by_driver_id}).eq('id',s.load_id);
+    say('Transfer complete. Load and BOL are now on you — deliver it.');}
+  else say('Signed. Waiting on the down driver signature to finalize.');
+  render();return false;};
 
 /* ---------------- Admin ---------------- */
 async function vAdmin(){
