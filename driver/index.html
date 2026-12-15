@@ -996,7 +996,17 @@ body.force-desktop{background:#0b2447}
 body.force-desktop .phone-frame-wrapper{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px 12px 28px;background:#0b2447}
 body.force-desktop .phone-frame{width:375px;background:#0b2447;border-radius:44px;padding:14px 8px 22px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 2px #333,0 0 60px rgba(27,74,134,.15)}
 body.force-desktop .phone-notch{display:block;width:110px;height:24px;background:#111;border-radius:0 0 18px 18px;margin:0 auto 10px}
-body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
+body.force-desktop .phone-screen{border-radius:28px;min-height:620px}
+.sos-send-btn{width:100%;padding:16px;border:none;border-radius:14px;background:#DC2626;color:#fff;font-size:1.05rem;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.4)}
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{padding:10px 12px;border-radius:999px;border:2px solid #E5E7EB;background:#fff;font-weight:700;font-size:.82rem;cursor:pointer}
+.chip.sel{border-color:#DC2626;background:#FEE2E2;color:#991B1B}
+.sos-q{font-weight:900;font-size:.9rem;margin-top:10px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.stat-cell{background:#F8FAFC;border-radius:12px;padding:10px;text-align:center}
+.stat-val{font-size:1.25rem;font-weight:900}
+.stat-lbl{font-size:.68rem;color:#64748B;font-weight:700}
+</style>
 </head>
 <body>
 
@@ -1418,6 +1428,16 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
             </div>
           </div>
 
+          <div style="padding:10px 10px 0">
+            <button class="sos-send-btn" onclick="DS('d-sossend')">🆘 SEND SOS — I NEED HELP</button>
+            <div class="stat-grid">
+              <div class="stat-cell"><div class="stat-val">14</div><div class="stat-lbl">RESCUES DONE</div></div>
+              <div class="stat-cell"><div class="stat-val">4.9★</div><div class="stat-lbl">DRIVER SCORE</div></div>
+              <div class="stat-cell"><div class="stat-val">96%</div><div class="stat-lbl">ON TIME</div></div>
+            </div>
+            <div class="pay-note" style="text-align:left">Your score: on-time 96% · late 4% · 14 rescues performed · 2 times rescued. Higher score = first pick on rescue loads.</div>
+          </div>
+
           <div class="rescue-card urgent" id="rc1">
             <div class="rescue-top">
               <div class="rescue-em">🔧</div>
@@ -1462,6 +1482,79 @@ body.force-desktop .phone-screen{border-radius:28px;min-height:620px}</style>
               <strong>Rail Runner keeps $0 of either.</strong> Insurance covers up to $500,000 per load.
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- ── SEND SOS ── -->
+      <div class="screen" id="d-sossend">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-rescue')">‹</button>
+          <h2>🆘 Send SOS</h2>
+          <span class="badge" style="background:#FEE2E2;color:#DC2626">ONE TAP</span>
+        </div>
+        <div class="screen-body">
+          <div class="pay-note" style="text-align:left"><strong>Automatic — you don't type anything.</strong><br>Your name, truck, live location, load, BOL, container, chassis, seal, and delivery info are stored and sent only to the certified driver who accepts. Nothing else about you is shared.</div>
+
+          <div class="sos-q">1. What happened?</div>
+          <div class="chip-grid" data-q="type">
+            <button class="chip" onclick="sosChip(this)">🔧 Breakdown</button>
+            <button class="chip" onclick="sosChip(this)">🚔 DOT out of service</button>
+            <button class="chip" onclick="sosChip(this)">🤒 Sick</button>
+            <button class="chip" onclick="sosChip(this)">💥 Accident</button>
+            <button class="chip" onclick="sosChip(this)">😴 Fatigue / out of hours</button>
+            <button class="chip" onclick="sosChip(this)">🌧️ Weather</button>
+            <button class="chip" onclick="sosChip(this)">🛞 Tire / wheel</button>
+            <button class="chip" onclick="sosChip(this)">⛽ Out of fuel / DEF</button>
+            <button class="chip" onclick="sosChip(this)">🔒 Locked out / keys</button>
+            <button class="chip" onclick="sosChip(this)">❓ Other</button>
+          </div>
+
+          <div class="sos-q">2. Can your truck move from under the load on its own?</div>
+          <div class="chip-grid" data-q="move">
+            <button class="chip" onclick="sosChip(this)">✅ Yes — I can pull out</button>
+            <button class="chip" onclick="sosChip(this)">⛓️ No — pull me out with chains</button>
+            <button class="chip" onclick="sosChip(this)">🚫 Truck can't move at all</button>
+          </div>
+
+          <div class="sos-q">3. Weather / road condition</div>
+          <div class="chip-grid" data-q="weather">
+            <button class="chip" onclick="sosChip(this)">☀️ Clear</button>
+            <button class="chip" onclick="sosChip(this)">🌧️ Rain</button>
+            <button class="chip" onclick="sosChip(this)">❄️ Ice / snow</button>
+            <button class="chip" onclick="sosChip(this)">🌫️ Fog</button>
+            <button class="chip" onclick="sosChip(this)">🛣️ Shoulder — safe</button>
+            <button class="chip" onclick="sosChip(this)">⚠️ In traffic — unsafe</button>
+          </div>
+
+          <div class="sos-q">4. How urgent is the load?</div>
+          <div class="chip-grid" data-q="urgent">
+            <button class="chip" onclick="sosChip(this)">🔴 Time-sensitive</button>
+            <button class="chip" onclick="sosChip(this)">🟡 Today</button>
+            <button class="chip" onclick="sosChip(this)">🟢 Flexible</button>
+          </div>
+
+          <button class="sos-send-btn" id="sos-send-final" onclick="sendSOS()" style="opacity:.45;pointer-events:none">🆘 SEND SOS NOW</button>
+          <div class="pay-note" style="margin-top:8px">BOL transfers automatically to the rescue driver in the app. Both drivers sign the transfer. Insurance follows the load.</div>
+        </div>
+      </div>
+
+      <!-- ── SOS SENT ── -->
+      <div class="screen" id="d-sossent">
+        <div class="screen-hdr">
+          <button class="back-btn" onclick="DS('d-rescue')">‹</button>
+          <h2>🆘 SOS Sent</h2>
+          <span class="badge green pulse-badge">🟢 LIVE</span>
+        </div>
+        <div class="screen-body">
+          <div class="status-banner blue-banner">✅ SOS sent — certified drivers near you notified</div>
+          <div class="info-block" style="margin-top:10px">
+            <div class="info-row"><span class="ilabel">Your location</span><span class="ival">📍 Sent automatically</span></div>
+            <div class="info-row"><span class="ilabel">Load / BOL</span><span class="ival">Transfers on accept</span></div>
+            <div class="info-row"><span class="ilabel">Condition</span><span class="ival" id="sos-summary">—</span></div>
+            <div class="info-row"><span class="ilabel">Nearest rescue</span><span class="ival green-text">2 drivers within 15 mi</span></div>
+          </div>
+          <div class="pay-note" style="margin-top:10px;text-align:left">Stay safe. When a certified driver accepts, you'll see their name, truck, score, and arrival time here. Rest — we handle the load.</div>
+          <button class="tap-btn ghost full" onclick="DS('d-rescue')" style="margin-top:10px">↩ Back to SOS Board</button>
         </div>
       </div>
 
@@ -2366,6 +2459,12 @@ window.cycleView = function() {
 /* ── Boot ── */
 applyView();
 DS('d-login');
+
+function sosChip(el){var g=el.parentElement;g.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');
+var done=[...document.querySelectorAll('#d-sossend .chip-grid')].every(x=>x.querySelector('.sel'));
+var b=document.getElementById('sos-send-final');b.style.opacity=done?'1':'.45';b.style.pointerEvents=done?'auto':'none';}
+function sendSOS(){var picks=[...document.querySelectorAll('#d-sossend .chip.sel')].map(c=>c.textContent.trim());
+document.getElementById('sos-summary').textContent=picks.join(' · ');DS('d-sossent');}
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
