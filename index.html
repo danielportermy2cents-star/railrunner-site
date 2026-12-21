@@ -66,6 +66,12 @@ h2{font-size:clamp(28px,4vw,40px);margin:0 0 12px;letter-spacing:-.5px;color:var
 .two .cta{gap:10px}
 .two .btn{font-size:16px;padding:13px 20px}
 .note{color:var(--muted);font-size:15px;margin-top:18px}
+.driver-banner{background:var(--navy);color:#fff;padding:44px 0}
+.driver-banner .row{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.driver-banner img{display:block;width:200px;max-width:45vw;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.driver-banner h2{color:#fff;margin:0 0 8px}
+.driver-banner p{color:#dbe6f3;font-size:18px;margin:0 0 20px;max-width:560px}
+@media(max-width:640px){.driver-banner .row{justify-content:center;text-align:center}.driver-banner p{margin-left:auto;margin-right:auto}}
 footer{background:var(--navy);color:#c9d6e8;padding:48px 0 40px}
 footer .logo{color:#fff}
 footer a{color:var(--gold);text-decoration:none}
@@ -180,6 +186,17 @@ footer a{color:var(--gold);text-decoration:none}
       </div>
     </div>
     <p class="sosline">Shippers — make sure your driver has <span>SOS</span> to protect the load.</p>
+  </div>
+</section>
+
+<section class="driver-banner">
+  <div class="wrap row">
+    <a href="driver/" aria-label="RailRunner for drivers — see it in action"><img src="driver/assets/driver-ad.webp" alt="RailRunner — Built With Drivers In Mind. Coming 2027. Cash out anytime, SOS rescue, rest when you're tired."></a>
+    <div>
+      <h2>Built with drivers in mind</h2>
+      <p>See your pay up front, cash out anytime, and get SOS rescue when you break down — and rest when you're tired while we finish the load.</p>
+      <a class="btn btn-gold" href="driver/">Drivers — see it in action</a>
+    </div>
   </div>
 </section>
 
