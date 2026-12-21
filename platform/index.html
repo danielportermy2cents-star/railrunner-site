@@ -6,6 +6,14 @@
 <title>RailRunner Platform — Shippers &amp; Drivers</title>
 <meta name="description" content="Book loads, enroll as a driver, SOS rescue. RailRunner — freight transportation made simple. Launching 2027.">
 <meta name="theme-color" content="#0b2447">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/media-generation-icon-512-0-11e9c0bb-816c-41b5-b549-7d9d7b9fe34a.webp">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RailRunner">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--navy:#0b2447;--navy2:#12325f;--gold:#f5b921;--orange:#f2762e;--ink:#16283f;--muted:#5a6b80;--bg:#f4f7fb;--line:#dbe4ef;--red:#d92d20;--green:#12805c}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
@@ -46,6 +54,46 @@ th{color:var(--navy)}
 .stat{background:var(--navy);color:#fff;border-radius:16px;padding:20px}
 .stat b{font-size:34px;display:block;color:var(--gold)}
 .req{color:var(--red)}
+.map{height:320px;border-radius:14px;border:1px solid var(--line);margin:10px 0;z-index:0}
+.leaflet-container{z-index:0;font:inherit}
+.truckpin{font-size:25px;line-height:1;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.destpin{font-size:22px;line-height:1;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.trackbox{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.chatbox{max-height:250px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfe;margin:8px 0}
+.chatmsg{margin:7px 0}
+.chatmsg .who{font-size:12px;color:var(--muted);font-weight:700}
+.chatmsg.mine{text-align:right}
+.starbtn{background:#fff;border:2px solid var(--line);border-radius:10px;font-size:22px;padding:4px 10px;cursor:pointer;margin:2px}
+.starbtn.on{border-color:var(--gold);background:#fff7e0}
+#geo-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:2000;background:var(--navy);color:#fff;padding:14px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:94vw;width:520px}
+#geo-banner p{margin:0 0 6px;font-weight:700}
+.sigpad{border:2px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;width:100%;max-width:520px}
+.map.big{height:min(74vh,680px)}
+.watchpin{text-align:center;background:none;border:none}
+.watchpin .wp-emoji{font-size:24px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.watchpin .wp-label{display:inline-block;margin-top:1px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.watchpin.sos .wp-label{background:var(--red)}
+.watchpin.free .wp-label{background:var(--green)}
+#install-card{border:2px solid var(--gold)}
+#dl-card{border:2px solid var(--gold);background:linear-gradient(180deg,#fff,#fdf6e0)}
+.modal-overlay{position:fixed;inset:0;background:rgba(6,18,36,.74);z-index:3000;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:18px 10px}
+.modal-card{background:#fff;border-radius:16px;padding:20px;max-width:520px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.modal-card h3{color:var(--navy);margin:4px 0 8px}
+#scan-view video{width:100%;border-radius:12px;background:#000}
+#scan-view img{max-width:100%}
+.scanrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px dashed var(--line);padding:10px 0;flex-wrap:wrap}
+.scanlog{border-top:1px dashed var(--line);padding:8px 0}
+.bigok{font-size:19px;font-weight:800;color:var(--green)}
+.bigwarn{font-size:17px;font-weight:800;color:var(--red)}
+.dl-step{display:flex;gap:12px;margin:16px 0;align-items:flex-start;text-align:left}
+.dl-num{background:var(--gold);color:var(--navy);font-weight:800;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 36px}
+.dl-ico{font-size:26px;line-height:1.2}
+#dl-panel svg,#rr-dl-panel svg{width:190px;height:190px}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:inline-block}
+.termsbox{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfcfe;font-size:14px}
+.stepbadge{display:inline-block;background:#eaf1f9;color:var(--navy);font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin:2px 4px 2px 0;cursor:pointer;border:0}
+.stepbadge.on{background:var(--navy);color:#fff}
+.stepbadge.done{background:var(--green);color:#fff}
 footer{background:var(--navy);color:#c9d6e8;padding:34px 0}
 footer a{color:var(--gold)}
 </style>
@@ -67,6 +115,9 @@ footer a{color:var(--gold)}
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
