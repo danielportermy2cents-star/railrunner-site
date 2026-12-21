@@ -169,7 +169,7 @@ async function vShipper(){
   <form id="facility"><div class="grid">
     <div>${field('Location name','name','placeholder="Atlanta warehouse"',true)}
     ${sel('This location is for','kind',[['pickup','Pickup'],['delivery','Delivery'],['both','Pickup & delivery']],true)}
-    ${field('Address','address','',true)}${field('City','city','',true)}${field('State','state','',true)}${field('ZIP','zip')}
+    ${field('Street address','address','',true)}${field('City','city','',true)}${field('State','state','',true)}${field('ZIP','zip','inputmode="numeric"',true)}
     ${field('Latitude (for live tracking)','lat','type="number" step="any" placeholder="33.749"')}
     ${field('Longitude','lng','type="number" step="any" placeholder="-84.388"')}
     <button type="button" class="btn small ghost" onclick="geocodeFac(this)">📍 Find on map from address</button></div>
@@ -181,8 +181,8 @@ async function vShipper(){
     ${area('Rules at this location','rules','PPE required, no overnight parking…')}</div>
   </div><button class="btn navy">Save location</button></form></div>
   <div class="card"><h2>Book the load</h2><form id="load"><div class="grid">
-    <div>${facOpts.length?sel('Pickup location','pickup_facility_id',facOpts,true):field('Pickup (city, state)','pickup_text','',true)}
-    ${facOpts.length?sel('Delivery location','delivery_facility_id',facOpts,true):field('Delivery (city, state)','delivery_text','',true)}
+    <div>${facOpts.length?sel('Pickup location','pickup_facility_id',facOpts,true):field('Pickup address (street, city, state, ZIP)','pickup_text','placeholder="123 Peachtree Industrial Blvd, Atlanta, GA 30341"',true)}
+    ${facOpts.length?sel('Delivery location','delivery_facility_id',facOpts,true):field('Delivery address (street, city, state, ZIP)','delivery_text','placeholder="456 Broad Street, Philadelphia, PA 19113"',true)}
     ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}</div>
     <div>${field('What is it?','commodity')}${field('Weight (lbs)','weight_lbs','type="number" min="0"')}
     ${sel('Live or drop','live_or_drop',[['live','Live'],['drop','Drop']],true)}
@@ -204,8 +204,9 @@ async function vShipper(){
   document.getElementById('load').onsubmit=async e=>{e.preventDefault();const d=clean(formData(e.target));
     if(d.weight_lbs)d.weight_lbs=+d.weight_lbs;
     const pf=(facs||[]).find(f=>f.id===d.pickup_facility_id),df=(facs||[]).find(f=>f.id===d.delivery_facility_id);
-    if(pf)d.pickup_text=`${pf.name}, ${pf.city}, ${pf.state}`;
-    if(df)d.delivery_text=`${df.name}, ${df.city}, ${df.state}`;
+    const facText=f=>[f.name,f.address,`${f.city}, ${f.state} ${f.zip||''}`.trim()].filter(Boolean).join(' — ');
+    if(pf)d.pickup_text=facText(pf);
+    if(df)d.delivery_text=facText(df);
     const {data,error}=await sb.from('loads').insert({owner_id:user.id,shipper_id:companies?.[0]?.id||null,...d}).select().single();
     if(error)return say(error.message,false);
     say(`Load booked: ${data.load_number} · Tracking ${data.tracking_number}. RailRunner confirms your all-in price.`);view='myloads';render()};
@@ -291,8 +292,8 @@ async function loadCard(l,{driver=false,pay=null,rate=null,facs={}}={}){
   <p class="mut">Tracking ${esc(l.tracking_number||'—')} · BOL ${esc(l.bol||'—')} · Container ${esc(l.container_number||'—')} · Chassis ${esc(l.chassis_number||'—')} · Seal ${esc(l.seal_number||'—')}
   ${l.ready_at?`<br>Ready: ${new Date(l.ready_at).toLocaleString()}`:''}
   ${driver?`<br>Driver pay: <strong>${money(pay)}</strong>`:`<br>All-in price: <strong>${money(rate)}</strong>`}
-  ${pf?`<br>Pickup: ${esc(pf.address)}, ${esc(pf.city)}, ${esc(pf.state)}${pf.docks?` · ${pf.docks} docks`:''}${pf.entry_directions?`<br>Entry: ${esc(pf.entry_directions)}`:''}${pf.rules?`<br>Rules: ${esc(pf.rules)}`:''}`:''}
-  ${df?`<br>Delivery: ${esc(df.address)}, ${esc(df.city)}, ${esc(df.state)}${df.docks?` · ${df.docks} docks`:''}${df.entry_directions?`<br>Entry: ${esc(df.entry_directions)}`:''}${df.rules?`<br>Rules: ${esc(df.rules)}`:''}`:''}</p>
+  ${pf?`<br>Pickup: ${esc(pf.address)}, ${esc(pf.city)}, ${esc(pf.state)} ${esc(pf.zip||'')}${pf.docks?` · ${pf.docks} docks`:''}${pf.entry_directions?`<br>Entry: ${esc(pf.entry_directions)}`:''}${pf.rules?`<br>Rules: ${esc(pf.rules)}`:''}`:''}
+  ${df?`<br>Delivery: ${esc(df.address)}, ${esc(df.city)}, ${esc(df.state)} ${esc(df.zip||'')}${df.docks?` · ${df.docks} docks`:''}${df.entry_directions?`<br>Entry: ${esc(df.entry_directions)}`:''}${df.rules?`<br>Rules: ${esc(df.rules)}`:''}`:''}</p>
   <div id="actions-${l.id}"></div><div id="docs-${l.id}"></div><div id="scan-${l.id}"></div><div id="pod-${l.id}"></div><div id="trackbox-${l.id}"></div><div id="chat-${l.id}"></div><div id="rate2-${l.id}"></div><div id="inv-${l.id}"></div></div>`;
 }
 async function facMap(ids){
@@ -537,11 +538,11 @@ function credFlags(d){
 /* ---------------- Quote engine ---------------- */
 async function vQuote(){
   app.innerHTML=`<h1>Get your all-in rate</h1>
-  <p class="sub">Pickup city, delivery city, container size, and date — one all-in price for the whole move. That's the price: no surprises at the end.</p>
+  <p class="sub">Full pickup address, full delivery address, container size, and date — one all-in price for the whole move. That's the price: no surprises at the end.</p>
   <div class="card" style="max-width:680px"><form id="q">
   <div class="grid">
-    <div>${field('Pickup city','origin_city','placeholder="Atlanta"',true)}${field('Pickup state','origin_state','placeholder="GA"',true)}</div>
-    <div>${field('Delivery city','dest_city','placeholder="Philadelphia"',true)}${field('Delivery state','dest_state','placeholder="PA"',true)}</div>
+    <div>${field('Pickup street address','origin_address','placeholder="123 Peachtree Industrial Blvd"',true)}${field('Pickup city','origin_city','placeholder="Atlanta"',true)}${field('Pickup state','origin_state','placeholder="GA"',true)}${field('Pickup ZIP','origin_zip','placeholder="30341" inputmode="numeric"',true)}</div>
+    <div>${field('Delivery street address','dest_address','placeholder="456 Broad Street"',true)}${field('Delivery city','dest_city','placeholder="Philadelphia"',true)}${field('Delivery state','dest_state','placeholder="PA"',true)}${field('Delivery ZIP','dest_zip','placeholder="19113" inputmode="numeric"',true)}</div>
   </div>
   ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}
   ${field('Ship date','ship_date','type="date"')}
@@ -556,7 +557,7 @@ async function vQuote(){
       res.innerHTML=`<div class="msg ok">Your all-in rate: <strong style="font-size:24px">${money(data)}</strong><br>One price — pickup to delivery, everything in, with live tracking and SOS rescue standing behind the load.
       ${profile?.role==='shipper'?' <button class="btn small navy" onclick="go(\'shipper\')">Book this lane</button>':''}</div>`;return}
     const email=profile?.email||d.email||'';
-    const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_city:d.origin_city,origin_state:d.origin_state,dest_city:d.dest_city,dest_state:d.dest_state,container_size:d.container_size,ship_date:d.ship_date||null});
+    const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null});
     res.innerHTML=e2
       ?`<p class="msg err" style="display:block">Something went wrong saving your request. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> with your lane and we'll price it.</p>`
       :`<div class="msg ok">We'll price this lane and email your all-in rate to ${esc(email)}. RailRunner prices new lanes by hand so the number is real.</div>`;
@@ -721,7 +722,7 @@ async function adminExtras(){
   <h2>Quote requests (lanes with no rate card)</h2>
   ${(qr.data||[]).map(q=>`<div class="load"><strong>${esc(q.origin_city)}, ${esc(q.origin_state)} → ${esc(q.dest_city)}, ${esc(q.dest_state)}</strong>
     <span class="badge">${esc(q.container_size)}</span><span class="badge ${q.status==='new'?'gold':'green'}">${esc(q.status)}</span>
-    <p class="mut">${esc(q.email)}${q.ship_date?` · Ships ${esc(q.ship_date)}`:''} · ${new Date(q.created_at).toLocaleString()}</p>
+    <p class="mut">${q.origin_address?`Pickup: ${esc(q.origin_address)}, ${esc(q.origin_city)}, ${esc(q.origin_state)} ${esc(q.origin_zip||'')}<br>`:''}${q.dest_address?`Delivery: ${esc(q.dest_address)}, ${esc(q.dest_city)}, ${esc(q.dest_state)} ${esc(q.dest_zip||'')}<br>`:''}${esc(q.email)}${q.ship_date?` · Ships ${esc(q.ship_date)}`:''} · ${new Date(q.created_at).toLocaleString()}</p>
     ${q.status==='new'?`<button class="btn small" onclick="setQuoteStatus('${q.id}','priced')">Mark priced (rate emailed)</button>`:''}
     ${q.status!=='closed'?`<button class="btn small ghost" onclick="setQuoteStatus('${q.id}','closed')">Close</button>`:''}</div>`).join('')||'<p class="mut">No quote requests.</p>'}
   <h2>Driver pay records</h2>

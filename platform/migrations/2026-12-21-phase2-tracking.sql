@@ -526,4 +526,19 @@ create policy load_scans_select on public.load_scans for select using (
 );
 grant select, insert on public.load_scans to authenticated;
 
+-- =====================================================================
+-- 10. FULL ADDRESSES ON QUOTE REQUESTS (Daniel, Dec 21, 2026) —
+--     pickup and delivery info is the full address (street, city,
+--     state, ZIP), not just city/state. The rate lookup still keys
+--     off city/state; the full address is stored on the request.
+--     Facilities already carry address/city/state/zip (base schema)
+--     and loads snapshot the full address into pickup_text /
+--     delivery_text, so no new columns are needed there.
+-- =====================================================================
+alter table public.quote_requests
+  add column if not exists origin_address text not null default '',
+  add column if not exists origin_zip     text not null default '',
+  add column if not exists dest_address   text not null default '',
+  add column if not exists dest_zip       text not null default '';
+
 select 'phase2 tracking migration done' as result;
