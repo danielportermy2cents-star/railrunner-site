@@ -50,6 +50,9 @@ th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-a
 th{color:var(--navy)}
 .scroll{overflow-x:auto}
 .hidden{display:none!important}
+.whoami{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--navy);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:12px 16px;margin:0 0 4px;font-size:15px}
+.whoami .btn{margin:0}
+.whoami .wem{color:#c9d6e8;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 .stat{background:var(--navy);color:#fff;border-radius:16px;padding:20px}
 .stat b{font-size:34px;display:block;color:var(--gold)}
@@ -105,6 +108,7 @@ footer a{color:var(--gold)}
 </div></header>
 
 <main class="wrap">
+  <div id="whoami" class="hidden"></div>
   <div id="msg" class="msg"></div>
   <div id="app"><p class="sub">Loading RailRunner…</p></div>
 </main>

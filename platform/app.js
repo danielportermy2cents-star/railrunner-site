@@ -3,6 +3,7 @@
 const CFG = window.RAILRUNNER_CONFIG || {};
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
+const whoami = document.getElementById('whoami');
 let sb = null, user = null, profile = null, view = 'home';
 
 const SIZES = ["20'", "40'", "40' High Cube", "45'", "45' High Cube", "53'"];
@@ -42,15 +43,39 @@ async function init(){
     renderNav(); return;
   }
   sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+  // Session FIRST (Daniel, Dec 21, 2026): if the user is already signed
+  // in, they land on their role's home — never on the sign-in screen.
   const {data} = await sb.auth.getSession();
   user = data.session?.user || null;
   if(user) await loadProfile();
+  if(user && profile) view = homeView();
   sb.auth.onAuthStateChange(async (_e,session)=>{user=session?.user||null;profile=null;if(user)await loadProfile();render()});
   render();
 }
 async function loadProfile(){
   const {data} = await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
   profile = data || null;
+}
+function roleLabel(r){return {shipper:'Shipper',driver:'Driver',admin:'Owner — Admin'}[r]||'Member'}
+// Where a signed-in user belongs: their role's home screen.
+function homeView(){
+  if(profile?.role==='driver') return 'board';
+  if(profile?.role==='shipper') return 'shipper';
+  if(profile?.role==='admin') return 'admin';
+  return 'home';
+}
+// Daniel's rule (Dec 21, 2026): once signed in, the user always SEES that
+// they are signed in — name, role, and a Sign out button — so nobody
+// mistakes the app for the sign-in screen and tries to sign in twice.
+function renderWhoami(){
+  if(!whoami) return;
+  if(!user){ whoami.className='hidden'; whoami.innerHTML=''; return; }
+  const name = profile?.full_name || user.email || 'RailRunner member';
+  const role = profile ? roleLabel(profile.role) : 'Finish your account';
+  const email = profile?.email || user.email || '';
+  whoami.className = 'whoami';
+  whoami.innerHTML = `<div>✅ <strong>You're signed in</strong> as ${esc(name)} <span class="badge gold">${esc(role)}</span>${email && email!==name ? ` <span class="wem">${esc(email)}</span>` : ''}</div>
+  <button class="btn small ghost" onclick="go('logout')">Sign out</button>`;
 }
 function renderNav(){
   const items = [['home','Home'],['quote','Get a rate']];
@@ -67,10 +92,14 @@ window.go = async v=>{
 };
 function render(){
   clearView();
+  // A signed-in user NEVER sees the sign-in or join screens again — if
+  // anything routes them there, send them to their role's home instead.
+  if(user && (view==='login' || view==='join')) view = homeView();
   renderNav();
+  renderWhoami();
+  if(user && !profile) return vFinishProfile();
   if(view==='login') return vLogin();
   if(view==='join') return vJoin();
-  if(user && !profile) return vFinishProfile();
   if(view==='quote') return vQuote();
   if(view==='plan') return vPlan();
   if(view==='pay') return vPay();
@@ -109,7 +138,12 @@ function vLogin(){
     e.preventDefault();const d=formData(e.target);
     const {error} = await sb.auth.signInWithPassword(d);
     if(error) return say(error.message,false);
-    say('Welcome back.');view='home';
+    const {data} = await sb.auth.getSession();
+    user = data.session?.user || user;
+    await loadProfile();
+    view = homeView();
+    render();
+    say(`Welcome back — you're signed in${profile?.full_name ? ' as '+profile.full_name : ''}.`);
   };
 }
 function vJoin(){
