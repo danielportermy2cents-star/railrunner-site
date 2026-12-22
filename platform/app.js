@@ -18,6 +18,30 @@ function area(label,name,ph=''){return `<label>${label}</label><textarea name="$
 function sel(label,name,opts,req=false){return `<label>${label}${req?' <span class="req">*</span>':''}</label><select name="${name}" ${req?'required':''}>${opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`}
 function formData(form){const o={};new FormData(form).forEach((v,k)=>{o[k]=typeof v==='string'?v.trim():v});return o}
 function clean(o){Object.keys(o).forEach(k=>{if(o[k]==='')o[k]=null});return o}
+// Form drafts (Daniel, Dec 21, 2026): typed values are stashed before any
+// in-app navigation and restored on return, so Back/Next — or hopping to
+// another screen and back — never erases what the user already entered.
+let formDrafts={};
+function stashForm(id){
+  const f=document.getElementById(id); if(!f) return;
+  const o={}; new FormData(f).forEach((v,k)=>{ if(typeof v==='string') o[k]=v; });
+  formDrafts[id]=Object.assign({},formDrafts[id],o);
+}
+function applyDraft(id){
+  const f=document.getElementById(id); if(!f||!formDrafts[id]) return;
+  Object.entries(formDrafts[id]).forEach(([k,val])=>{
+    const el=f.elements.namedItem(k);
+    if(el && el.type!=='file') el.value=val;
+  });
+}
+function clearDraft(id){ delete formDrafts[id]; }
+// Validate only the fields in the visible step panel of a staged form.
+function panelValid(panel){
+  if(!panel) return true;
+  const bad=[...panel.querySelectorAll('input,select,textarea')].find(el=>!el.disabled && !el.checkValidity());
+  if(bad){ bad.focus(); if(bad.reportValidity) bad.reportValidity(); return false; }
+  return true;
+}
 // Calls a Supabase Edge Function with the signed-in user's token. Stripe
 // actions live in edge functions because the secret key never touches
 // the browser or this repo.
@@ -88,6 +112,9 @@ function renderNav(){
 }
 window.go = async v=>{
   if(v==='logout'){await sb.auth.signOut();user=null;profile=null;view='home';render();return}
+  // Leaving a screen never throws away typed form entries.
+  ['company','facility','load','q'].forEach(stashForm);
+  if(typeof captureAppDraft==='function') captureAppDraft();
   view=v;render();
 };
 function render(){
@@ -182,6 +209,7 @@ function vFinishProfile(){
 }
 
 /* ---------------- Shipper ---------------- */
+let bookStep=0;
 async function vShipper(){
   if(profile?.role!=='shipper' && profile?.role!=='admin') return vJoin();
   const [{data:companies},{data:facs}] = await Promise.all([
@@ -214,28 +242,56 @@ async function vShipper(){
     <div>${area('Entry directions for drivers','entry_directions','Gate on the south side, check in with security…')}
     ${area('Rules at this location','rules','PPE required, no overnight parking…')}</div>
   </div><button class="btn navy">Save location</button></form></div>
-  <div class="card"><h2>Book the load</h2><form id="load"><div class="grid">
+  <div class="card"><h2>Book the load</h2><form id="load">
+  <div class="bookstep" data-step="0">
+    <h3 style="color:var(--navy);margin:4px 0 6px">Step 1 of 2 — Pickup, delivery &amp; container</h3>
     <div>${facOpts.length?sel('Pickup location','pickup_facility_id',facOpts,true):field('Pickup address (street, city, state, ZIP)','pickup_text','placeholder="123 Peachtree Industrial Blvd, Atlanta, GA 30341"',true)}
     ${facOpts.length?sel('Delivery location','delivery_facility_id',facOpts,true):field('Delivery address (street, city, state, ZIP)','delivery_text','placeholder="456 Broad Street, Philadelphia, PA 19113"',true)}
     ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}</div>
+  </div>
+  <div class="bookstep hidden" data-step="1">
+    <h3 style="color:var(--navy);margin:4px 0 6px">Step 2 of 2 — Load details &amp; numbers</h3>
+    <div class="grid">
     <div>${field('What is it?','commodity')}${field('Weight (lbs)','weight_lbs','type="number" min="0"')}
     ${sel('Live or drop','live_or_drop',[['live','Live'],['drop','Drop']],true)}
     ${field('Ready for pickup','ready_at','type="datetime-local"')}</div>
     <div>${field('BOL number','bol')}${field('Container number (if known)','container_number')}
     ${field('Chassis number (if known)','chassis_number')}${field('Seal number (if known)','seal_number')}
     ${field('Receiver email (gets tracking updates)','receiver_email','type="email"')}</div>
-  </div><button class="btn">Send load to RailRunner</button></form></div>`;
+    </div>
+  </div>
+  <div class="stepnav"><button type="button" class="btn ghost" id="book-back">← Back</button><button type="button" class="btn" id="book-next">Next →</button><button class="btn hidden" id="book-submit">Send load to RailRunner</button></div>
+  </form></div>`;
+  applyDraft('company'); applyDraft('facility');
+  const lf=document.getElementById('load');
+  if(lf){
+    applyDraft('load');
+    const panels=lf.querySelectorAll('.bookstep');
+    const bB=document.getElementById('book-back'),bN=document.getElementById('book-next'),bS=document.getElementById('book-submit');
+    const showBook=()=>{ panels.forEach(p=>{ const on=+p.dataset.step===bookStep; p.classList.toggle('hidden',!on); p.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!on); });
+      bB.classList.toggle('hidden',bookStep===0);
+      bN.classList.toggle('hidden',bookStep===panels.length-1);
+      bS.classList.toggle('hidden',bookStep!==panels.length-1); };
+    lf._showBook=showBook;
+    bB.onclick=()=>{ stashForm('load'); bookStep=Math.max(0,bookStep-1); showBook(); };
+    bN.onclick=()=>{ if(!panelValid(lf.querySelector(`.bookstep[data-step="${bookStep}"]`))) return; stashForm('load'); bookStep=Math.min(panels.length-1,bookStep+1); showBook(); };
+    showBook();
+  }
   const cf=document.getElementById('company');
   if(cf) cf.onsubmit=async e=>{e.preventDefault();const d=clean(formData(e.target));
     const {error}=await sb.from('shippers').insert({owner_id:user.id,...d});
-    if(error)return say(error.message,false);say('Company saved.');render()};
+    if(error)return say(error.message,false);clearDraft('company');say('Company saved.');render()};
   document.getElementById('facility').onsubmit=async e=>{e.preventDefault();const d=clean(formData(e.target));
     if(d.docks)d.docks=+d.docks;
     if(d.lat!=null)d.lat=parseFloat(d.lat); if(d.lng!=null)d.lng=parseFloat(d.lng);
     if(d.lat!=null&&isNaN(d.lat))d.lat=null; if(d.lng!=null&&isNaN(d.lng))d.lng=null;
     const {error}=await sb.from('facilities').insert({owner_id:user.id,shipper_id:companies?.[0]?.id||null,...d});
-    if(error)return say(error.message,false);say('Location saved — drivers will see the docks, entry directions, and rules.');render()};
-  document.getElementById('load').onsubmit=async e=>{e.preventDefault();const d=clean(formData(e.target));
+    if(error)return say(error.message,false);clearDraft('facility');say('Location saved — drivers will see the docks, entry directions, and rules.');render()};
+  document.getElementById('load').onsubmit=async e=>{e.preventDefault();
+    // Enter key on step 1 advances instead of submitting half a booking.
+    if(bookStep===0){ if(!panelValid(e.target.querySelector('.bookstep[data-step="0"]'))) return; stashForm('load'); bookStep=1; e.target._showBook?.(); return; }
+    e.target.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=false);
+    const d=clean(formData(e.target));
     if(d.weight_lbs)d.weight_lbs=+d.weight_lbs;
     const pf=(facs||[]).find(f=>f.id===d.pickup_facility_id),df=(facs||[]).find(f=>f.id===d.delivery_facility_id);
     const facText=f=>[f.name,f.address,`${f.city}, ${f.state} ${f.zip||''}`.trim()].filter(Boolean).join(' — ');
@@ -243,6 +299,7 @@ async function vShipper(){
     if(df)d.delivery_text=facText(df);
     const {data,error}=await sb.from('loads').insert({owner_id:user.id,shipper_id:companies?.[0]?.id||null,...d}).select().single();
     if(error)return say(error.message,false);
+    clearDraft('load'); bookStep=0;
     say(`Load booked: ${data.load_number} · Tracking ${data.tracking_number}. RailRunner confirms your all-in price.`);view='myloads';render()};
 }
 
@@ -570,20 +627,43 @@ function credFlags(d){
 }
 
 /* ---------------- Quote engine ---------------- */
+let quoteStep=0;
 async function vQuote(){
   app.innerHTML=`<h1>Get your all-in rate</h1>
   <p class="sub">Full pickup address, full delivery address, container size, and date — one all-in price for the whole move. That's the price: no surprises at the end.</p>
   <div class="card" style="max-width:680px"><form id="q">
+  <div class="qstep" data-step="0">
+  <h3 style="color:var(--navy);margin:4px 0 6px">Step 1 of 2 — Pickup &amp; delivery addresses</h3>
   <div class="grid">
     <div>${field('Pickup street address','origin_address','placeholder="123 Peachtree Industrial Blvd"',true)}${field('Pickup city','origin_city','placeholder="Atlanta"',true)}${field('Pickup state','origin_state','placeholder="GA"',true)}${field('Pickup ZIP','origin_zip','placeholder="30341" inputmode="numeric"',true)}</div>
     <div>${field('Delivery street address','dest_address','placeholder="456 Broad Street"',true)}${field('Delivery city','dest_city','placeholder="Philadelphia"',true)}${field('Delivery state','dest_state','placeholder="PA"',true)}${field('Delivery ZIP','dest_zip','placeholder="19113" inputmode="numeric"',true)}</div>
-  </div>
+  </div></div>
+  <div class="qstep hidden" data-step="1">
+  <h3 style="color:var(--navy);margin:4px 0 6px">Step 2 of 2 — Container &amp; date</h3>
   ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}
   ${field('Ship date','ship_date','type="date"')}
   ${profile?'':field('Your email (we send the rate here)','email','type="email"',true)}
-  <button class="btn">Get my all-in rate</button></form><div id="qres"></div></div>`;
+  </div>
+  <div class="stepnav"><button type="button" class="btn ghost" id="q-back">← Back</button><button type="button" class="btn" id="q-next">Next →</button><button class="btn hidden" id="q-submit">Get my all-in rate</button></div>
+  </form><div id="qres"></div></div>`;
+  applyDraft('q');
+  const qf=document.getElementById('q');
+  const qPanels=qf.querySelectorAll('.qstep');
+  const qB=document.getElementById('q-back'),qN=document.getElementById('q-next'),qS=document.getElementById('q-submit');
+  const showQuote=()=>{ qPanels.forEach(p=>{ const on=+p.dataset.step===quoteStep; p.classList.toggle('hidden',!on); p.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!on); });
+    qB.classList.toggle('hidden',quoteStep===0);
+    qN.classList.toggle('hidden',quoteStep===qPanels.length-1);
+    qS.classList.toggle('hidden',quoteStep!==qPanels.length-1); };
+  qf._showQuote=showQuote;
+  qB.onclick=()=>{ stashForm('q'); quoteStep=Math.max(0,quoteStep-1); showQuote(); };
+  qN.onclick=()=>{ if(!panelValid(qf.querySelector(`.qstep[data-step="${quoteStep}"]`))) return; stashForm('q'); quoteStep=Math.min(qPanels.length-1,quoteStep+1); showQuote(); };
+  showQuote();
   document.getElementById('q').onsubmit=async e=>{
-    e.preventDefault();const d=formData(e.target);const res=document.getElementById('qres');
+    e.preventDefault();
+    // Enter key on step 1 advances instead of submitting half a request.
+    if(quoteStep===0){ if(!panelValid(e.target.querySelector('.qstep[data-step="0"]'))) return; stashForm('q'); quoteStep=1; e.target._showQuote?.(); return; }
+    e.target.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=false);
+    const d=formData(e.target);const res=document.getElementById('qres');
     res.innerHTML='<p class="mut">Pricing your lane…</p>';
     const {data,error}=await sb.rpc('get_quote',{p_origin_city:d.origin_city,p_origin_state:d.origin_state,p_dest_city:d.dest_city,p_dest_state:d.dest_state,p_size:d.container_size});
     if(error){res.innerHTML=`<p class="msg err" style="display:block">We couldn't price that lane automatically. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> and we'll send your all-in rate.</p>`;return}
@@ -1680,15 +1760,19 @@ window.openScanner=async(loadId,typeKey)=>{
 async function startScanCamera(){
   const view=document.getElementById('scan-view'), st=document.getElementById('scan-status');
   view.innerHTML='';
+  view.classList.remove('native','h5');
   if('BarcodeDetector' in window&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
     try{
       let det=null;
       try{ det=new BarcodeDetector({formats:['qr_code','code_128','code_39','code_93','itf','ean_13','ean_8','upc_a','upc_e','data_matrix','pdf417','aztec']}); }
       catch(_){ det=new BarcodeDetector(); }
       scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      view.classList.add('native');
       const v=document.createElement('video');
       v.setAttribute('autoplay',''); v.setAttribute('playsinline',''); v.muted=true;
       v.srcObject=scanStream; view.appendChild(v);
+      const guide=document.createElement('div');
+      guide.className='scan-guide'; view.appendChild(guide);
       st.textContent='Point the camera at the barcode or QR code…';
       const tick=async()=>{
         if(!scanCtx||scanBusy) return;
@@ -1706,6 +1790,7 @@ async function startScanCamera(){
   }
   if(window.Html5Qrcode){
     try{
+      view.classList.add('h5');
       scanH5=new Html5Qrcode('scan-view');
       st.textContent='Point the camera at the barcode or QR code…';
       await scanH5.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:180}},
@@ -1929,9 +2014,26 @@ function appBanner(d){
     return `<div class="card"><p><span class="badge gold">⏳ In review</span> <span class="mut">Submitted ${new Date(d.application_submitted_at).toLocaleString()}. RailRunner reviews by hand — loads unlock the moment you're approved. You can keep updating your information below.</span></p></div>`;
   return `<div class="card"><p><span class="badge gold">Application in progress</span> <span class="mut">Finish all 7 steps and submit from the Agreement step to enter the review queue.</span></p></div>`;
 }
-window.appGo=n=>{ appStep=Math.max(0,Math.min(APP_STEPS.length-1,n)); render(); };
+// Unsaved wizard typing lives here; it is captured before every step
+// change so Back/Next (and the step badges) never lose an entry. Saved
+// steps clear their keys — the database row is the source of truth then.
+let appDraft={};
+function captureAppDraft(){
+  const f=document.getElementById('appform')||document.getElementById('truckform');
+  if(!f) return;
+  new FormData(f).forEach((val,k)=>{ if(typeof val==='string') appDraft[k]=val; });
+}
+function applyAppDraft(){
+  const f=document.getElementById('appform')||document.getElementById('truckform');
+  if(!f) return;
+  Object.entries(appDraft).forEach(([k,val])=>{
+    const el=f.elements.namedItem(k);
+    if(el && el.type!=='file') el.value=val;
+  });
+}
+window.appGo=n=>{ captureAppDraft(); appStep=Math.max(0,Math.min(APP_STEPS.length-1,n)); render(); };
 function appStepHTML(d,trucks,docs){
-  const v=k=>esc(d?.[k]??'');
+  const v=k=>esc(appDraft[k] ?? d?.[k] ?? '');
   const back=appStep>0?`<button type="button" class="btn ghost" onclick="appGo(${appStep-1})">← Back</button>`:'';
   if(appStep===0) return `<div class="card"><h2>Step 1 — Personal info</h2><form id="appform"><div class="grid">
     <div>${field('Full legal name','legal_name',`value="${v('legal_name')}"`,true)}
@@ -1941,7 +2043,7 @@ function appStepHTML(d,trucks,docs){
     ${field('Email','email',`type="email" value="${v('email')||esc(user.email)}"`,true)}
     ${field('Years of experience','years_experience',`type="number" min="0" value="${v('years_experience')}"`)}</div>
     <div>${field('Home city','home_city',`value="${v('home_city')}"`)}${field('Home state','home_state',`value="${v('home_state')}"`)}</div>
-    </div>${back}<button class="btn">Save &amp; continue</button></form></div>`;
+    </div><div class="stepnav">${back}<button class="btn">Save &amp; Next →</button></div></form></div>`;
   if(appStep===1) return `<div class="card"><h2>Step 2 — CDL &amp; credentials</h2><form id="appform"><div class="grid">
     <div>${field('Driver license (CDL) number','license_number',`value="${v('license_number')}"`,true)}
     ${field('License state','license_state',`value="${v('license_state')}"`,true)}
@@ -1952,7 +2054,7 @@ function appStepHTML(d,trucks,docs){
     ${field('DOT medical card expiration','medical_exp',`type="date" value="${v('medical_exp')}"`)}</div>
     <div>${field('Endorsements','endorsements',`value="${v('endorsements')}" placeholder="Tanker, Hazmat…"`)}
     <p class="mut">Expired license, insurance, or TWIC locks you out of loads and SOS until it's renewed — the platform checks the dates on every booking.</p></div>
-    </div>${back}<button class="btn">Save &amp; continue</button></form></div>`;
+    </div><div class="stepnav">${back}<button class="btn">Save &amp; Next →</button></div></form></div>`;
   if(appStep===2) return `<div class="card"><h2>Step 3 — Authority &amp; insurance</h2><form id="appform"><div class="grid">
     <div>${field('USDOT number','dot_number',`value="${v('dot_number')}"`,true)}
     ${field('MC number','mc_number',`value="${v('mc_number')}"`,true)}
@@ -1965,17 +2067,17 @@ function appStepHTML(d,trucks,docs){
     ${field('Tax ID last 4 only','tax_id_last4',`inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="${v('tax_id_last4')}"`,true)}
     ${field('ELD provider','eld_provider',`value="${v('eld_provider')}"`)}
     ${field('Hours of service remaining (minutes)','hos_remaining_minutes',`type="number" min="0" value="${v('hos_remaining_minutes')}"`)}</div>
-    </div>${back}<button class="btn">Save &amp; continue</button></form></div>`;
+    </div><div class="stepnav">${back}<button class="btn">Save &amp; Next →</button></div></form></div>`;
   if(appStep===3) return `<div class="card"><h2>Step 4 — Truck &amp; trailer</h2>
     ${(trucks||[]).map(t=>`<span class="badge">${esc(t.year||'')} ${esc(t.make)} ${esc(t.model)}${t.miles?` · ${(+t.miles).toLocaleString()} mi`:''} · ${esc(t.status)}${t.trailer_type?` · trailer: ${esc(t.trailer_type)} ${esc(t.trailer_number||'')}`:''}</span>`).join('')||'<p class="mut">No truck saved yet.</p>'}
     <form id="truckform"><div class="grid">
     <div>${field('Make','make','')}${field('Model','model','')}${field('Year','year','type="number"')}</div>
     <div>${field('Miles','miles','type="number" min="0"')}${field('Unit number','unit_number')}${field('Plate','plate')}${field('Plate state','plate_state')}${field('VIN last 6','vin_last6','maxlength="6"')}</div>
     <div>${field('Trailer type','trailer_type','placeholder="Chassis / flatbed / van…"')}${field('Trailer / chassis number','trailer_number')}${field('Trailer plate','trailer_plate')}</div>
-    </div>${back}<button class="btn navy">Save truck &amp; continue</button></form>
+    </div><div class="stepnav">${back}<button class="btn navy">Save truck &amp; Next →</button></div></form>
     <p class="mut">No truck to add right now? <button class="btn small ghost" onclick="appGo(4)">Skip to documents</button></p></div>`;
   if(appStep===4){
-    if(!d) return `<div class="card"><h2>Step 5 — Documents</h2><p class="sub">Save step 1 first so your documents attach to your application.</p>${back}</div>`;
+    if(!d) return `<div class="card"><h2>Step 5 — Documents</h2><p class="sub">Save step 1 first so your documents attach to your application.</p><div class="stepnav">${back}</div></div>`;
     const rows=[['cdl','CDL (driver license)'],['insurance_card','Insurance card'],['twic','TWIC card'],['medical_card','DOT medical card']];
     return `<div class="card"><h2>Step 5 — Documents</h2>
     <p class="sub">Upload a clear photo or scan of each card. Only you and RailRunner can see these.</p>
@@ -1983,7 +2085,7 @@ function appStepHTML(d,trucks,docs){
       return `<div style="margin:10px 0"><strong>${label}</strong>
       ${have.map(x=>`<div class="mut">📄 ${esc(x.file_name)} · ${new Date(x.created_at).toLocaleDateString()} <a href="#" onclick="viewDriverDoc('${x.file_path}');return false">View</a></div>`).join('')||'<div class="mut">Not uploaded yet.</div>'}
       <form class="docform" data-type="${t}"><input type="file" name="file" accept="image/*,.pdf" required> <button class="btn small navy">Upload</button></form></div>`; }).join('')}
-    ${back}<button class="btn" onclick="appGo(5)">Continue</button></div>`;
+    <div class="stepnav">${back}<button class="btn" onclick="appGo(5)">Next →</button></div></div>`;
   }
   if(appStep===5) return `<div class="card"><h2>Step 6 — Payout setup</h2>
     <p class="sub">RailRunner pays drivers through Stripe. Set up your payout account once — bank details go straight to Stripe, never to RailRunner — then every delivered load's pay can be cashed out anytime from My pay. You can finish this now or after approval, but pay can't be released until it's done.</p>
@@ -1991,7 +2093,7 @@ function appStepHTML(d,trucks,docs){
       :d.stripe_account_id&&d.stripe_payouts_enabled?`<p><span class="badge green">Payouts on</span> <span class="mut">Your Stripe account is connected.</span></p>`
       :d.stripe_account_id?`<p><span class="badge gold">Setup started</span> <span class="mut">Stripe still needs a few details before payouts can reach you.</span></p><button class="btn" onclick="stripeOnboard()">Finish Stripe setup</button>`
       :`<button class="btn" onclick="stripeOnboard()">Set up payouts with Stripe</button>`}
-    <div style="margin-top:12px">${back}<button class="btn" onclick="appGo(6)">Continue</button></div></div>`;
+    <div class="stepnav">${back}<button class="btn" onclick="appGo(6)">Next →</button></div></div>`;
   // Step 6 — agreement & submit
   const missing=[];
   if(d){
@@ -2003,7 +2105,7 @@ function appStepHTML(d,trucks,docs){
     if(!d.tax_id_last4) missing.push('tax ID last 4 (step 3)');
   }
   return `<div class="card"><h2>Step 7 — Driver agreement &amp; submit</h2>
-  ${!d?'<p class="sub">Save step 1 first.</p>'+back
+  ${!d?'<p class="sub">Save step 1 first.</p><div class="stepnav">'+back+'</div>'
     :d.application_submitted_at&&d.agreement_accepted_at
       ?`<p><span class="badge green">Agreement on file</span> <span class="mut">Signed by <strong>${esc(d.agreement_signature)}</strong> on ${new Date(d.agreement_accepted_at).toLocaleString()} · terms ${esc(d.agreement_version)}${d.application_submitted_at?` · application submitted ${new Date(d.application_submitted_at).toLocaleString()}`:''}</span></p>
         <p class="mut">Need to send it again after fixing something? Sign and submit below — it re-enters the review queue with a new timestamp.</p>
@@ -2026,9 +2128,10 @@ function agreementFormHTML(missing,back){
   <form id="agreeform">
   <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" required style="width:auto;margin-top:4px"> I have read and agree to the RailRunner Driver Agreement (${AGREEMENT_VERSION}).</label>
   ${field('Type your full legal name to sign','agreement_signature','autocomplete="name"',true)}
-  ${back}<button class="btn" ${missing.length?'disabled':''}>Sign &amp; submit my application</button></form>`;
+  <div class="stepnav">${back}<button class="btn" ${missing.length?'disabled':''}>Sign &amp; submit my application</button></div></form>`;
 }
 function wireWizard(d){
+  applyAppDraft();
   const f=document.getElementById('appform');
   if(f) f.onsubmit=e=>appSaveStep(e,d);
   const tf=document.getElementById('truckform');
@@ -2038,6 +2141,7 @@ function wireWizard(d){
     if(o.make&&o.model){
       const {error}=await sb.from('trucks').insert({owner_id:user.id,driver_id:d?.id||null,...o});
       if(error) return say(error.message,false);
+      Object.keys(o).forEach(k=>delete appDraft[k]);
       say('Truck saved.');
     }
     appStep=4; render();
@@ -2055,6 +2159,7 @@ async function appSaveStep(e,d){
   const q=d?sb.from('drivers').update(o).eq('id',d.id):sb.from('drivers').insert({owner_id:user.id,...o});
   const {error}=await q;
   if(error) return say(error.message,false);
+  Object.keys(o).forEach(k=>delete appDraft[k]);
   say('Saved.');
   appStep=Math.min(APP_STEPS.length-1,appStep+1);
   render();
@@ -2086,6 +2191,7 @@ async function appSubmit(e,d){
     agreement_signature:sig, agreement_accepted_at:now,
     agreement_version:AGREEMENT_VERSION, application_submitted_at:now}).eq('id',d.id);
   if(error) return say(error.message,false);
+  appDraft={};
   appStep=6;
   say('Application submitted. It is in the RailRunner review queue now — loads unlock as soon as you are approved.');
   render();
