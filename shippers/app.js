@@ -937,16 +937,19 @@ async function vPlan(){
     <p><span class="badge gold">${esc(current.subscription_plans?.name||'Plan')}</span> <span class="badge">${esc(current.status.replace('_',' '))}</span></p>
     ${current.status==='pending_payment'?'<p class="mut">Billing is not turned on yet. RailRunner confirms your plan with you before any charge — nothing is charged today.</p>':''}</div>`:''}
   <div class="grid">${(plans||[]).map(p=>`<div class="card"><h2>${esc(p.name)}</h2>
-    <p style="font-size:26px;font-weight:800;color:var(--navy);margin:4px 0">${p.price_cents!=null?money(p.price_cents)+' <span class="mut" style="font-size:15px;font-weight:600">/ month</span>':'<span style="font-size:19px">Priced by company size</span>'}</p>
+    <p style="font-size:26px;font-weight:800;color:var(--navy);margin:4px 0">${p.price_cents===0?'<span style="font-size:22px">Free</span>':p.price_cents!=null?money(p.price_cents)+' <span class="mut" style="font-size:15px;font-weight:600">/ month</span>':'<span style="font-size:19px">Priced by company size</span>'}</p>
     <p class="sub">${esc(p.features)}</p>
     <button class="btn" onclick="choosePlan('${p.id}')" ${current?.plan_id===p.id?'disabled':''}>${current?.plan_id===p.id?'Your plan':'Choose this plan'}</button></div>`).join('')||'<p class="mut">Plans are being set up — check back shortly.</p>'}</div>
-  ${audience==='driver'?'<p class="mut" style="margin-top:10px">Founding drivers keep the $10.99 price locked for as long as they stay on the platform. When the founding window closes, new drivers join at $24.99/month.</p>':''}`;
+  ${audience==='driver'?'<p class="mut" style="margin-top:10px">The first 50 drivers ride free. After that, early drivers lock in $10.99/month — and once RailRunner passes 150 drivers, new drivers join at $24.99/month.</p>':''}`;
 }
 window.choosePlan=async id=>{
   await sb.from('subscriptions').update({status:'cancelled',updated_at:new Date().toISOString()})
     .eq('profile_id',user.id).in('status',['pending_payment','active','trialing']);
-  const {data:sub,error}=await sb.from('subscriptions').insert({profile_id:user.id,plan_id:id,status:'pending_payment',provider:'stripe'}).select().single();
+  const {data:planRow}=await sb.from('subscription_plans').select('price_cents').eq('id',id).single();
+  const isFree=!!planRow&&planRow.price_cents===0;
+  const {data:sub,error}=await sb.from('subscriptions').insert({profile_id:user.id,plan_id:id,status:isFree?'active':'pending_payment',provider:isFree?'none':'stripe'}).select().single();
   if(error)return say(error.message,false);
+  if(isFree){ say("You're in — the first 50 drivers ride free. Welcome to RailRunner."); render(); return; }
   try{
     const j=await callFn('stripe-checkout',{plan_id:id,subscription_id:sub.id});
     if(j.url){location.href=j.url;return}
@@ -1245,7 +1248,7 @@ async function adminExtras(){
     <td><input id="plan-stripe-${p.id}" value="${esc(p.stripe_price_id||'')}" placeholder="price_…" style="padding:7px"></td>
     <td><input id="plan-active-${p.id}" type="checkbox" ${p.active?'checked':''} style="width:auto"></td>
     <td><button class="btn small" onclick="savePlan('${p.id}')">Save</button></td></tr>`).join('')}
-  </table><p class="mut">Shipper prices are blank on purpose — set them by company size when you're ready. Driver prices are Daniel's: founding drivers $10.99/mo locked; new drivers $24.99/mo once the founding window closes (the $24.99 plan row sits inactive until you flip it).</p></div>
+  </table><p class="mut">Shipper prices are blank on purpose — set them by company size when you're ready. Driver prices are Daniel's ladder: the first 50 drivers free, then $10.99/mo until 150 drivers, then $24.99/mo. Flip the active plan in this table as each step fills — the other two rows sit inactive, ready.</p></div>
   <h2>Subscriptions</h2>
   ${(su.data||[]).map(s=>`<div class="load"><strong>${esc(emailOf(s.profile_id))}</strong> — ${esc(s.subscription_plans?.name||'Plan')}
     <span class="badge ${s.status==='active'?'green':'gold'}">${esc(s.status.replace('_',' '))}</span>
