@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join the waiting list — Drivers — RailRunner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Barlow',sans-serif;background:#F4F6F8;color:#33475B}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;gap:9px;align-items:center;padding:10px 14px;background:#0A2540;box-shadow:0 4px 16px rgba(10,37,64,.25)}
+.navbtn{background:#F26A1B;color:#fff;border:none;border-radius:999px;padding:9px 18px;font-family:'Barlow',sans-serif;font-weight:700;font-size:16px;cursor:pointer;min-height:44px}
+.navbtn.ghost{background:#EEF3F8;color:#0A2540}
+.brand{color:#fff;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:22px;margin-left:6px}
+.brand span{color:#F26A1B}
+main{max-width:760px;margin:0 auto;padding:86px 14px 30px}
+h1{font-family:'Barlow Semi Condensed',sans-serif;color:#0A2540;font-size:32px;margin:4px 0 6px}
+p.sub{margin:0 0 14px;font-size:17px}
+.card{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(10,37,64,.10);overflow:hidden}
+iframe{display:block;width:100%;height:calc(100vh - 190px);min-height:560px;border:0}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="navbtn" type="button" onclick="if(history.length>1){history.back()}else{location.href='/'}">&larr; Back</button>
+  <button class="navbtn ghost" type="button" onclick="location.href='/'">Home</button>
+  <div class="brand">Rail<span>Runner</span></div>
+</div>
+<main>
+  <h1>Join the waiting list — Drivers</h1>
+  <p class="sub">Fill out the form below to get on the waiting list for early access. RailRunner launches in 2027.</p>
+  <div class="card"><iframe src="https://docs.google.com/forms/d/e/1FAIpQLSf2YpbotkW-PEyWKfWMLvh47rwk2Ms316ldXMYIAbAK0NrUxA/viewform?embedded=true" title="Join the waiting list — Drivers form" loading="lazy">Loading the form…</iframe></div>
+</main>
+</body>
+</html>

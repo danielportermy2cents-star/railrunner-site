@@ -62,8 +62,8 @@ async function init(){
   if(!CFG.supabaseUrl || !CFG.supabaseAnonKey || CFG.supabaseUrl.includes('YOUR_')){
     app.innerHTML = `<h1>RailRunner Platform</h1><p class="sub">Shipper booking, driver enrollment, SOS rescue, and the owner backend are built. The secure backend connection is being finished — enrollment opens as soon as it is connected.</p>
     <div class="card"><h2>Join the waiting list</h2><p class="sub">Get early access to the 2027 launch.</p>
-    <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdplHXbjpLmO8WCdkA9VMXIoBzhjFSZf4a4hMb4bYxp9IVjWA/viewform">Join as a shipper</a>
-    <a class="btn navy" href="https://docs.google.com/forms/d/e/1FAIpQLSf2YpbotkW-PEyWKfWMLvh47rwk2Ms316ldXMYIAbAK0NrUxA/viewform">Join as a driver</a></div>`;
+    <a class="btn" href="../join/shipper/">Join as a shipper</a>
+    <a class="btn navy" href="../join/driver/">Join as a driver</a></div>`;
     renderNav(); return;
   }
   sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
