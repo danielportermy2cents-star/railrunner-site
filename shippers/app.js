@@ -167,9 +167,9 @@ function vHome(){
     <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p>
     <button class="btn navy" onclick="location.href='../join/shipper/'">Join the waiting list</button></div>
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about your company and your freight — about two minutes.</p>
-    <button class="btn" onclick="go('appshort')">Start the short application</button></div>
+    <button class="btn" onclick="go('appshort')">Start short</button></div>
     <div class="card"><h2>Complete application</h2><p class="sub">The full shipper application — company, contacts, billing, shipping profile and references. Fill it out once and you're set up to ship.</p>
-    <button class="btn" onclick="go('appfull')">Start the complete application</button></div>
+    <button class="btn" onclick="go('appfull')">Start complete</button></div>
   </div>`;
 }
 function vLogin(){
@@ -223,9 +223,9 @@ function vJoinShip(){
     <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p>
     <button class="btn navy" onclick="location.href='../join/shipper/'">Join the waiting list</button></div>
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about your company and your freight — about two minutes.</p>
-    <button class="btn" onclick="go('appshort')">Start the short application</button></div>
+    <button class="btn" onclick="go('appshort')">Start short</button></div>
     <div class="card"><h2>Complete application</h2><p class="sub">The full shipper application — company, contacts, billing, shipping profile and references. Fill it out once and you're set up to ship.</p>
-    <button class="btn" onclick="go('appfull')">Start the complete application</button></div>
+    <button class="btn" onclick="go('appfull')">Start complete</button></div>
   </div>
   <p class="mut" style="margin-top:14px">Driving instead? <a href="#" onclick="go('joindrv');return false">Join as a driver</a></p>`;
 }
@@ -1051,9 +1051,9 @@ function vJoinDrv(){
     <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when loads open up.</p>
     <button class="btn navy" onclick="location.href='../join/driver/'">Join the waiting list</button></div>
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about you, your CDL and your experience — about two minutes.</p>
-    <button class="btn" onclick="go('dappshort')">Start the short application</button></div>
+    <button class="btn" onclick="go('dappshort')">Start short</button></div>
     <div class="card"><h2>Complete application</h2><p class="sub">The full industry-standard driver application — license, experience, driving record and work history. Fill it out once and you're set up to drive.</p>
-    <button class="btn" onclick="go('dappfull')">Start the complete application</button></div>
+    <button class="btn" onclick="go('dappfull')">Start complete</button></div>
   </div>
   <p class="mut" style="margin-top:14px">Ready to create your account instead? <a href="#" onclick="go('join');return false">Create your driver account</a></p>`;
 }
