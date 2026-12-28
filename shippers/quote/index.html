@@ -220,7 +220,7 @@ document.querySelectorAll('#size-chips .chip').forEach(ch => ch.onclick = () => 
 });
 const pickupInput = document.getElementById('q-pickup');
 const pickupNote = document.getElementById('q-pickup-note');
-const pickupNotes = { live: 'Live load: the driver waits while the container is loaded.', drop: "Drop: you have 48 hours to pick up the load or you'll get charged." };
+const pickupNotes = { live: 'Live load: the driver waits while the container is loaded.', drop: "Drop: you have 48 hours to press the Pick up button to have the container picked up \u2014 after that, a fee will be charged." };
 document.querySelectorAll('#pickup-chips .chip').forEach(ch => ch.onclick = () => {
   document.querySelectorAll('#pickup-chips .chip').forEach(c => c.classList.remove('on'));
   ch.classList.add('on'); pickupInput.value = ch.dataset.pickup;
