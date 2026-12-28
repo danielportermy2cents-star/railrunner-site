@@ -106,8 +106,8 @@ function renderWhoami(){
 // Back button (Daniel, Dec 28, 2026): every screen in the app gets a way
 // back to the screen the user came from; Home always leaves to the main site.
 let viewStack=[];
-window.goBack = ()=>{ const prev = viewStack.pop(); view = prev || 'home'; render(); };
-function updateBackbar(){ const b=document.getElementById('backbar'); if(!b) return; if(view==='home') viewStack=[]; b.classList.toggle('hidden', !(viewStack.length && view!=='home')); }
+window.goBack = ()=>{ if(viewStack.length){ view = viewStack.pop(); render(); } else { location.href='../'; } };
+function updateBackbar(){ const b=document.getElementById('backbar'); if(!b) return; if(view==='home') viewStack=[]; b.classList.remove('hidden'); }
 function renderNav(){
   const items = [['quote','Get a quote']];
   if(profile?.role==='shipper') items.push(['shipper','Book a load'],['myloads','My loads'],['track','Live tracking'],['plan','Plan & billing']);
@@ -159,8 +159,7 @@ function render(){
   return vHome();
 }
 function vHome(){
-  app.innerHTML = `<p style="margin:0 0 10px"><button class="btn ghost small" onclick="location.href='../'">← Back to main site</button></p>
-  <h1>Freight transportation made simple.</h1>
+  app.innerHTML = `<h1>Freight transportation made simple.</h1>
   <p class="sub">You provide the shipment. We handle the transportation — one all-in price, live tracking from pickup to delivery. Launching 2027.</p>
   <p class="sub">Join RailRunner — three ways in. Pick the one that fits where you are.</p>
   <div class="grid join3">
