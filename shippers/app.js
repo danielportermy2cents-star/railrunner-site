@@ -127,7 +127,7 @@ function render(){
   clearView();
   // A signed-in user NEVER sees the sign-in or join screens again — if
   // anything routes them there, send them to their role's home instead.
-  if(user && (view==='login' || view==='join' || view==='joinship' || view==='appshort' || view==='appfull' || view==='appdone')) view = homeView();
+  if(user && (view==='login' || view==='join' || view==='joinship' || view==='appshort' || view==='appfull' || view==='appdone' || view==='joindrv' || view==='dappshort' || view==='dappfull' || view==='dappdone')) view = homeView();
   renderNav();
   renderWhoami();
   updateBackbar();
@@ -135,6 +135,10 @@ function render(){
   if(view==='login') return vLogin();
   if(view==='join') return vJoin();
   if(view==='joinship') return vJoinShip();
+  if(view==='joindrv') return vJoinDrv();
+  if(view==='dappshort') return vDriverShort();
+  if(view==='dappfull') return vDriverFull();
+  if(view==='dappdone') return vDAppDone();
   if(view==='appshort') return vAppShort();
   if(view==='appfull') return vAppFull();
   if(view==='appdone') return vAppDone();
@@ -220,7 +224,7 @@ function vJoinShip(){
     <div class="card"><h2>Complete application</h2><p class="sub">The full shipper application — company, contacts, billing, shipping profile and references. Fill it out once and you're set up to ship.</p>
     <button class="btn" onclick="go('appfull')">Start the complete application</button></div>
   </div>
-  <p class="mut" style="margin-top:14px">Driving instead? <a href="#" onclick="go('join');return false">Join as a driver</a></p>`;
+  <p class="mut" style="margin-top:14px">Driving instead? <a href="#" onclick="go('joindrv');return false">Join as a driver</a></p>`;
 }
 let appKind='';
 async function submitApp(kind, top, details){
@@ -932,10 +936,121 @@ window.viewDoc=async path=>{
   window.open(data.signedUrl,'_blank');
 };
 
+/* -------- Join as a driver: three options (Daniel, Dec 28, 2026) --------
+   Waiting list (existing form page), short application, complete
+   (industry-standard) application. Short + complete save to
+   driver_applications. Account creation stays one tap away. */
+function vJoinDrv(){
+  app.innerHTML = `<h1>Join RailRunner — Drivers</h1><p class="sub">Three ways in — pick the one that fits where you are.</p>
+  <div class="grid join3">
+    <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when loads open up.</p>
+    <button class="btn navy" onclick="location.href='../join/driver/'">Join the waiting list</button></div>
+    <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about you, your CDL and your experience — about two minutes.</p>
+    <button class="btn" onclick="go('dappshort')">Start the short application</button></div>
+    <div class="card"><h2>Complete application</h2><p class="sub">The full industry-standard driver application — license, experience, driving record and work history. Fill it out once and you're set up to drive.</p>
+    <button class="btn" onclick="go('dappfull')">Start the complete application</button></div>
+  </div>
+  <p class="mut" style="margin-top:14px">Ready to create your account instead? <a href="#" onclick="go('join');return false">Create your driver account</a></p>`;
+}
+let dAppKind='';
+async function submitDApp(kind, top, details){
+  const {error} = await sb.from('driver_applications').insert({kind, full_name:top.full_name||'', email:top.email||'', phone:top.phone||'', details});
+  if(error) return say(error.message,false);
+  dAppKind = kind; view='dappdone'; render();
+}
+function vDAppDone(){
+  app.innerHTML = `<h1>Application received</h1><div class="card" style="max-width:560px">
+  <p>Thanks — your ${dAppKind==='full'?'complete':'short'} driver application is in. We review every application by hand and reply by email.</p>
+  <p class="mut">RailRunner launches in 2027. Approved drivers get early access — and certified SOS drivers get trained first.</p>
+  <button class="btn navy" onclick="go('home')">Back to start</button></div>`;
+}
+function vDriverShort(){
+  app.innerHTML = `<h1>Short driver application</h1><p class="sub">About two minutes. We reply by email.</p>
+  <div class="card" style="max-width:560px"><form id="f">
+  ${field('Full name','full_name','autocomplete="name"',true)}
+  ${field('Email','email','type="email" autocomplete="email"',true)}
+  ${field('Phone','phone','type="tel" autocomplete="tel"',true)}
+  ${field('City you run from','city')}
+  ${field('State','state')}
+  ${sel('CDL class','cdl_class',[['A','Class A'],['B','Class B'],['C','Class C']],true)}
+  ${field('Endorsements (for example HazMat, Tanker)','endorsements')}
+  ${sel('Years of CDL experience','years_exp',[['0-1','Under 1 year'],['1-3','1–3 years'],['3-5','3–5 years'],['5-10','5–10 years'],['10+','10+ years']],true)}
+  ${sel('You are a','driver_type',[['owner_operator','Owner-operator — my own truck'],['company_driver','Company driver'],['leased_on','Owner-operator leased on to a carrier']],true)}
+  ${field('Equipment you haul (for example containers, reefer, flatbed)','equipment')}
+  ${field('Usual lanes (for example Atlanta to Philadelphia)','lanes')}
+  ${sel('TWIC card','twic',[['yes','Yes'],['no','No']])}
+  ${ta('Anything else we should know?','notes')}
+  <button class="btn" style="width:100%">Send my application</button></form></div>`;
+  document.getElementById('f').onsubmit = e=>{ e.preventDefault(); const d=formData(e.target);
+    submitDApp('short', d, {city:d.city||'', state:d.state||'', cdl_class:d.cdl_class||'', endorsements:d.endorsements||'', years_exp:d.years_exp||'', driver_type:d.driver_type||'', equipment:d.equipment||'', lanes:d.lanes||'', twic:d.twic||'', notes:d.notes||''}); };
+}
+function vDriverFull(){
+  const equip = ['Tractor-trailer (semi)','Intermodal containers','Reefer','Flatbed','Tanker','Straight truck','Step deck / heavy haul'];
+  app.innerHTML = `<h1>Complete driver application</h1><p class="sub">The full industry-standard application. Fill it out once and you're set up to drive.</p>
+  <div class="card" style="max-width:640px"><form id="f">
+  ${grp('Personal information')}
+  ${field('Full legal name','full_name','autocomplete="name"',true)}
+  ${field('Date of birth','dob','type="date"',true)}
+  ${field('Social Security number — LAST 4 digits only','ssn_last4','maxlength="4" inputmode="numeric"')}
+  <p class="mut" style="margin:-4px 0 6px">Last 4 only — never type your full Social Security number here.</p>
+  ${field('Street address','address','autocomplete="street-address"',true)}
+  ${field('City','city',true)}
+  ${field('State','state',true)}
+  ${field('ZIP','zip',true)}
+  ${field('Years at this address','years_at_address','type="number" min="0"')}
+  ${field('Email','email','type="email" autocomplete="email"',true)}
+  ${field('Phone','phone','type="tel" autocomplete="tel"',true)}
+  ${field('Emergency contact name','emergency_name')}
+  ${field('Emergency contact phone','emergency_phone','type="tel"')}
+  ${grp('License')}
+  ${field('CDL number','cdl_number',true)}
+  ${field('CDL state','cdl_state',true)}
+  ${sel('CDL class','cdl_class',[['A','Class A'],['B','Class B'],['C','Class C']],true)}
+  ${field('Endorsements (for example HazMat, Tanker, Doubles)','endorsements')}
+  ${field('CDL expiration date','cdl_exp','type="date"')}
+  ${sel('TWIC card','twic',[['yes','Yes'],['no','No']])}
+  ${sel('DOT medical card','medical',[['yes','Yes — current'],['no','No']])}
+  ${field('Medical card expiration','medical_exp','type="date"')}
+  ${sel('Has any license ever been denied, suspended or revoked?','license_action',[['no','No'],['yes','Yes']])}
+  ${ta('If yes, explain','license_action_explain')}
+  ${grp('Experience')}
+  ${sel('Years of CDL experience','years_exp',[['0-1','Under 1 year'],['1-3','1–3 years'],['3-5','3–5 years'],['5-10','5–10 years'],['10+','10+ years']],true)}
+  ${field('Approximate total miles driven','total_miles')}
+  ${sel('You are a','driver_type',[['owner_operator','Owner-operator — my own truck'],['company_driver','Company driver'],['leased_on','Owner-operator leased on to a carrier']],true)}
+  ${field('Your truck — year and make (owner-operators)','truck')}
+  ${field('Current company / carrier','current_carrier')}
+  <label>Equipment you have driven</label><div class="chkrow">${equip.map(x=>`<label><input type="checkbox" name="equip" value="${x}">${x}</label>`).join('')}</div>
+  ${grp('Driving record — last 3 years')}
+  ${ta('Accidents — dates and what happened, or write None','accidents')}
+  ${ta('Traffic violations and convictions — dates and charges, or write None','violations')}
+  ${sel('Ever had a DUI / DWI?','dui',[['no','No'],['yes','Yes']])}
+  ${ta('If yes, explain','dui_explain')}
+  ${grp('Employment history — last 3 years')}
+  ${field('Employer 1 — company name','emp1_name')}
+  ${field('Position','emp1_position')}
+  ${field('From — to (dates)','emp1_dates')}
+  ${field('Reason for leaving','emp1_reason')}
+  ${field('Employer 2 — company name','emp2_name')}
+  ${field('Position','emp2_position')}
+  ${field('From — to (dates)','emp2_dates')}
+  ${field('Reason for leaving','emp2_reason')}
+  ${field('Employer 3 — company name','emp3_name')}
+  ${field('Position','emp3_position')}
+  ${field('From — to (dates)','emp3_dates')}
+  ${field('Reason for leaving','emp3_reason')}
+  ${grp('Agreement')}
+  <label style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" required style="width:auto;margin-top:5px"><span>I confirm this information is accurate, and I authorize RailRunner to check my driving record (MVR) and background for driving work. <span class="req">*</span></span></label>
+  ${field('Type your full name as your signature','signature','',true)}
+  <button class="btn" style="width:100%;margin-top:14px">Send my complete application</button></form></div>`;
+  document.getElementById('f').onsubmit = e=>{ e.preventDefault(); const d=formData(e.target);
+    const details={...d, equip:[...e.target.querySelectorAll('input[name="equip"]:checked')].map(x=>x.value)};
+    submitDApp('full', d, details); };
+}
+
 /* ---------------- Admin: launch features ---------------- */
 async function adminExtras(){
   const el=document.getElementById('admin-extras'); if(!el) return;
-  const [rc,qr,pl,su,pm,nt,pf,lm,dm,sa]=await Promise.all([
+  const [rc,qr,pl,su,pm,nt,pf,lm,dm,sa,da]=await Promise.all([
     sb.from('rate_cards').select('*').order('origin_city').order('container_size'),
     sb.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(25),
     sb.from('subscription_plans').select('*').order('audience').order('sort'),
@@ -945,7 +1060,8 @@ async function adminExtras(){
     sb.from('profiles').select('id,email,full_name,role'),
     sb.from('loads').select('id,load_number'),
     sb.from('drivers').select('id,legal_name'),
-    sb.from('shipper_applications').select('*').order('created_at',{ascending:false}).limit(50)]);
+    sb.from('shipper_applications').select('*').order('created_at',{ascending:false}).limit(50),
+    sb.from('driver_applications').select('*').order('created_at',{ascending:false}).limit(50)]);
   if(rc.error){el.innerHTML=`<div class="card"><h2>Launch features</h2>
     <p class="mut">The launch-features database update has not been applied yet. Run <strong>shippers/migrations/2026-12-21-launch-features.sql</strong> once in the Supabase SQL Editor to turn on the quote engine, notifications, plans, documents, credential checks, and pay records.</p></div>`;return}
   const emailOf=id=>(pf.data||[]).find(p=>p.id===id)?.email||'—';
@@ -990,6 +1106,13 @@ async function adminExtras(){
     ${a.status==='new'?`<button class="btn small" onclick="setAppStatus('${a.id}','reviewed')">Mark reviewed</button>`:''}
     ${a.status!=='approved'?`<button class="btn small" onclick="setAppStatus('${a.id}','approved')">Approve</button>`:''}
     ${a.status!=='closed'?`<button class="btn small ghost" onclick="setAppStatus('${a.id}','closed')">Close</button>`:''}</div>`}).join('')||'<p class="mut">No shipper applications yet.</p>'}
+  <h2>Driver applications</h2>
+  ${(da&&da.data||[]).map(a=>{const t=a.details||{};return `<div class="load"><strong>${esc(a.full_name)}</strong>
+    <span class="badge ${a.kind==='full'?'gold':''}">${a.kind==='full'?'Complete application':'Short application'}</span><span class="badge ${a.status==='new'?'gold':a.status==='approved'?'green':''}">${esc(a.status)}</span>
+    <p class="mut">${esc(a.email)} · ${esc(a.phone)}${t.cdl_class?`<br>CDL Class ${esc(t.cdl_class)}`:''}${t.years_exp?` · ${esc(t.years_exp)} years experience`:''}${t.driver_type?` · ${esc(t.driver_type)}`:''}${t.city?`<br>${esc(t.city)}${t.state?', '+esc(t.state):''}`:''}${t.equipment?`<br>Equipment: ${esc(t.equipment)}`:''}${t.equip&&t.equip.length?`<br>Equipment: ${t.equip.map(esc).join(', ')}`:''}${t.endorsements?` · Endorsements: ${esc(t.endorsements)}`:''}${t.ssn_last4?`<br>SSN last 4: ${esc(t.ssn_last4)}`:''}${t.signature?`<br>Signed: ${esc(t.signature)}`:''} · ${new Date(a.created_at).toLocaleString()}</p>
+    ${a.status==='new'?`<button class="btn small" onclick="setDAppStatus('${a.id}','reviewed')">Mark reviewed</button>`:''}
+    ${a.status!=='approved'?`<button class="btn small" onclick="setDAppStatus('${a.id}','approved')">Approve</button>`:''}
+    ${a.status!=='closed'?`<button class="btn small ghost" onclick="setDAppStatus('${a.id}','closed')">Close</button>`:''}</div>`}).join('')||'<p class="mut">No driver applications yet.</p>'}
   <h2>Driver pay records</h2>
   ${(pm.data||[]).map(p=>`<div class="load"><strong>${esc(loadNo(p.load_id))}</strong> · ${esc(dName(p.driver_id))}
     <span class="badge ${p.status==='paid'?'green':'gold'}">${esc(p.status)}</span>
@@ -1041,6 +1164,10 @@ window.addRateCard=async e=>{
 };
 window.setAppStatus=async(id,status)=>{
   const {error}=await sb.from('shipper_applications').update({status}).eq('id',id);
+  if(error)return say(error.message,false);say('Application updated.');render();
+};
+window.setDAppStatus=async(id,status)=>{
+  const {error}=await sb.from('driver_applications').update({status}).eq('id',id);
   if(error)return say(error.message,false);say('Application updated.');render();
 };
 window.setQuoteStatus=async(id,status)=>{
