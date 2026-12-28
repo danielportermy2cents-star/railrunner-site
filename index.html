@@ -65,7 +65,9 @@ h2{font-size:clamp(28px,4vw,40px);margin:0 0 12px;letter-spacing:-.5px;color:var
 .two .card{padding:34px}
 .two ul{margin:0 0 26px;padding-left:20px;color:var(--muted)}
 .two li{margin:7px 0}
-.two .cta{gap:10px}
+.two .cta{gap:10px;flex-wrap:nowrap}
+.two .cta .btn{flex:1 1 0;text-align:center}
+@media(max-width:560px){.two .cta{flex-wrap:wrap}.two .cta .btn{flex:1 1 100%}}
 .two .btn{font-size:16px;padding:13px 20px}
 .note{color:var(--muted);font-size:15px;margin-top:18px}
 footer{background:var(--navy);color:#c9d6e8;padding:48px 0 40px}
@@ -213,7 +215,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
         </ul>
         <div class="cta">
           <a class="btn btn-navy" href="join/driver/">Join as a driver</a>
-          <a class="btn btn-green" href="shippers/#driver-join">Driver application — short or complete</a>
+          <a class="btn btn-green" href="shippers/#driver-join">Go to the driver's site</a>
         </div>
       </div>
     </div>
