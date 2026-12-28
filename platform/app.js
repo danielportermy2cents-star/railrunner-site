@@ -252,7 +252,8 @@ async function vShipper(){
   <div class="bookstep hidden" data-step="1">
     <h3 style="color:var(--navy);margin:4px 0 6px">Step 2 of 2 — Load details &amp; numbers</h3>
     <div class="grid">
-    <div>${field('What is it?','commodity')}${field('Weight (lbs)','weight_lbs','type="number" min="0"')}
+    <div>${field('What is it?','commodity')}${field('Weight (lbs)','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" name="weight_unknown" style="width:auto;margin-top:4px"> I don't know the weight — book it at the max (45,000 lbs); the price can go down when I give the real weight</label>
     ${sel('Live or drop','live_or_drop',[['live','Live'],['drop','Drop']],true)}
     ${field('Ready for pickup','ready_at','type="datetime-local"')}</div>
     <div>${field('BOL number','bol')}${field('Container number (if known)','container_number')}
@@ -293,6 +294,9 @@ async function vShipper(){
     e.target.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=false);
     const d=clean(formData(e.target));
     if(d.weight_lbs)d.weight_lbs=+d.weight_lbs;
+    // Weight rule (Daniel, Dec 28, 2026): no weight given = booked at the 45,000-lb max until the real weight arrives.
+    if(d.weight_unknown||!d.weight_lbs){d.weight_lbs=45000;d.weight_assumed=true}else{d.weight_assumed=false}
+    delete d.weight_unknown;
     const pf=(facs||[]).find(f=>f.id===d.pickup_facility_id),df=(facs||[]).find(f=>f.id===d.delivery_facility_id);
     const facText=f=>[f.name,f.address,`${f.city}, ${f.state} ${f.zip||''}`.trim()].filter(Boolean).join(' — ');
     if(pf)d.pickup_text=facText(pf);
@@ -300,7 +304,7 @@ async function vShipper(){
     const {data,error}=await sb.from('loads').insert({owner_id:user.id,shipper_id:companies?.[0]?.id||null,...d}).select().single();
     if(error)return say(error.message,false);
     clearDraft('load'); bookStep=0;
-    say(`Load booked: ${data.load_number} · Tracking ${data.tracking_number}. RailRunner confirms your all-in price.`);view='myloads';render()};
+    say(`Load booked: ${data.load_number} · Tracking ${data.tracking_number}. RailRunner confirms your all-in price.${d.weight_assumed?' Weight booked at the max 45,000 lbs — give us the real weight and your price can go down.':''}`);view='myloads';render()};
 }
 
 /* ---------------- Driver ---------------- */
@@ -630,7 +634,7 @@ function credFlags(d){
 let quoteStep=0;
 async function vQuote(){
   app.innerHTML=`<h1>Get your all-in rate</h1>
-  <p class="sub">Full pickup address, full delivery address, container size, and date — one all-in price for the whole move. That's the price: no surprises at the end.</p>
+  <p class="sub">Full pickup address, full delivery address, container size, weight, and date — one all-in price for the whole move. Don't know the weight? You can still get your rate: we price it at the max freight weight of 45,000 lbs, and the price can go down when you give us the real weight.</p>
   <div class="card" style="max-width:680px"><form id="q">
   <div class="qstep" data-step="0">
   <h3 style="color:var(--navy);margin:4px 0 6px">Step 1 of 2 — Pickup &amp; delivery addresses</h3>
@@ -642,6 +646,9 @@ async function vQuote(){
   <h3 style="color:var(--navy);margin:4px 0 6px">Step 2 of 2 — Container &amp; date</h3>
   ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}
   ${field('Ship date','ship_date','type="date"')}
+  ${field('Weight (lbs)','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
+  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" name="weight_unknown" style="width:auto;margin-top:4px"> I don't know the weight — price it at the max (45,000 lbs) for now</label>
+  <p class="mut">No weight? No problem — you still get your rate. We price it at the max freight weight of 45,000 lbs. Tell us the actual weight later and your price can go down — just ask for the deduction.</p>
   ${profile?'':field('Your email (we send the rate here)','email','type="email"',true)}
   </div>
   <div class="stepnav"><button type="button" class="btn ghost" id="q-back">← Back</button><button type="button" class="btn" id="q-next">Next →</button><button class="btn hidden" id="q-submit">Get my all-in rate</button></div>
@@ -665,13 +672,16 @@ async function vQuote(){
     e.target.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=false);
     const d=formData(e.target);const res=document.getElementById('qres');
     res.innerHTML='<p class="mut">Pricing your lane…</p>';
+    // Weight rule (Daniel, Dec 28, 2026): no weight given = priced at the 45,000-lb max until the real weight arrives.
+    const wAssumed=!!d.weight_unknown||!d.weight_lbs; const wLbs=wAssumed?45000:+d.weight_lbs;
     const {data,error}=await sb.rpc('get_quote',{p_origin_city:d.origin_city,p_origin_state:d.origin_state,p_dest_city:d.dest_city,p_dest_state:d.dest_state,p_size:d.container_size});
     if(error){res.innerHTML=`<p class="msg err" style="display:block">We couldn't price that lane automatically. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> and we'll send your all-in rate.</p>`;return}
     if(data!=null){
       res.innerHTML=`<div class="msg ok">Your all-in rate: <strong style="font-size:24px">${money(data)}</strong><br>One price — pickup to delivery, everything in, with live tracking and SOS rescue standing behind the load.
+      ${wAssumed?'<br>Priced at the max weight of 45,000 lbs — no weight was given. Tell us the actual weight and your price can go down; just ask for the deduction.':''}
       ${profile?.role==='shipper'?' <button class="btn small navy" onclick="go(\'shipper\')">Book this lane</button>':''}</div>`;return}
     const email=profile?.email||d.email||'';
-    const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null});
+    const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed});
     res.innerHTML=e2
       ?`<p class="msg err" style="display:block">Something went wrong saving your request. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> with your lane and we'll price it.</p>`
       :`<div class="msg ok">We'll price this lane and email your all-in rate to ${esc(email)}. RailRunner prices new lanes by hand so the number is real.</div>`;
@@ -836,7 +846,7 @@ async function adminExtras(){
   <h2>Quote requests (lanes with no rate card)</h2>
   ${(qr.data||[]).map(q=>`<div class="load"><strong>${esc(q.origin_city)}, ${esc(q.origin_state)} → ${esc(q.dest_city)}, ${esc(q.dest_state)}</strong>
     <span class="badge">${esc(q.container_size)}</span><span class="badge ${q.status==='new'?'gold':'green'}">${esc(q.status)}</span>
-    <p class="mut">${q.origin_address?`Pickup: ${esc(q.origin_address)}, ${esc(q.origin_city)}, ${esc(q.origin_state)} ${esc(q.origin_zip||'')}<br>`:''}${q.dest_address?`Delivery: ${esc(q.dest_address)}, ${esc(q.dest_city)}, ${esc(q.dest_state)} ${esc(q.dest_zip||'')}<br>`:''}${esc(q.email)}${q.ship_date?` · Ships ${esc(q.ship_date)}`:''} · ${new Date(q.created_at).toLocaleString()}</p>
+    <p class="mut">${q.origin_address?`Pickup: ${esc(q.origin_address)}, ${esc(q.origin_city)}, ${esc(q.origin_state)} ${esc(q.origin_zip||'')}<br>`:''}${q.dest_address?`Delivery: ${esc(q.dest_address)}, ${esc(q.dest_city)}, ${esc(q.dest_state)} ${esc(q.dest_zip||'')}<br>`:''}${esc(q.email)}${q.ship_date?` · Ships ${esc(q.ship_date)}`:''}${q.weight_lbs?` · Weight ${Number(q.weight_lbs).toLocaleString()} lbs${q.weight_assumed?' (assumed max — none given)':''}`:''} · ${new Date(q.created_at).toLocaleString()}</p>
     ${q.status==='new'?`<button class="btn small" onclick="setQuoteStatus('${q.id}','priced')">Mark priced (rate emailed)</button>`:''}
     ${q.status!=='closed'?`<button class="btn small ghost" onclick="setQuoteStatus('${q.id}','closed')">Close</button>`:''}</div>`).join('')||'<p class="mut">No quote requests.</p>'}
   <h2>Driver pay records</h2>
