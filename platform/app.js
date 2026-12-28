@@ -644,10 +644,10 @@ async function vQuote(){
   <select name="ship_frequency" id="q-freq"><option value="one_time">Single load</option><option value="weekly">Every week</option><option value="custom">Other — type in how often</option></select>
   <div id="q-freq-wrap" class="hidden" style="margin-top:8px">
     <div style="display:flex;gap:8px;align-items:center">
-      <input name="ship_frequency_text" id="q-freq-text" placeholder="e.g. every three weeks, twice a month, three times a month" style="flex:1">
+      <input name="ship_frequency_text" id="q-freq-text" placeholder="e.g. every three weeks, twice a month, three or four a month" style="flex:1">
       <button type="button" class="btn small ghost" id="q-freq-info" aria-label="More info" style="margin:0">ⓘ</button>
     </div>
-    <p class="mut hidden" id="q-freq-note" style="margin:6px 0 0">Simply type in how often you run that lane — like every three weeks, twice a month, or three times a month.</p>
+    <p class="mut hidden" id="q-freq-note" style="margin:6px 0 0">Simply type in how often you run that lane — like every three weeks, twice a month, or three or four a month.</p>
   </div>
   ${profile?'':field('Your email (we send the rate here)','email','type="email"',true)}
   <button class="btn">Get my all-in rate</button>
