@@ -825,7 +825,7 @@ async function vQuote(){
   if(qSize&&qChips.length){ const syncChips=()=>qChips.forEach(c=>c.classList.toggle('on',c.dataset.size===qSize.value)); qChips.forEach(c=>c.onclick=()=>{qSize.value=c.dataset.size;syncChips();}); syncChips(); }
   const qPickup=document.getElementById('q-pickup'),qPChips=document.querySelectorAll('#q-pickup-chips .chip'),qPNote=document.getElementById('q-pickup-note');
   const pickupNotes={live:'Live load: the driver waits while the container is loaded.',drop:"Drop: you have 48 hours to pick up the load or you'll get charged."};
-  if(qPickup&&qPChips.length){ const syncP=()=>{qPChips.forEach(c=>c.classList.toggle('on',c.dataset.pickup===qPickup.value)); if(qPNote)qPNote.textContent=pickupNotes[qPickup.value]||'';}; qPChips.forEach(c=>c.onclick=()=>{qPickup.value=c.dataset.pickup;syncP();}); syncP(); }
+  if(qPickup&&qPChips.length){ const syncP=()=>{qPChips.forEach(c=>c.classList.toggle('on',c.dataset.pickup===qPickup.value)); if(qPNote){qPNote.textContent=pickupNotes[qPickup.value]||'';qPNote.style.color=qPickup.value==='drop'?'#1D9E57':'';qPNote.style.fontWeight=qPickup.value==='drop'?'700':'';}}; qPChips.forEach(c=>c.onclick=()=>{qPickup.value=c.dataset.pickup;syncP();}); syncP(); }
   const fq=document.getElementById('q-freq'),fqWrap=document.getElementById('q-freq-wrap'),fqInfo=document.getElementById('q-freq-info'),fqNote=document.getElementById('q-freq-note');
   if(fq&&fqWrap){ const syncFreq=()=>fqWrap.classList.toggle('hidden',fq.value!=='custom'); fq.onchange=syncFreq; syncFreq(); }
   if(fqInfo&&fqNote){ fqInfo.onclick=()=>fqNote.classList.toggle('hidden'); }

@@ -224,7 +224,9 @@ const pickupNotes = { live: 'Live load: the driver waits while the container is 
 document.querySelectorAll('#pickup-chips .chip').forEach(ch => ch.onclick = () => {
   document.querySelectorAll('#pickup-chips .chip').forEach(c => c.classList.remove('on'));
   ch.classList.add('on'); pickupInput.value = ch.dataset.pickup;
-  if (pickupNote) pickupNote.textContent = pickupNotes[ch.dataset.pickup] || '';
+  if (pickupNote){ pickupNote.textContent = pickupNotes[ch.dataset.pickup] || '';
+    pickupNote.style.color = ch.dataset.pickup==='drop' ? '#1D9E57' : '';
+    pickupNote.style.fontWeight = ch.dataset.pickup==='drop' ? '700' : ''; }
 });
 const fq = document.getElementById('q-freq'), fqWrap = document.getElementById('q-freq-wrap'),
       fqInfo = document.getElementById('q-freq-info'), fqNote = document.getElementById('q-freq-note');

@@ -491,10 +491,14 @@
     var note=$("liveDropNote");
     if(state.live){
       note.textContent="Live load: the driver waits while the container is loaded.";
+      note.style.color=""; note.style.fontWeight="";
+      notice.style.color="";
       heading.textContent="Live load — driver waits";
       notice.innerHTML="Live load: the driver waits while the container is loaded. Hit <b>Pick up</b> to send the driver to pickup.";
     }else{
       note.textContent="Drop: you have 48 hours to pick up the load or you'll get charged.";
+      note.style.color="#1D9E57"; note.style.fontWeight="700";
+      notice.style.color="#1D9E57";
       heading.textContent="Drop — 48 hours to pick up";
       notice.innerHTML="Drop: you have 48 hours to pick up the load or you'll get charged. Hit <b>Pick up</b> within 48 hours and we'll send a driver.";
     }
