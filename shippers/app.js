@@ -660,6 +660,9 @@ async function vQuote(){
   <label>Container size <span class="req">*</span></label>
   <div id="q-size-chips" style="display:flex;gap:9px;flex-wrap:wrap">${SIZES.map((s,i)=>`<button type="button" class="chip${i===0?' on':''}" data-size="${esc(s)}">${esc(s)}</button>`).join('')}</div>
   <input type="hidden" name="container_size" id="q-size" value="${esc(SIZES[0])}">
+  <label>Live or drop?</label>
+  <div id="q-pickup-chips" style="display:flex;gap:9px;flex-wrap:wrap">${[['live','Live — driver waits'],['drop','Drop — pick up when ready']].map(([v,t],i)=>`<button type="button" class="chip${i===0?' on':''}" data-pickup="${v}">${t}</button>`).join('')}</div>
+  <input type="hidden" name="pickup_type" id="q-pickup" value="live">
   ${field('Ship date','ship_date','type="date"')}
   ${field('Weight (lbs) — if you know it','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
   <label>How often do you have this lane?</label>
@@ -677,6 +680,8 @@ async function vQuote(){
   applyDraft('q');
   const qSize=document.getElementById('q-size'),qChips=document.querySelectorAll('#q-size-chips .chip');
   if(qSize&&qChips.length){ const syncChips=()=>qChips.forEach(c=>c.classList.toggle('on',c.dataset.size===qSize.value)); qChips.forEach(c=>c.onclick=()=>{qSize.value=c.dataset.size;syncChips();}); syncChips(); }
+  const qPickup=document.getElementById('q-pickup'),qPChips=document.querySelectorAll('#q-pickup-chips .chip');
+  if(qPickup&&qPChips.length){ const syncP=()=>qPChips.forEach(c=>c.classList.toggle('on',c.dataset.pickup===qPickup.value)); qPChips.forEach(c=>c.onclick=()=>{qPickup.value=c.dataset.pickup;syncP();}); syncP(); }
   const fq=document.getElementById('q-freq'),fqWrap=document.getElementById('q-freq-wrap'),fqInfo=document.getElementById('q-freq-info'),fqNote=document.getElementById('q-freq-note');
   if(fq&&fqWrap){ const syncFreq=()=>fqWrap.classList.toggle('hidden',fq.value!=='custom'); fq.onchange=syncFreq; syncFreq(); }
   if(fqInfo&&fqNote){ fqInfo.onclick=()=>fqNote.classList.toggle('hidden'); }
@@ -694,11 +699,11 @@ async function vQuote(){
       // Estimate model (Daniel, Dec 28, 2026): the on-screen number is an estimate; the guaranteed quote goes by email.
       // Save as a new request so it lands in the admin quote list as work to send — a weekly shipper is a recurring lead.
       const qEmail=profile?.email||d.email||'';
-      await sb.from('quote_requests').insert({profile_id:user?.id||null,email:qEmail,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:freqVal});
+      await sb.from('quote_requests').insert({profile_id:user?.id||null,email:qEmail,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:freqVal,pickup_type:d.pickup_type||'live'});
       res.innerHTML=`<div class="msg ok">Your estimated all-in rate: <strong style="font-size:24px">${money(data)}</strong><br>One estimated price — pickup to delivery, everything in, with live tracking and SOS rescue standing behind the load.<br>Your guaranteed quote will be sent to ${esc(qEmail||'your email')}.
       ${profile?.role==='shipper'?' <button class="btn small navy" onclick="go(\'shipper\')">Book this lane</button>':''}</div>`;return}
     const email=profile?.email||d.email||'';
-    const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:freqVal});
+    const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:freqVal,pickup_type:d.pickup_type||'live'});
     res.innerHTML=e2
       ?`<p class="msg err" style="display:block">Something went wrong saving your request. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> with your lane and we'll price it.</p>`
       :`<div class="msg ok">We'll price this lane by hand and email your guaranteed quote to ${esc(email)} — the number we email is the number you pay.</div>`;
@@ -862,7 +867,7 @@ async function adminExtras(){
   </div><button class="btn navy small">Add lane</button></form></div>
   <h2>Quote requests (lanes with no rate card)</h2>
   ${(qr.data||[]).map(q=>`<div class="load"><strong>${esc(q.origin_city)}, ${esc(q.origin_state)} → ${esc(q.dest_city)}, ${esc(q.dest_state)}</strong>
-    <span class="badge">${esc(q.container_size)}</span><span class="badge ${q.status==='new'?'gold':'green'}">${esc(q.status)}</span>${q.ship_frequency==='weekly'?'<span class="badge gold">Ships every week</span>':q.ship_frequency==='one_time'?'<span class="badge">Single load</span>':q.ship_frequency?`<span class="badge gold">Ships: ${esc(q.ship_frequency)}</span>`:''}
+    <span class="badge">${esc(q.container_size)}</span><span class="badge ${q.status==='new'?'gold':'green'}">${esc(q.status)}</span>${q.ship_frequency==='weekly'?'<span class="badge gold">Ships every week</span>':q.ship_frequency==='one_time'?'<span class="badge">Single load</span>':q.ship_frequency?`<span class="badge gold">Ships: ${esc(q.ship_frequency)}</span>`:''}${q.pickup_type==='drop'?'<span class="badge gold">Drop — pick up when ready</span>':q.pickup_type==='live'?'<span class="badge">Live — driver waits</span>':''}
     <p class="mut">${q.origin_address?`Pickup: ${esc(q.origin_address)}, ${esc(q.origin_city)}, ${esc(q.origin_state)} ${esc(q.origin_zip||'')}<br>`:''}${q.dest_address?`Delivery: ${esc(q.dest_address)}, ${esc(q.dest_city)}, ${esc(q.dest_state)} ${esc(q.dest_zip||'')}<br>`:''}${esc(q.email)}${q.ship_date?` · Ships ${esc(q.ship_date)}`:''}${q.weight_lbs?` · Weight ${Number(q.weight_lbs).toLocaleString()} lbs${q.weight_assumed?' (assumed max — none given)':''}`:''} · ${new Date(q.created_at).toLocaleString()}</p>
     ${q.status==='new'?`<button class="btn small" onclick="setQuoteStatus('${q.id}','priced')">Mark priced (rate emailed)</button>`:''}
     ${q.status!=='closed'?`<button class="btn small ghost" onclick="setQuoteStatus('${q.id}','closed')">Close</button>`:''}</div>`).join('')||'<p class="mut">No quote requests.</p>'}
