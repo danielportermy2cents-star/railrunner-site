@@ -156,7 +156,7 @@ function vHome(){
   <h1>Freight transportation made simple.</h1>
   <p class="sub">You provide the shipment. We handle the transportation — one all-in price, live tracking from pickup to delivery. Launching 2027.</p>
   <p class="sub">Join RailRunner — three ways in. Pick the one that fits where you are.</p>
-  <div class="grid">
+  <div class="grid join3">
     <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p>
     <button class="btn navy" onclick="location.href='../join/shipper/'">Join the waiting list</button></div>
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about your company and your freight — about two minutes.</p>
@@ -212,7 +212,7 @@ function vJoin(){
    application. Short + complete save to shipper_applications. */
 function vJoinShip(){
   app.innerHTML = `<h1>Join RailRunner</h1><p class="sub">Three ways in — pick the one that fits where you are.</p>
-  <div class="grid">
+  <div class="grid join3">
     <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p>
     <button class="btn navy" onclick="location.href='../join/shipper/'">Join the waiting list</button></div>
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about your company and your freight — about two minutes.</p>
