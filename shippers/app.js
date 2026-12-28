@@ -152,6 +152,7 @@ function render(){
   if(view==='myloads') return vMyLoads();
   if(view==='track') return vTrack();
   if(view==='sos') return vSOS();
+  if(view==='sosapply') return vSOSApply();
   if(view==='watch') return vWatch();
   if(view==='credentials') return vApply();
   if(view==='admin') return vAdmin();
@@ -643,10 +644,19 @@ window.pickupNow=async id=>{
 async function vSOS(){
   const d = profile?.role==='driver' ? await myDriver() : null;
   const {data:open}=await sb.from('sos_requests').select('*').in('status',['open','claimed','hooked']).order('created_at',{ascending:false});
+  const {data:sosPays}=await sb.from('driver_pay').select('*');
+  const sosPayMap=Object.fromEntries((sosPays||[]).map(p=>[p.load_id,p.amount_cents]));
   const {data:mine}=d?await sb.from('sos_requests').select('*').eq('driver_id',d.id).order('created_at',{ascending:false}):{data:[]};
   const active=(mine||[]).find(s=>['open','claimed','hooked'].includes(s.status));
   app.innerHTML=`<h1>SOS Rescue</h1>
   <p class="sub">One tap. Your name, truck, live location, load and BOL are stored automatically and sent only to the certified driver who accepts. Documents transfer final only when the rescue driver is hooked and ready to go — both drivers sign.</p>
+  ${d&&d.sos_certified?`<div class="card"><h2>SOS rescues — your switch</h2>
+    <p class="sub">${d.sos_on?'🟢 Your SOS is ON — drivers near you can see you as an available rescuer, and you can claim rescues.':'⚪ Your SOS is OFF — nobody sees you as a rescuer until you turn it on.'}</p>
+    <button class="btn ${d.sos_on?'ghost':'navy'}" onclick="toggleSOS()">${d.sos_on?'Turn SOS off':'Turn SOS on — I can rescue'}</button></div>`
+  :d&&isApproved(d)?`<div class="card"><h2>Become an SOS driver</h2>
+    <p class="sub">SOS drivers rescue loads when a driver goes down — accident, breakdown, out of service, sick, or flat-out fatigued. You get paid for the rescue: the load pay follows the load to you, plus a rescue fee and fuel from RailRunner. Applying is free right now; the certification fee starts when the platform launches.</p>
+    <button class="btn navy" onclick="go('sosapply')">Apply to be an SOS driver</button></div>`:''}
+  ${d?'<div id="sos-nearby"></div>':''}
   ${d?`<div class="card"><h2>Your rescue record</h2>
     <p class="sub"><b>${d.rescues_done||0}</b> rescues performed · <b>${d.score||'—'}★</b> score · <b>${d.on_time_pct??'—'}%</b> on time · rescued ${d.times_rescued||0} times</p></div>
   <div class="card"><h2>🆘 Send SOS</h2><form id="sos">
@@ -655,6 +665,7 @@ async function vSOS(){
     ${sel('3. Weather / road condition','weather',[['clear','☀️ Clear'],['rain','🌧️ Rain'],['ice_snow','❄️ Ice / snow'],['fog','🌫️ Fog'],['safe_shoulder','🛣️ Shoulder — safe'],['unsafe_traffic','⚠️ In traffic — unsafe']],true)}
     ${sel('4. How urgent is the load?','urgency',[['time_sensitive','🔴 Time-sensitive'],['today','🟡 Today'],['flexible','🟢 Flexible']],true)}
     ${field('Where are you? (GPS fills automatically)','location_text','placeholder="City, state, yard or mile marker"')}
+    ${area('5. Conditions around you — anything the rescue driver should know','conditions','For example: I am near a bridge — I am on the shoulder — I have a flat tire — I am safe off the road')}
     <button class="btn red">🆘 SEND SOS NOW</button></form></div>`
   :'<div class="card"><p class="sub">Drivers send SOS from their account. Enroll to be covered.</p><button class="btn" onclick="go(\'join\')">Join as a driver</button></div>'}
   ${active?`<div class="card"><h2>Your active SOS — ${esc(active.status)}</h2>
@@ -662,12 +673,14 @@ async function vSOS(){
     ${active.status==='claimed'?`<br>Rescue driver is coming. Everyone — you, rescue driver, shipper, receiver — can see the live location and countdown.`:''}
     ${active.status==='hooked'?`<br><b>Rescue hooked.</b> Sign below to finalize the BOL transfer.</p>
     <form id="sos-sign">${field('Type full name to sign — release the load','down_signature','required',true)}
-    <button class="btn">✅ Sign + finalize transfer</button></form>`:''}
+    <button class="btn">📄 Transfer load + paperwork — sign to finalize</button></form>`:''}
     </p></div>`:''}
   <h2>Rescue board</h2>
   ${(open||[]).map(s=>`<div class="load"><h3>SOS — ${esc(s.reason.replaceAll('_',' '))} <span class="badge ${s.status==='open'?'red':'gold'}">${esc(s.status)}</span></h3>
     <p class="mut">${esc(s.location_text||'')} · ${new Date(s.created_at).toLocaleString()}
     ${s.can_move?`<br>Truck: ${esc(s.can_move.replaceAll('_',' '))} · Weather: ${esc((s.weather||'').replaceAll('_',' '))} · Urgency: ${esc((s.urgency||'').replaceAll('_',' '))}`:''}
+    ${s.conditions?`<br>Conditions: ${esc(s.conditions)}`:''}
+    ${s.status==='open'?`<br>💵 Rescue pay: ${s.load_id&&sosPayMap[s.load_id]?`this load pays $${(sosPayMap[s.load_id]/100).toLocaleString()} — the pay follows the load to you, `:'a percentage of the load pay, '}plus a rescue fee and fuel from RailRunner.`:''}
     ${s.lat?`<br>📍 <a target="_blank" href="https://maps.google.com/?q=${s.lat},${s.lng}">Live location</a>`:''}
     ${s.eta_minutes&&s.status==='claimed'?`<br>🚑 Rescue driver ETA: about ${s.eta_minutes} min`:''}</p>
     ${d?.sos_certified && s.driver_id!==d.id && s.status==='open'?`<button class="btn small" onclick="claimSOS('${s.id}')">Claim this rescue</button>`:''}
@@ -676,9 +689,10 @@ async function vSOS(){
       <button class="btn small navy" onclick="toggleShare(${s.load_id?`'${s.load_id}'`:'null'},'${s.id}')">${TRK.watch!=null&&TRK.sosId===s.id?'⏸ Stop sharing':'▶ Share my location'}</button>
       <span class="mut">The driver you're rescuing, the shipper, and RailRunner can see it — nobody else.</span></div>`:''}
     ${d && s.claimed_by_driver_id===d.id && s.status==='claimed'?`<button class="btn small" onclick="hookedSOS('${s.id}')">🔗 I'm hooked — ready to go</button>`:''}
-    ${d && s.claimed_by_driver_id===d.id && s.status==='hooked'?`<form onsubmit="return rescueSign(event,'${s.id}')">${field('Type full name to sign — accept the load','rescue_signature','required',true)}<button class="btn small">✅ Sign + accept transfer</button></form>`:''}
+    ${d && s.claimed_by_driver_id===d.id && s.status==='hooked'?`<form onsubmit="return rescueSign(event,'${s.id}')">${field('Type full name to sign — accept the load','rescue_signature','required',true)}<button class="btn small">📄 Accept the transfer — sign</button></form>`:''}
     </div>`).join('')||'<p class="mut">No open SOS calls.</p>'}
   ${(mine||[]).length?`<h2>My SOS calls</h2>${mine.map(s=>`<div class="load"><span class="badge ${s.status==='open'?'red':s.status==='claimed'?'gold':'green'}">${esc(s.status)}</span> ${esc(s.reason.replaceAll('_',' '))} — ${esc(s.location_text||'')}</div>`).join('')}`:''}`;
+  if(d) fillSOSNearby(d);
   const f=document.getElementById('sos');
   if(f)f.onsubmit=async e=>{e.preventDefault();
     if(!isApproved(d))return say('SOS coverage turns on once your driver application is approved.',false);
@@ -699,6 +713,61 @@ async function vSOS(){
     if(error)return say(error.message,false);
     say('Signed. Transfer finalizes when the rescue driver signs.');render();};
 }
+window.toggleSOS=async()=>{
+  const d=await myDriver(); if(!d) return;
+  const {error}=await sb.from('drivers').update({sos_on:!d.sos_on}).eq('id',d.id);
+  if(error) return say(error.message,false);
+  say(d.sos_on?'SOS off. You no longer show as an available rescuer.':'SOS on. Nearby drivers can see you, and you can claim rescues.');
+  render();
+};
+async function fillSOSNearby(d){
+  const slot=document.getElementById('sos-nearby'); if(!slot) return;
+  const {data,error}=await sb.rpc('sos_nearby');
+  if(error){ slot.innerHTML=''; return; }
+  const others=(data||[]).filter(x=>x.driver_id!==d.id);
+  const mine=(data||[]).find(x=>x.driver_id===d.id);
+  const dist=x=> d.current_lat!=null&&x.lat!=null? Math.round(havKm(d.current_lat,d.current_lng,x.lat,x.lng)*0.621) : null;
+  slot.innerHTML=`<div class="card"><h2>SOS drivers in your area</h2>
+  <p class="sub">${others.length?`<b>${others.length}</b> SOS driver${others.length===1?'':'s'} on right now${mine?' — including you':''}. Like rideshare: these are certified drivers with SOS turned on, ready to rescue a load.`:'No other SOS drivers are on in your area right now. When certified drivers turn their SOS on, they show up here.'}</p>
+  ${others.map(x=>{const mi=dist(x);return `<div class="load"><span class="badge red">SOS</span> <strong>${esc(x.legal_name)}</strong> <span class="mut">${mi!=null?`· about ${mi} mi away`:''} · ${x.rescues_done||0} rescues · last seen ${x.location_updated_at?new Date(x.location_updated_at).toLocaleTimeString():'—'}</span></div>`}).join('')}
+  </div>`;
+}
+async function vSOSApply(){
+  const d = profile?.role==='driver' ? await myDriver() : null;
+  if(!d){ app.innerHTML='<h1>Become an SOS driver</h1><p class="sub">Drivers apply from their account.</p>'; return; }
+  if(d.sos_certified){ app.innerHTML=`<h1>Become an SOS driver</h1><div class="card"><p class="sub">You are already SOS certified. Turn your SOS on from the SOS page and you're rescuing.</p><button class="btn" onclick="go('sos')">Go to SOS</button></div>`; return; }
+  const {data:pending}=await sb.from('sos_applications').select('*').eq('driver_id',d.id).eq('status','pending').limit(1).maybeSingle();
+  if(pending){ app.innerHTML=`<h1>Become an SOS driver</h1><div class="card"><h2>Application in</h2><p class="sub">Your SOS application went in on ${new Date(pending.created_at).toLocaleDateString()} and is being reviewed. We reply by email.</p><button class="btn ghost" onclick="go('sos')">Back to SOS</button></div>`; return; }
+  app.innerHTML=`<h1>Become an SOS driver</h1>
+  <p class="sub">The standard driver application, SOS edition — carrier, authority, insurance, and work history. Free to apply right now; the certification fee starts when the platform launches. SOS drivers also buy their rescue chains through RailRunner partners once certified.</p>
+  <form id="sosapply-form"><div class="card">
+  ${field('Carrier / company name','carrier_name','required',true)}
+  ${field('US DOT number','dot_number','required',true)}
+  ${field('MC number','mc_number')}
+  ${field('Insurance company','insurance_company','required',true)}
+  ${field('Insurance policy number','insurance_policy')}
+  ${area('Work history — last 3 years','work_history','One per line: company, position, dates')}
+  ${field('Equipment you run','equipment','placeholder="For example: 2021 Freightliner, intermodal, reefer"')}
+  <label>Do you own heavy-duty rescue chains?</label>
+  <select name="has_chains"><option value="no">No — I will get them through a RailRunner partner</option><option value="yes">Yes, I own a set</option></select>
+  <label style="display:block;margin-top:10px"><input type="checkbox" required style="width:auto"> I certify this information is true and I agree to RailRunner's SOS rules: when I accept a rescue I go, and the paperwork transfers only when I'm hooked and both drivers sign.</label>
+  ${field('Type your full legal name to sign','signature','required',true)}
+  <button class="btn navy">Submit my SOS application</button>
+  <button type="button" class="btn ghost" onclick="go('sos')">Back</button>
+  </div></form>`;
+  document.getElementById('sosapply-form').onsubmit=async e=>{ e.preventDefault();
+    const o=clean(formData(e.target));
+    const {error}=await sb.from('sos_applications').insert({driver_id:d.id, owner_id:user.id,
+      carrier_name:o.carrier_name||'', dot_number:o.dot_number||'', mc_number:o.mc_number||'',
+      insurance_company:o.insurance_company||'', insurance_policy:o.insurance_policy||'',
+      work_history:o.work_history||'', equipment:o.equipment||'',
+      has_chains:o.has_chains==='yes', signature:o.signature||''});
+    if(error) return say(error.message,false);
+    say('SOS application in. We review every application by hand and reply by email.');
+    go('sos');
+  };
+}
+
 window.claimSOS=async id=>{
   const d=await myDriver();
   if(!d?.sos_certified)return say('SOS rescues are for approved, SOS-certified drivers.',false);
@@ -1079,7 +1148,7 @@ function vDriverFull(){
 /* ---------------- Admin: launch features ---------------- */
 async function adminExtras(){
   const el=document.getElementById('admin-extras'); if(!el) return;
-  const [rc,qr,pl,su,pm,nt,pf,lm,dm,sa,da,rr]=await Promise.all([
+  const [rc,qr,pl,su,pm,nt,pf,lm,dm,sa,da,rr,soa]=await Promise.all([
     sb.from('rate_cards').select('*').order('origin_city').order('container_size'),
     sb.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(25),
     sb.from('subscription_plans').select('*').order('audience').order('sort'),
@@ -1091,7 +1160,8 @@ async function adminExtras(){
     sb.from('drivers').select('id,legal_name'),
     sb.from('shipper_applications').select('*').order('created_at',{ascending:false}).limit(50),
     sb.from('driver_applications').select('*').order('created_at',{ascending:false}).limit(50),
-    sb.from('driver_release_requests').select('*').order('created_at',{ascending:false}).limit(25)]);
+    sb.from('driver_release_requests').select('*').order('created_at',{ascending:false}).limit(25),
+    sb.from('sos_applications').select('*').order('created_at',{ascending:false}).limit(25)]);
   if(rc.error){el.innerHTML=`<div class="card"><h2>Launch features</h2>
     <p class="mut">The launch-features database update has not been applied yet. Run <strong>shippers/migrations/2026-12-21-launch-features.sql</strong> once in the Supabase SQL Editor to turn on the quote engine, notifications, plans, documents, credential checks, and pay records.</p></div>`;return}
   const emailOf=id=>(pf.data||[]).find(p=>p.id===id)?.email||'—';
@@ -1143,6 +1213,14 @@ async function adminExtras(){
     ${a.status==='new'?`<button class="btn small" onclick="setDAppStatus('${a.id}','reviewed')">Mark reviewed</button>`:''}
     ${a.status!=='approved'?`<button class="btn small" onclick="setDAppStatus('${a.id}','approved')">Approve</button>`:''}
     ${a.status!=='closed'?`<button class="btn small ghost" onclick="setDAppStatus('${a.id}','closed')">Close</button>`:''}</div>`}).join('')||'<p class="mut">No driver applications yet.</p>'}
+  <h2>SOS driver applications</h2>
+  ${(soa&&soa.data||[]).map(a=>`<div class="load"><strong>${esc(dName(a.driver_id))}</strong>
+    <span class="badge ${a.status==='pending'?'gold':a.status==='approved'?'green':''}">${esc(a.status)}</span>
+    <p class="mut">${esc(a.carrier_name)} · DOT ${esc(a.dot_number)}${a.mc_number?` · MC ${esc(a.mc_number)}`:''} · Insurance: ${esc(a.insurance_company)}${a.insurance_policy?` (${esc(a.insurance_policy)})`:''}<br>
+    Equipment: ${esc(a.equipment||'—')} · Chains: ${a.has_chains?'owns a set':'will buy through a partner'} · Signed: ${esc(a.signature)}<br>
+    Work history: ${esc(a.work_history||'—')}</p>
+    ${a.status==='pending'?`<button class="btn small" onclick="setSOSApp('${a.id}','${a.driver_id}','approved')">Approve — certify SOS</button>
+    <button class="btn small ghost" onclick="setSOSApp('${a.id}','${a.driver_id}','denied')">Deny</button>`:''}</div>`).join('')||'<p class="mut">No SOS applications.</p>'}
   <h2>Driver release requests</h2>
   ${(rr&&rr.data||[]).map(a=>`<div class="load"><strong>${esc(dName(a.driver_id))}</strong>
     <span class="badge ${a.status==='pending'?'gold':a.status==='approved'?'green':''}">${esc(a.status)}</span>
@@ -1205,6 +1283,15 @@ window.setAppStatus=async(id,status)=>{
 window.setDAppStatus=async(id,status)=>{
   const {error}=await sb.from('driver_applications').update({status}).eq('id',id);
   if(error)return say(error.message,false);say('Application updated.');render();
+};
+window.setSOSApp=async(id,driverId,status)=>{
+  const {error}=await sb.from('sos_applications').update({status,decided_at:new Date().toISOString()}).eq('id',id);
+  if(error)return say(error.message,false);
+  if(status==='approved'){
+    const {error:e2}=await sb.from('drivers').update({sos_certified:true,status:'sos_certified'}).eq('id',driverId);
+    if(e2)return say(e2.message,false);
+  }
+  say(status==='approved'?'Driver is now SOS certified.':'SOS application denied.');render();
 };
 window.setRelease=async(id,driverId,status)=>{
   const {error}=await sb.from('driver_release_requests').update({status,decided_at:new Date().toISOString()}).eq('id',id);
