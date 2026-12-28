@@ -102,7 +102,7 @@ function renderWhoami(){
   <button class="btn small ghost" onclick="go('logout')">Sign out</button>`;
 }
 function renderNav(){
-  const items = [['home','Home'],['quote','Get a rate']];
+  const items = [['home','Home'],['quote','Get a quote']];
   if(profile?.role==='shipper') items.push(['shipper','Book a load'],['myloads','My loads'],['track','Live tracking'],['plan','Plan & billing']);
   if(profile?.role==='driver') items.push(['board','Load board'],['myloads','My loads'],['sos','SOS'],['pay','My pay'],['plan','Plan & billing'],['credentials','My credentials']);
   if(profile?.role==='admin') items.push(['admin','Backend'],['watch','Watch drivers'],['board','Load board'],['sos','SOS']);
@@ -144,14 +144,14 @@ function vHome(){
   app.innerHTML = `<h1>Freight transportation made simple.</h1>
   <p class="sub">You provide the shipment. We handle the transportation — one all-in price, live tracking both sides can see, and SOS rescue standing behind every load. Launching 2027.</p>
   <div class="grid">
+    <div class="card"><h2>Get a quote</h2><p class="sub">See your estimated all-in price for your lane right away — your guaranteed quote is sent to your email.</p>
+    <button class="btn navy" onclick="go('quote')">Get my estimate</button></div>
     <div class="card"><h2>Shippers</h2><p class="sub">Enroll your company, save your docks and entry rules, book a load in a few taps.</p>
     <button class="btn" onclick="go('${profile?.role==='shipper'?'shipper':'join'}')">Book a load</button></div>
     <div class="card"><h2>Drivers</h2><p class="sub">Enroll with your credentials, book loads off the board, SOS when you need rescue.</p>
     <button class="btn navy" onclick="go('${profile?.role==='driver'?'board':'join'}')">See loads</button></div>
     <div class="card"><h2>SOS Rescue</h2><p class="sub">Breakdown, out of service, out of time, or fatigued — a certified driver comes and completes the load.</p>
     <button class="btn red" onclick="go('${profile?'sos':'join'}')">● SOS</button></div>
-    <div class="card"><h2>Get a rate</h2><p class="sub">One all-in price for your lane — pickup to delivery, everything in.</p>
-    <button class="btn navy" onclick="go('quote')">Get my estimate</button></div>
   </div>`;
 }
 function vLogin(){
