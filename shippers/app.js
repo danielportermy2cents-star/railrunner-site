@@ -932,7 +932,7 @@ async function vPlan(){
     sb.from('subscriptions').select('*,subscription_plans(name)').eq('profile_id',user.id).order('created_at',{ascending:false})]);
   const current=(subs||[]).find(s=>['active','trialing','pending_payment'].includes(s.status));
   app.innerHTML=`<h1>Plan &amp; billing</h1>
-  <p class="sub">${audience==='driver'?'A RailRunner plan keeps you on the load board with SOS rescue coverage.':'A RailRunner plan is how your company books loads, tracks them live, and gets support.'}</p>
+  <p class="sub">${audience==='driver'?'One plan keeps you on the platform: you stay visible, you see the other drivers, and SOS runs both ways — you can get rescued, and you can rescue.':'A RailRunner plan is how your company books loads, tracks them live, and gets support.'}</p>
   ${current?`<div class="card"><h2>Your plan</h2>
     <p><span class="badge gold">${esc(current.subscription_plans?.name||'Plan')}</span> <span class="badge">${esc(current.status.replace('_',' '))}</span></p>
     ${current.status==='pending_payment'?'<p class="mut">Billing is not turned on yet. RailRunner confirms your plan with you before any charge — nothing is charged today.</p>':''}</div>`:''}
@@ -1244,7 +1244,7 @@ async function adminExtras(){
     <td><input id="plan-stripe-${p.id}" value="${esc(p.stripe_price_id||'')}" placeholder="price_…" style="padding:7px"></td>
     <td><input id="plan-active-${p.id}" type="checkbox" ${p.active?'checked':''} style="width:auto"></td>
     <td><button class="btn small" onclick="savePlan('${p.id}')">Save</button></td></tr>`).join('')}
-  </table><p class="mut">Shipper prices are blank on purpose — set them by company size when you're ready. Driver prices are Daniel's: Basic $39/mo, Priority $79/mo.</p></div>
+  </table><p class="mut">Shipper prices are blank on purpose — set them by company size when you're ready. Driver price is Daniel's: one flat Platform plan, $10.99/mo for everyone.</p></div>
   <h2>Subscriptions</h2>
   ${(su.data||[]).map(s=>`<div class="load"><strong>${esc(emailOf(s.profile_id))}</strong> — ${esc(s.subscription_plans?.name||'Plan')}
     <span class="badge ${s.status==='active'?'green':'gold'}">${esc(s.status.replace('_',' '))}</span>
