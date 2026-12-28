@@ -640,12 +640,20 @@ async function vQuote(){
   ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}
   ${field('Ship date','ship_date','type="date"')}
   ${field('Weight (lbs) — if you know it','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
-  ${sel('How often do you have this lane?','ship_frequency',[['one_time','Single load'],['weekly','Every week'],['custom','Other — type in how often']])}
-  ${field('If other, type how often','ship_frequency_text','placeholder="e.g. twice a month, every day, 3 times a week"')}
+  <label>How often do you have this lane?</label>
+  <div style="display:flex;gap:8px;align-items:center">
+    <select name="ship_frequency" id="q-freq" style="flex:1"><option value="one_time">Single load</option><option value="weekly">Every week</option><option value="custom">Other</option></select>
+    <button type="button" class="btn small ghost" id="q-freq-info" aria-label="More info" style="margin:0">ⓘ</button>
+  </div>
+  <p class="mut hidden" id="q-freq-note" style="margin:6px 0 0">Simply type in how often you run that lane.</p>
+  <input name="ship_frequency_text" id="q-freq-text" class="hidden" placeholder="Type in how often you run this lane" style="margin-top:8px">
   ${profile?'':field('Your email (we send the rate here)','email','type="email"',true)}
   <button class="btn">Get my all-in rate</button>
   </form><div id="qres"></div></div>`;
   applyDraft('q');
+  const fq=document.getElementById('q-freq'),fqText=document.getElementById('q-freq-text'),fqInfo=document.getElementById('q-freq-info'),fqNote=document.getElementById('q-freq-note');
+  if(fq&&fqText){ const syncFreq=()=>fqText.classList.toggle('hidden',fq.value!=='custom'); fq.onchange=syncFreq; syncFreq(); }
+  if(fqInfo&&fqNote){ fqInfo.onclick=()=>fqNote.classList.toggle('hidden'); }
   document.getElementById('q').onsubmit=async e=>{
     e.preventDefault();
     const d=formData(e.target);const res=document.getElementById('qres');
