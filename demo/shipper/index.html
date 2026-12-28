@@ -212,6 +212,10 @@
       <button type="button" class="chipbtn" id="dropChip" aria-pressed="false">Drop — pick up when ready</button>
     </div>
     <p class="mut" id="liveDropNote" aria-live="polite" style="margin:6px 0 0">Live load: the driver waits while the container is loaded.</p>
+    <div id="dropPickupAction" class="hidden" style="margin-top:12px">
+      <button type="button" class="sendDriverBtn" id="dropPickupBtn">Pick up</button>
+      <p class="driverStatus" id="dropDriverStatus" aria-live="polite"></p>
+    </div>
 
     <label for="shipDate">Ship date</label>
     <input id="shipDate" type="date">
@@ -428,8 +432,19 @@
     btn.disabled = snap.driverBtnDisabled;
     btn.textContent = snap.driverBtnText;
     btn.classList.toggle("sent", snap.driverBtnSent);
+    var dropBtn = $("dropPickupBtn");
+    if(dropBtn){
+      dropBtn.disabled = snap.driverBtnDisabled;
+      dropBtn.textContent = snap.driverBtnText;
+      dropBtn.classList.toggle("sent", snap.driverBtnSent);
+    }
     $("driverStatus").textContent = snap.driverStatusText;
     $("driverStatus").classList.toggle("open", snap.driverStatusOpen);
+    var dropStatus = $("dropDriverStatus");
+    if(dropStatus){
+      dropStatus.textContent = snap.driverStatusText;
+      dropStatus.classList.toggle("open", snap.driverStatusOpen);
+    }
     var banner = $("driverBanner");
     banner.textContent = snap.driverBannerText;
     banner.classList.toggle("open", snap.driverBannerOpen);
@@ -493,14 +508,16 @@
     var note=$("liveDropNote");
     note.classList.toggle("dropAlert", !state.live);
     notice.classList.toggle("dropAlert", !state.live);
+    var dropAction=$("dropPickupAction");
+    if(dropAction) dropAction.classList.toggle("hidden", state.live);
     if(state.live){
       note.textContent="Live load: the driver waits while the container is loaded.";
       heading.textContent="Live load — driver waits";
       notice.innerHTML="Live load: the driver waits while the container is loaded. Hit <b>Pick up</b> to send the driver to pickup.";
     }else{
-      note.textContent="Drop: you have 48 hours to pick up the load or you'll get charged.";
-      heading.textContent="Drop — 48 hours to pick up";
-      notice.innerHTML="Drop: you have 48 hours to pick up the load or you'll get charged. Hit <b>Pick up</b> within 48 hours and we'll send a driver.";
+      note.textContent="Drop: You have 48 hours to press the Pick up button to have the container picked up \u2014 after 48 hours, a fee will be charged.";
+      heading.textContent="Drop \u2014 press Pick up within 48 hours";
+      notice.innerHTML="Drop: You have 48 hours to press the <b>Pick up</b> button to have the container picked up \u2014 after 48 hours, a fee will be charged. Press <b>Pick up</b> below and we\u2019ll send a driver to pick up the container and get your load moving.";
     }
     if(!$("demoFlow").classList.contains("hidden")){
       $("bookedMeta").textContent=(state.laneMatched ? money(currentRate()) : "Priced by hand — guaranteed quote by email")+" · "+(state.live ? "Live load" : "Drop");
@@ -617,7 +634,7 @@
     var email=val("emailInput");
     $("guaranteeLine").textContent="Your guaranteed quote will be sent to "+(email||"your email")+".";
     $("noPriceEmail").textContent=email||"your email";
-    $("factPickup").textContent=state.live ? "Today, 2–4 PM" : "Within 48 hours — hit Pick up";
+    $("factPickup").textContent=state.live ? "Today, 2–4 PM" : "Within 48 hours — press Pick up";
     $("factEta").textContent=lane.eta;
     $("factLoad").textContent=SIZES[state.size].label;
     $("result").classList.add("open");
@@ -732,7 +749,8 @@
   });
 
   function setDriverMessage(text, confirmed){
-    [$("driverStatus")].forEach(function(status){
+    [$("driverStatus"), $("dropDriverStatus")].forEach(function(status){
+      if(!status) return;
       status.textContent=text;
       status.classList.add("open");
     });
@@ -775,7 +793,7 @@
     }
     if(currentStage !== "tracking") pushHistory("tracking");
     state.driverSent=true;
-    var btns=[$("sendDriverBtn")];
+    var btns=[$("sendDriverBtn"), $("dropPickupBtn")].filter(Boolean);
     btns.forEach(function(btn){ btn.disabled=true; btn.textContent="Driver is on the way"; });
     setDriverMessage("Driver is on the way", false);
     $("driverPath").setAttribute("opacity","1");
@@ -792,6 +810,8 @@
     },1800);
   }
   $("sendDriverBtn").addEventListener("click",sendDriver);
+  var dropPickupBtnEl=$("dropPickupBtn");
+  if(dropPickupBtnEl) dropPickupBtnEl.addEventListener("click",sendDriver);
 
   /* Email Rail Runner — opens Gmail's compose screen in the top-level
      page with the demo load details pre-filled, addressed to RailRunner. */
