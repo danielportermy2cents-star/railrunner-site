@@ -106,7 +106,7 @@ function renderWhoami(){
 // Back button (Daniel, Dec 28, 2026): every screen in the app gets a way
 // back to the screen the user came from; Home always leaves to the main site.
 let viewStack=[];
-window.goBack = ()=>{ if(viewStack.length){ view = viewStack.pop(); render(); } else { location.href='../'; } };
+window.goBack = ()=>{ if(viewStack.length){ view = viewStack.pop(); render(); } else if(history.length>1){ history.back(); } else { location.href='../'; } };
 function updateBackbar(){ const b=document.getElementById('backbar'); if(!b) return; if(view==='home') viewStack=[]; b.classList.remove('hidden'); }
 function renderNav(){
   const items = [['quote','Get a quote']];
