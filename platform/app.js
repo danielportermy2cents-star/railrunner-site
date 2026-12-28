@@ -641,18 +641,20 @@ async function vQuote(){
   ${field('Ship date','ship_date','type="date"')}
   ${field('Weight (lbs) — if you know it','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
   <label>How often do you have this lane?</label>
-  <div style="display:flex;gap:8px;align-items:center">
-    <select name="ship_frequency" id="q-freq" style="flex:1"><option value="one_time">Single load</option><option value="weekly">Every week</option><option value="custom">Other</option></select>
-    <button type="button" class="btn small ghost" id="q-freq-info" aria-label="More info" style="margin:0">ⓘ</button>
+  <select name="ship_frequency" id="q-freq"><option value="one_time">Single load</option><option value="weekly">Every week</option><option value="custom">Other — type in how often</option></select>
+  <div id="q-freq-wrap" class="hidden" style="margin-top:8px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <input name="ship_frequency_text" id="q-freq-text" placeholder="e.g. every three weeks, twice a month, three times a month" style="flex:1">
+      <button type="button" class="btn small ghost" id="q-freq-info" aria-label="More info" style="margin:0">ⓘ</button>
+    </div>
+    <p class="mut hidden" id="q-freq-note" style="margin:6px 0 0">Simply type in how often you run that lane — like every three weeks, twice a month, or three times a month.</p>
   </div>
-  <p class="mut hidden" id="q-freq-note" style="margin:6px 0 0">Simply type in how often you run that lane.</p>
-  <input name="ship_frequency_text" id="q-freq-text" class="hidden" placeholder="Type in how often you run this lane" style="margin-top:8px">
   ${profile?'':field('Your email (we send the rate here)','email','type="email"',true)}
   <button class="btn">Get my all-in rate</button>
   </form><div id="qres"></div></div>`;
   applyDraft('q');
-  const fq=document.getElementById('q-freq'),fqText=document.getElementById('q-freq-text'),fqInfo=document.getElementById('q-freq-info'),fqNote=document.getElementById('q-freq-note');
-  if(fq&&fqText){ const syncFreq=()=>fqText.classList.toggle('hidden',fq.value!=='custom'); fq.onchange=syncFreq; syncFreq(); }
+  const fq=document.getElementById('q-freq'),fqWrap=document.getElementById('q-freq-wrap'),fqInfo=document.getElementById('q-freq-info'),fqNote=document.getElementById('q-freq-note');
+  if(fq&&fqWrap){ const syncFreq=()=>fqWrap.classList.toggle('hidden',fq.value!=='custom'); fq.onchange=syncFreq; syncFreq(); }
   if(fqInfo&&fqNote){ fqInfo.onclick=()=>fqNote.classList.toggle('hidden'); }
   document.getElementById('q').onsubmit=async e=>{
     e.preventDefault();
