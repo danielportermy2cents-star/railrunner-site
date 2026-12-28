@@ -75,6 +75,7 @@ async function init(){
   user = data.session?.user || null;
   if(user) await loadProfile();
   if(user && profile) view = homeView();
+  else if(location.hash==='#driver-join') view = 'joindrv';
   sb.auth.onAuthStateChange(async (_e,session)=>{user=session?.user||null;profile=null;if(user)await loadProfile();render()});
   render();
 }
