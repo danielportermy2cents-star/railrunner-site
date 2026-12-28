@@ -252,8 +252,7 @@ async function vShipper(){
   <div class="bookstep hidden" data-step="1">
     <h3 style="color:var(--navy);margin:4px 0 6px">Step 2 of 2 — Load details &amp; numbers</h3>
     <div class="grid">
-    <div>${field('What is it?','commodity')}${field('Weight (lbs)','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
-    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" name="weight_unknown" style="width:auto;margin-top:4px"> I don't know the weight — book it at the max (45,000 lbs); the price can go down when I give the real weight</label>
+    <div>${field('What is it?','commodity')}${field('Weight (lbs) — if you know it','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
     ${sel('Live or drop','live_or_drop',[['live','Live'],['drop','Drop']],true)}
     ${field('Ready for pickup','ready_at','type="datetime-local"')}</div>
     <div>${field('BOL number','bol')}${field('Container number (if known)','container_number')}
@@ -294,9 +293,8 @@ async function vShipper(){
     e.target.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=false);
     const d=clean(formData(e.target));
     if(d.weight_lbs)d.weight_lbs=+d.weight_lbs;
-    // Weight rule (Daniel, Dec 28, 2026): no weight given = booked at the 45,000-lb max until the real weight arrives.
-    if(d.weight_unknown||!d.weight_lbs){d.weight_lbs=45000;d.weight_assumed=true}else{d.weight_assumed=false}
-    delete d.weight_unknown;
+    // Weight rule (Daniel, Dec 28, 2026): no weight given = 45,000 lbs, handled quietly.
+    if(!d.weight_lbs){d.weight_lbs=45000;d.weight_assumed=true}else{d.weight_assumed=false}
     const pf=(facs||[]).find(f=>f.id===d.pickup_facility_id),df=(facs||[]).find(f=>f.id===d.delivery_facility_id);
     const facText=f=>[f.name,f.address,`${f.city}, ${f.state} ${f.zip||''}`.trim()].filter(Boolean).join(' — ');
     if(pf)d.pickup_text=facText(pf);
@@ -304,7 +302,7 @@ async function vShipper(){
     const {data,error}=await sb.from('loads').insert({owner_id:user.id,shipper_id:companies?.[0]?.id||null,...d}).select().single();
     if(error)return say(error.message,false);
     clearDraft('load'); bookStep=0;
-    say(`Load booked: ${data.load_number} · Tracking ${data.tracking_number}. RailRunner confirms your all-in price.${d.weight_assumed?' Weight booked at the max 45,000 lbs — give us the real weight and your price can go down.':''}`);view='myloads';render()};
+    say(`Load booked: ${data.load_number} · Tracking ${data.tracking_number}. RailRunner confirms your all-in price.`);view='myloads';render()};
 }
 
 /* ---------------- Driver ---------------- */
@@ -631,54 +629,31 @@ function credFlags(d){
 }
 
 /* ---------------- Quote engine ---------------- */
-let quoteStep=0;
 async function vQuote(){
   app.innerHTML=`<h1>Get your all-in rate</h1>
-  <p class="sub">Full pickup address, full delivery address, container size, weight, and date — one all-in price for the whole move. Don't know the weight? You can still get your rate: we price it at the max freight weight of 45,000 lbs, and the price can go down when you give us the real weight.</p>
+  <p class="sub">Full pickup address, full delivery address, container size, and date — one all-in price for the whole move. That's the price: no surprises at the end.</p>
   <div class="card" style="max-width:680px"><form id="q">
-  <div class="qstep" data-step="0">
-  <h3 style="color:var(--navy);margin:4px 0 6px">Step 1 of 2 — Pickup &amp; delivery addresses</h3>
   <div class="grid">
     <div>${field('Pickup street address','origin_address','placeholder="123 Peachtree Industrial Blvd"',true)}${field('Pickup city','origin_city','placeholder="Atlanta"',true)}${field('Pickup state','origin_state','placeholder="GA"',true)}${field('Pickup ZIP','origin_zip','placeholder="30341" inputmode="numeric"',true)}</div>
     <div>${field('Delivery street address','dest_address','placeholder="456 Broad Street"',true)}${field('Delivery city','dest_city','placeholder="Philadelphia"',true)}${field('Delivery state','dest_state','placeholder="PA"',true)}${field('Delivery ZIP','dest_zip','placeholder="19113" inputmode="numeric"',true)}</div>
-  </div></div>
-  <div class="qstep hidden" data-step="1">
-  <h3 style="color:var(--navy);margin:4px 0 6px">Step 2 of 2 — Container &amp; date</h3>
+  </div>
   ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}
   ${field('Ship date','ship_date','type="date"')}
-  ${field('Weight (lbs)','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
-  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" name="weight_unknown" style="width:auto;margin-top:4px"> I don't know the weight — price it at the max (45,000 lbs) for now</label>
-  <p class="mut">No weight? No problem — you still get your rate. We price it at the max freight weight of 45,000 lbs. Tell us the actual weight later and your price can go down — just ask for the deduction.</p>
+  ${field('Weight (lbs) — if you know it','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
   ${profile?'':field('Your email (we send the rate here)','email','type="email"',true)}
-  </div>
-  <div class="stepnav"><button type="button" class="btn ghost" id="q-back">← Back</button><button type="button" class="btn" id="q-next">Next →</button><button class="btn hidden" id="q-submit">Get my all-in rate</button></div>
+  <button class="btn">Get my all-in rate</button>
   </form><div id="qres"></div></div>`;
   applyDraft('q');
-  const qf=document.getElementById('q');
-  const qPanels=qf.querySelectorAll('.qstep');
-  const qB=document.getElementById('q-back'),qN=document.getElementById('q-next'),qS=document.getElementById('q-submit');
-  const showQuote=()=>{ qPanels.forEach(p=>{ const on=+p.dataset.step===quoteStep; p.classList.toggle('hidden',!on); p.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!on); });
-    qB.classList.toggle('hidden',quoteStep===0);
-    qN.classList.toggle('hidden',quoteStep===qPanels.length-1);
-    qS.classList.toggle('hidden',quoteStep!==qPanels.length-1); };
-  qf._showQuote=showQuote;
-  qB.onclick=()=>{ stashForm('q'); quoteStep=Math.max(0,quoteStep-1); showQuote(); };
-  qN.onclick=()=>{ if(!panelValid(qf.querySelector(`.qstep[data-step="${quoteStep}"]`))) return; stashForm('q'); quoteStep=Math.min(qPanels.length-1,quoteStep+1); showQuote(); };
-  showQuote();
   document.getElementById('q').onsubmit=async e=>{
     e.preventDefault();
-    // Enter key on step 1 advances instead of submitting half a request.
-    if(quoteStep===0){ if(!panelValid(e.target.querySelector('.qstep[data-step="0"]'))) return; stashForm('q'); quoteStep=1; e.target._showQuote?.(); return; }
-    e.target.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=false);
     const d=formData(e.target);const res=document.getElementById('qres');
     res.innerHTML='<p class="mut">Pricing your lane…</p>';
-    // Weight rule (Daniel, Dec 28, 2026): no weight given = priced at the 45,000-lb max until the real weight arrives.
-    const wAssumed=!!d.weight_unknown||!d.weight_lbs; const wLbs=wAssumed?45000:+d.weight_lbs;
+    // Weight rule (Daniel, Dec 28, 2026): no weight given = 45,000 lbs, handled quietly — no extra talk on the page.
+    const wAssumed=!d.weight_lbs; const wLbs=wAssumed?45000:+d.weight_lbs;
     const {data,error}=await sb.rpc('get_quote',{p_origin_city:d.origin_city,p_origin_state:d.origin_state,p_dest_city:d.dest_city,p_dest_state:d.dest_state,p_size:d.container_size});
     if(error){res.innerHTML=`<p class="msg err" style="display:block">We couldn't price that lane automatically. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> and we'll send your all-in rate.</p>`;return}
     if(data!=null){
       res.innerHTML=`<div class="msg ok">Your all-in rate: <strong style="font-size:24px">${money(data)}</strong><br>One price — pickup to delivery, everything in, with live tracking and SOS rescue standing behind the load.
-      ${wAssumed?'<br>Priced at the max weight of 45,000 lbs — no weight was given. Tell us the actual weight and your price can go down; just ask for the deduction.':''}
       ${profile?.role==='shipper'?' <button class="btn small navy" onclick="go(\'shipper\')">Book this lane</button>':''}</div>`;return}
     const email=profile?.email||d.email||'';
     const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed});
