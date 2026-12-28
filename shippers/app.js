@@ -823,7 +823,7 @@ async function adminExtras(){
     sb.from('loads').select('id,load_number'),
     sb.from('drivers').select('id,legal_name')]);
   if(rc.error){el.innerHTML=`<div class="card"><h2>Launch features</h2>
-    <p class="mut">The launch-features database update has not been applied yet. Run <strong>platform/migrations/2026-12-21-launch-features.sql</strong> once in the Supabase SQL Editor to turn on the quote engine, notifications, plans, documents, credential checks, and pay records.</p></div>`;return}
+    <p class="mut">The launch-features database update has not been applied yet. Run <strong>shippers/migrations/2026-12-21-launch-features.sql</strong> once in the Supabase SQL Editor to turn on the quote engine, notifications, plans, documents, credential checks, and pay records.</p></div>`;return}
   const emailOf=id=>(pf.data||[]).find(p=>p.id===id)?.email||'—';
   const loadNo=id=>(lm.data||[]).find(l=>l.id===id)?.load_number||'—';
   const dName=id=>(dm.data||[]).find(x=>x.id===id)?.legal_name||'—';

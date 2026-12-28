@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RailRunner for Shippers — Get a Quote</title>
+<meta name="description" content="Shippers: get your estimated all-in price right away, and your guaranteed quote by email. RailRunner — freight transportation made simple. Launching 2027.">
+<meta name="theme-color" content="#0A2540">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A2540;--navy2:#0E3054;--ink:#12222F;--body:#33475B;--bg:#F4F6F8;--card:#FFFFFF;--line:#DBE3EA;--soft:#E8EEF4;--chip:#EEF3F8;--orange:#F26A1B;--orange-dark:#D9540D;--blue:#1668C4;--blue-dark:#0F4F96;--green:#1D9E57;--green-dark:#14703D;--radius:18px;--shadow:0 10px 30px rgba(10,37,64,.10)}
+*{box-sizing:border-box}body{margin:0;font-family:'Barlow',system-ui,sans-serif;background:var(--bg);color:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:'Barlow Semi Condensed',sans-serif;color:var(--ink);line-height:1.08}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mark{width:44px;height:44px;background:var(--orange);border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 44px}
+.wordmark{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:30px;letter-spacing:.5px;color:#fff;line-height:1}
+.wordmark span{color:var(--orange)}
+.brandsub{font-size:13px;letter-spacing:2.5px;text-transform:uppercase;color:#9DB8D2;font-weight:600}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+nav a{background:transparent;border:1.5px solid rgba(255,255,255,.45);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;cursor:pointer;text-decoration:none;font-size:16px}
+nav a.on{background:var(--orange);border-color:var(--orange);color:#fff}
+main{padding:28px 0 70px}
+h1{font-size:clamp(38px,6vw,54px);margin:6px 0 8px;font-weight:700}
+h1 .accent{color:var(--orange)}
+.sub{color:var(--body);max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:18px 0;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 5px;color:var(--ink)}
+input,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#fff;min-height:48px;font-family:'Barlow',sans-serif;color:var(--ink)}
+input:focus,select:focus{border-color:var(--blue);outline:3px solid rgba(22,104,196,.35)}
+.btn{display:inline-block;background:var(--orange);color:#fff;border:0;font-weight:700;font-size:17px;padding:13px 24px;border-radius:14px;cursor:pointer;text-decoration:none;margin:8px 8px 0 0;font-family:'Barlow',sans-serif}
+.btn:hover{background:var(--orange-dark)}
+.btn:active{transform:scale(.98)}
+.btn.navy{background:var(--navy);color:#fff}.btn.navy:hover{background:var(--navy2)}
+.btn.soft{background:var(--soft);color:var(--ink)}.btn.soft:hover{background:var(--line)}
+.btn.small{padding:8px 14px;font-size:14px}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:2px}
+.chip{background:var(--chip);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:600;font-size:16px;cursor:pointer;font-family:'Barlow',sans-serif;min-height:44px}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.msg{padding:13px 16px;border-radius:12px;margin:14px 0;display:none;font-weight:600}
+.msg.ok{display:block;background:#E2F4E9;color:var(--green-dark)}
+.msg.err{display:block;background:#fdecea;color:#b3261e}
+.mut{color:#5a6b80;font-size:14px}
+.hidden{display:none!important}
+.req{color:#b3261e}
+.num{background:var(--orange);color:#fff;font-weight:700;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 36px;font-family:'Barlow Semi Condensed',sans-serif}
+.step{display:flex;gap:12px;margin:16px 0;align-items:flex-start;text-align:left}
+.step h3{margin:2px 0 4px;font-size:23px}
+.step p{margin:0;color:var(--body);font-size:15.5px}
+footer{background:var(--navy);color:#DBE7F2;padding:34px 0}
+footer a{color:var(--orange)}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="../../">
+    <span class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 6a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v9H3a1 1 0 0 1-1-1V6Z" fill="#fff"/><path d="M15 9h3.6a1 1 0 0 1 .8.4l2.2 3A1 1 0 0 1 22 13v2h-7V9Z" fill="#fff"/><circle cx="6.5" cy="17.5" r="1.8" fill="#fff"/><circle cx="17.5" cy="17.5" r="1.8" fill="#fff"/></svg></span>
+    <span><span class="wordmark">RAIL<span>RUNNER</span></span><br><span class="brandsub">For Shippers</span></span>
+  </a>
+  <nav>
+    <a href="#quote" class="on">Get a rate</a>
+    <a href="../">Log in</a>
+    <a href="../">Join</a>
+    <a href="../../">Home</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1>Shippers — <span class="accent">get a quote.</span></h1>
+  <p class="sub">You provide the shipment. We handle the transportation — by truck, rail, or both, managed from pickup to delivery. See your estimated all-in price right here, and your guaranteed quote will be sent to your email. Launching 2027.</p>
+
+  <div class="card" style="max-width:680px" id="quote">
+  <h2 style="margin-top:0;font-size:30px">Get your all-in estimate</h2>
+  <p class="sub">Full pickup address, full delivery address, container size, and date — you'll see an estimated all-in price right here, and your guaranteed quote will be sent to your email.</p>
+  <form id="q">
+  <div class="grid">
+    <div>
+      <label>Pickup street address <span class="req">*</span></label><input name="origin_address" placeholder="123 Peachtree Industrial Blvd" required>
+      <label>Pickup city <span class="req">*</span></label><input name="origin_city" placeholder="Atlanta" required>
+      <label>Pickup state <span class="req">*</span></label><input name="origin_state" placeholder="GA" required>
+      <label>Pickup ZIP <span class="req">*</span></label><input name="origin_zip" placeholder="30341" inputmode="numeric" required>
+    </div>
+    <div>
+      <label>Delivery street address <span class="req">*</span></label><input name="dest_address" placeholder="456 Broad Street" required>
+      <label>Delivery city <span class="req">*</span></label><input name="dest_city" placeholder="Philadelphia" required>
+      <label>Delivery state <span class="req">*</span></label><input name="dest_state" placeholder="PA" required>
+      <label>Delivery ZIP <span class="req">*</span></label><input name="dest_zip" placeholder="19113" inputmode="numeric" required>
+    </div>
+  </div>
+  <label>Container size <span class="req">*</span></label>
+  <div class="chips" id="size-chips">
+    <button type="button" class="chip on" data-size="20'">20'</button>
+    <button type="button" class="chip" data-size="40'">40'</button>
+    <button type="button" class="chip" data-size="40' High Cube">40' High Cube</button>
+    <button type="button" class="chip" data-size="45'">45'</button>
+    <button type="button" class="chip" data-size="45' High Cube">45' High Cube</button>
+    <button type="button" class="chip" data-size="53'">53'</button>
+  </div>
+  <input type="hidden" name="container_size" id="q-size" value="20'">
+  <label>Ship date</label><input name="ship_date" type="date">
+  <label>Weight (lbs) — if you know it</label><input name="weight_lbs" type="number" min="0" placeholder="e.g. 32000">
+  <label>How often do you have this lane?</label>
+  <select name="ship_frequency" id="q-freq"><option value="one_time">Single load</option><option value="weekly">Every week</option><option value="custom">Other — type in how often</option></select>
+  <div id="q-freq-wrap" class="hidden" style="margin-top:8px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <input name="ship_frequency_text" id="q-freq-text" placeholder="e.g. every three weeks, twice a month, three or four a month" style="flex:1">
+      <button type="button" class="btn small soft" id="q-freq-info" aria-label="More info" style="margin:0">ⓘ</button>
+    </div>
+    <p class="mut hidden" id="q-freq-note" style="margin:6px 0 0">Simply type in how often you run that lane — like every three weeks, twice a month, or three or four a month.</p>
+  </div>
+  <label>Your email (your guaranteed quote is sent here) <span class="req">*</span></label><input name="email" type="email" required>
+  <button class="btn" style="width:100%;margin-top:16px">Get my estimate</button>
+  </form><div id="qres"></div></div>
+
+  <div class="card" style="max-width:680px">
+    <h2 style="margin-top:0;font-size:30px">How it works for shippers</h2>
+    <div class="step"><div class="num">1</div><div><h3>Tell us about the load</h3><p>Pickup, delivery, container size, and what you're shipping. That's all we need to get started.</p></div></div>
+    <div class="step"><div class="num">2</div><div><h3>Estimate now, guaranteed quote by email</h3><p>Your estimated all-in price shows right away. The guaranteed quote — the number you pay — is sent to your email.</p></div></div>
+    <div class="step"><div class="num">3</div><div><h3>Book it and watch it move</h3><p>Join RailRunner to book the load, then follow every step live — pickup, on the train or on the road, and delivered.</p></div></div>
+    <a class="btn navy" href="../">Join RailRunner</a>
+    <a class="btn soft" href="../">Log in</a>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <p><strong style="color:#fff">RailRunner</strong> — Moving freight smarter. Launching 2027 · Atlanta, Georgia<br>
+  <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a></p>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js"></script>
+<script>
+const sb = supabase.createClient(window.RAILRUNNER_CONFIG.supabaseUrl, window.RAILRUNNER_CONFIG.supabaseAnonKey);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = c => c == null ? 'To be confirmed' : '$' + (c/100).toLocaleString(undefined,{minimumFractionDigits:2});
+const sizeInput = document.getElementById('q-size');
+document.querySelectorAll('#size-chips .chip').forEach(ch => ch.onclick = () => {
+  document.querySelectorAll('#size-chips .chip').forEach(c => c.classList.remove('on'));
+  ch.classList.add('on'); sizeInput.value = ch.dataset.size;
+});
+const fq = document.getElementById('q-freq'), fqWrap = document.getElementById('q-freq-wrap'),
+      fqInfo = document.getElementById('q-freq-info'), fqNote = document.getElementById('q-freq-note');
+if (fq && fqWrap) { const syncFreq = () => fqWrap.classList.toggle('hidden', fq.value !== 'custom'); fq.onchange = syncFreq; syncFreq(); }
+if (fqInfo && fqNote) { fqInfo.onclick = () => fqNote.classList.toggle('hidden'); }
+document.getElementById('q').onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target).entries());
+  const res = document.getElementById('qres');
+  res.innerHTML = '<p class="mut">Pricing your lane…</p>';
+  // Weight rule (Daniel, Dec 28, 2026): no weight given = 45,000 lbs, handled quietly.
+  const wAssumed = !d.weight_lbs; const wLbs = wAssumed ? 45000 : +d.weight_lbs;
+  // Ship frequency: single load, every week, or the shipper types in how often.
+  const freqVal = d.ship_frequency === 'custom' ? (d.ship_frequency_text || 'custom') : d.ship_frequency || null;
+  const { data, error } = await sb.rpc('get_quote', { p_origin_city: d.origin_city, p_origin_state: d.origin_state, p_dest_city: d.dest_city, p_dest_state: d.dest_state, p_size: d.container_size });
+  if (error) { res.innerHTML = `<p class="msg err" style="display:block">We couldn't price that lane automatically. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> and we'll send your guaranteed quote.</p>`; return }
+  if (data != null) {
+    // Estimate model (Daniel, Dec 28, 2026): on-screen number is an estimate; the guaranteed quote goes by email.
+    await sb.from('quote_requests').insert({ email: d.email || '', origin_address: d.origin_address, origin_city: d.origin_city, origin_state: d.origin_state, origin_zip: d.origin_zip, dest_address: d.dest_address, dest_city: d.dest_city, dest_state: d.dest_state, dest_zip: d.dest_zip, container_size: d.container_size, ship_date: d.ship_date || null, weight_lbs: wLbs, weight_assumed: wAssumed, ship_frequency: freqVal });
+    res.innerHTML = `<div class="msg ok">Your estimated all-in rate: <strong style="font-size:26px;font-family:'Barlow Semi Condensed',sans-serif">${money(data)}</strong><br>One estimated price — pickup to delivery, everything in, with live tracking and SOS rescue standing behind the load.<br>Your guaranteed quote will be sent to ${esc(d.email || 'your email')}.</div>`; return }
+  const { error: e2 } = await sb.from('quote_requests').insert({ email: d.email || '', origin_address: d.origin_address, origin_city: d.origin_city, origin_state: d.origin_state, origin_zip: d.origin_zip, dest_address: d.dest_address, dest_city: d.dest_city, dest_state: d.dest_state, dest_zip: d.dest_zip, container_size: d.container_size, ship_date: d.ship_date || null, weight_lbs: wLbs, weight_assumed: wAssumed, ship_frequency: freqVal });
+  res.innerHTML = e2
+    ? `<p class="msg err" style="display:block">Something went wrong saving your request. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> with your lane and we'll price it.</p>`
+    : `<div class="msg ok">We'll price this lane by hand and email your guaranteed quote to ${esc(d.email)} — the number we email is the number you pay.</div>`;
+};
+</script>
+</body>
+</html>

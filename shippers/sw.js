@@ -1,17 +1,17 @@
-// RailRunner platform service worker — makes /platform/ installable and
+// RailRunner platform service worker — makes /shippers/ installable and
 // app-like: full-screen launch, fast shell, works through brief signal
 // drops. Live data is NEVER cached: anything from Supabase (loads,
 // locations, messages, pay) and map lookups always hit the network.
 // The homepage push worker at /sw.js is separate and untouched — push
 // subscriptions made on the homepage stay with that worker.
-const CACHE = 'rr-platform-v1';
+const CACHE = 'rr-platform-v2';
 const SHELL = [
-  '/platform/',
-  '/platform/index.html',
-  '/platform/config.js',
-  '/platform/app.js',
-  '/platform/manifest.webmanifest',
-  '/platform/icons/icon.svg',
+  '/shippers/',
+  '/shippers/index.html',
+  '/shippers/config.js',
+  '/shippers/app.js',
+  '/shippers/manifest.webmanifest',
+  '/shippers/icons/icon.svg',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
@@ -44,10 +44,10 @@ self.addEventListener('fetch', e => {
       try {
         const r = await fetch(e.request);
         const c = await caches.open(CACHE);
-        c.put('/platform/index.html', r.clone());
+        c.put('/shippers/index.html', r.clone());
         return r;
       } catch (_) {
-        return (await caches.match('/platform/index.html')) || Response.error();
+        return (await caches.match('/shippers/index.html')) || Response.error();
       }
     })());
     return;

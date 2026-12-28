@@ -1025,7 +1025,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
   var rrDlPrompt=null;
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); rrDlPrompt=e; });
   (function(){
-    var APP='https://railrunner.my2cents.solutions/platform/';
+    var APP='https://railrunner.my2cents.solutions/shippers/';
     var HERE='https://railrunner.my2cents.solutions/driver/';
     function rrKind(){ var ua=navigator.userAgent||''; if(/iphone|ipad|ipod/i.test(ua))return 'ios'; if(/android/i.test(ua))return 'android'; if(/mobile/i.test(ua))return 'mobile'; return 'desktop'; }
     function rrStep(n,html){ return '<div style="display:flex;gap:10px;margin:10px 0;align-items:flex-start"><div style="background:#F26A1B;color:#0A2540;font-weight:800;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 30px">'+n+'</div><div style="font-size:14px;line-height:1.45">'+html+'</div></div>'; }
