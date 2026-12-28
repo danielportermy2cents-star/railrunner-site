@@ -151,7 +151,7 @@ function vHome(){
     <div class="card"><h2>SOS Rescue</h2><p class="sub">Breakdown, out of service, out of time, or fatigued — a certified driver comes and completes the load.</p>
     <button class="btn red" onclick="go('${profile?'sos':'join'}')">● SOS</button></div>
     <div class="card"><h2>Get a rate</h2><p class="sub">One all-in price for your lane — pickup to delivery, everything in.</p>
-    <button class="btn navy" onclick="go('quote')">Get my all-in rate</button></div>
+    <button class="btn navy" onclick="go('quote')">Get my estimate</button></div>
   </div>`;
 }
 function vLogin(){
@@ -630,8 +630,8 @@ function credFlags(d){
 
 /* ---------------- Quote engine ---------------- */
 async function vQuote(){
-  app.innerHTML=`<h1>Get your all-in rate</h1>
-  <p class="sub">Full pickup address, full delivery address, container size, and date — one all-in price for the whole move. That's the price: no surprises at the end.</p>
+  app.innerHTML=`<h1>Get your all-in estimate</h1>
+  <p class="sub">Full pickup address, full delivery address, container size, and date — you'll see an estimated all-in price right here, and your guaranteed quote will be sent to your email.</p>
   <div class="card" style="max-width:680px"><form id="q">
   <div class="grid">
     <div>${field('Pickup street address','origin_address','placeholder="123 Peachtree Industrial Blvd"',true)}${field('Pickup city','origin_city','placeholder="Atlanta"',true)}${field('Pickup state','origin_state','placeholder="GA"',true)}${field('Pickup ZIP','origin_zip','placeholder="30341" inputmode="numeric"',true)}</div>
@@ -649,8 +649,8 @@ async function vQuote(){
     </div>
     <p class="mut hidden" id="q-freq-note" style="margin:6px 0 0">Simply type in how often you run that lane — like every three weeks, twice a month, or three or four a month.</p>
   </div>
-  ${profile?'':field('Your email (we send the rate here)','email','type="email"',true)}
-  <button class="btn">Get my all-in rate</button>
+  ${profile?'':field('Your email (your guaranteed quote is sent here)','email','type="email"',true)}
+  <button class="btn">Get my estimate</button>
   </form><div id="qres"></div></div>`;
   applyDraft('q');
   const fq=document.getElementById('q-freq'),fqWrap=document.getElementById('q-freq-wrap'),fqInfo=document.getElementById('q-freq-info'),fqNote=document.getElementById('q-freq-note');
@@ -665,17 +665,19 @@ async function vQuote(){
     // Ship frequency (Daniel, Dec 28, 2026): single load, every week, or the shipper types in how often.
     const freqVal=d.ship_frequency==='custom'?(d.ship_frequency_text||'custom'):d.ship_frequency||null;
     const {data,error}=await sb.rpc('get_quote',{p_origin_city:d.origin_city,p_origin_state:d.origin_state,p_dest_city:d.dest_city,p_dest_state:d.dest_state,p_size:d.container_size});
-    if(error){res.innerHTML=`<p class="msg err" style="display:block">We couldn't price that lane automatically. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> and we'll send your all-in rate.</p>`;return}
+    if(error){res.innerHTML=`<p class="msg err" style="display:block">We couldn't price that lane automatically. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> and we'll send your guaranteed quote.</p>`;return}
     if(data!=null){
-      // Save the quote (marked priced) so the ship frequency lands in the admin quote list — a weekly shipper is a recurring lead.
-      await sb.from('quote_requests').insert({profile_id:user?.id||null,email:profile?.email||d.email||'',origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:freqVal,status:'priced'});
-      res.innerHTML=`<div class="msg ok">Your all-in rate: <strong style="font-size:24px">${money(data)}</strong><br>One price — pickup to delivery, everything in, with live tracking and SOS rescue standing behind the load.
+      // Estimate model (Daniel, Dec 28, 2026): the on-screen number is an estimate; the guaranteed quote goes by email.
+      // Save as a new request so it lands in the admin quote list as work to send — a weekly shipper is a recurring lead.
+      const qEmail=profile?.email||d.email||'';
+      await sb.from('quote_requests').insert({profile_id:user?.id||null,email:qEmail,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:freqVal});
+      res.innerHTML=`<div class="msg ok">Your estimated all-in rate: <strong style="font-size:24px">${money(data)}</strong><br>One estimated price — pickup to delivery, everything in, with live tracking and SOS rescue standing behind the load.<br>Your guaranteed quote will be sent to ${esc(qEmail||'your email')}.
       ${profile?.role==='shipper'?' <button class="btn small navy" onclick="go(\'shipper\')">Book this lane</button>':''}</div>`;return}
     const email=profile?.email||d.email||'';
     const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:freqVal});
     res.innerHTML=e2
       ?`<p class="msg err" style="display:block">Something went wrong saving your request. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> with your lane and we'll price it.</p>`
-      :`<div class="msg ok">We'll price this lane and email your all-in rate to ${esc(email)}. RailRunner prices new lanes by hand so the number is real.</div>`;
+      :`<div class="msg ok">We'll price this lane by hand and email your guaranteed quote to ${esc(email)} — the number we email is the number you pay.</div>`;
   };
 }
 
