@@ -1185,13 +1185,36 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
         <div class="screen-body">
           <div class="info-block">
             <div class="info-row"><span class="ilabel">Load pays</span><span class="ival green-text" id="dt-pay">$587.97</span></div>
-            <div class="info-row"><span class="ilabel">Container</span><span class="ival mono">MSCU 123456-7</span></div>
-            <div class="info-row"><span class="ilabel">Chassis</span><span class="ival mono">TTLU 88491</span></div>
-            <div class="info-row"><span class="ilabel">Seal #</span><span class="ival mono">ML-9920341</span></div>
-            <div class="info-row"><span class="ilabel">Shipper</span><span class="ival">Global Fresh Foods Inc.</span></div>
-            <div class="info-row"><span class="ilabel">Appt.</span><span class="ival">08:00 – 10:00 AM</span></div>
-            <div class="info-row"><span class="ilabel">Weight</span><span class="ival">42,500 lbs</span></div>
+            <div class="info-row"><span class="ilabel">Type</span><span class="ival" id="dt-type">Live load — driver waits</span></div>
+            <div class="info-row"><span class="ilabel">Distance</span><span class="ival" id="dt-dist">38 mi · about 55 min</span></div>
+            <div class="info-row"><span class="ilabel">Shipper</span><span class="ival" id="dt-shipper">Global Fresh Foods Inc.</span></div>
+            <div class="info-row"><span class="ilabel">Commodity</span><span class="ival" id="dt-commodity">Frozen vegetables — reefer, keep at 0°F</span></div>
+            <div class="info-row"><span class="ilabel">Weight</span><span class="ival" id="dt-weight">42,500 lbs</span></div>
+            <div class="info-row"><span class="ilabel">Container</span><span class="ival mono" id="dt-container">40' · MSCU 123456-7</span></div>
+            <div class="info-row"><span class="ilabel">Chassis</span><span class="ival mono" id="dt-chassis">TTLU 88491</span></div>
+            <div class="info-row"><span class="ilabel">Seal #</span><span class="ival mono" id="dt-seal">ML-9920341</span></div>
+            <div class="info-row"><span class="ilabel">BOL #</span><span class="ival mono" id="dt-bol">RR-BOL-8842</span></div>
           </div>
+          <h3 style="margin:16px 0 6px;color:#0A2540">📍 Pickup</h3>
+          <div class="info-block">
+            <div class="info-row"><span class="ilabel">Place</span><span class="ival" id="dt-pu-place">CSX Hulsey Yard</span></div>
+            <div class="info-row"><span class="ilabel">Address</span><span class="ival" id="dt-pu-addr">1950 Main St NE, Atlanta, GA 30374</span></div>
+            <div class="info-row"><span class="ilabel">Contact</span><span class="ival" id="dt-pu-contact">James Carter — yard dispatch</span></div>
+            <div class="info-row"><span class="ilabel">Phone</span><span class="ival" id="dt-pu-phone">(404) 555-0142</span></div>
+            <div class="info-row"><span class="ilabel">Appt.</span><span class="ival" id="dt-pu-appt">08:00 – 10:00 AM</span></div>
+            <div class="info-row"><span class="ilabel">At pickup</span><span class="ival" id="dt-pu-notes">Enter off Main St and scale in. If no door is open, drop the trailer in row C.</span></div>
+          </div>
+          <h3 style="margin:16px 0 6px;color:#0A2540">🏁 Delivery</h3>
+          <div class="info-block">
+            <div class="info-row"><span class="ilabel">Place</span><span class="ival" id="dt-del-place">Walmart DC</span></div>
+            <div class="info-row"><span class="ilabel">Address</span><span class="ival" id="dt-del-addr">1700 GA-155 N, McDonough, GA 30252</span></div>
+            <div class="info-row"><span class="ilabel">Contact</span><span class="ival" id="dt-del-contact">Dana Whitfield — receiving</span></div>
+            <div class="info-row"><span class="ilabel">Phone</span><span class="ival" id="dt-del-phone">(470) 555-0119</span></div>
+            <div class="info-row"><span class="ilabel">Appt.</span><span class="ival" id="dt-del-appt">12:30 – 2:30 PM</span></div>
+            <div class="info-row"><span class="ilabel">At delivery</span><span class="ival" id="dt-del-notes">Live unload — driver waits. Check in at the guard shack; your door comes by text.</span></div>
+          </div>
+          <h3 style="margin:16px 0 6px;color:#0A2540">⚠️ Special notes</h3>
+          <div style="background:#FFF6E8;border:2px solid #F26A1B;border-radius:12px;padding:12px 14px;font-weight:600;color:#5b3a12" id="dt-notes">Reefer must stay running the whole trip. Check in at Gate 3 with your BOL number. Lumpers are on site — the receipt goes to RailRunner, do not pay cash.</div>
 
           <!-- Per-load insurance — deducted automatically on every load -->
           <div class="ins-card" id="ins-card" style="opacity:.95">
@@ -2515,17 +2538,27 @@ if (earnEl) earnObserver.observe(earnEl);
 
 /* ── All selectable loads: accept flow per load ── */
 const LOADS={
- 'lc-featured':{id:'#RR-8842',pay:'$587.97',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Global Fresh Foods',puDist:9.4},
- 'lc-2':{id:'#RR-8843',pay:'$412.50',yard:'NS Inman Yard',addr:'1500 Memorial Dr SE, Atlanta, GA 30317',short:'1500 Memorial Dr SE, Atlanta, GA',shipper:'Amazon FC',puDist:6.2},
- 'lc-3':{id:'#RR-8844',pay:'$463.75',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Home Depot DC',puDist:9.4},
- 'lc-4':{id:'#RR-8845',pay:'$694.20',yard:'NS Inman Yard',addr:'1500 Memorial Dr SE, Atlanta, GA 30317',short:'1500 Memorial Dr SE, Atlanta, GA',shipper:'Target DC',puDist:6.2},
- 'lc-5':{id:'#RR-8846',pay:'$521.40',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Amazon FC',puDist:9.4}
+ 'lc-featured':{id:'#RR-8842',pay:'$587.97',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Global Fresh Foods Inc.',puDist:9.4,type:'Live load — driver waits',dist:'38 mi · about 55 min',size:"40'",container:'MSCU 123456-7',chassis:'TTLU 88491',seal:'ML-9920341',bol:'RR-BOL-8842',commodity:'Frozen vegetables — reefer, keep at 0°F',weight:'42,500 lbs',puPlace:'CSX Hulsey Yard',puContact:'James Carter — yard dispatch',puPhone:'(404) 555-0142',puAppt:'08:00 – 10:00 AM',puNotes:'Enter off Main St and scale in. If no door is open, drop the trailer in row C.',delPlace:'Walmart DC',delAddr:'1700 GA-155 N, McDonough, GA 30252',delContact:'Dana Whitfield — receiving',delPhone:'(470) 555-0119',delAppt:'12:30 – 2:30 PM',delNotes:'Live unload — driver waits. Check in at the guard shack; your door comes by text.',notes:'Reefer must stay running the whole trip. Check in at Gate 3 with your BOL number. Lumpers are on site — the receipt goes to RailRunner, do not pay cash.'},
+ 'lc-2':{id:'#RR-8843',pay:'$412.50',yard:'NS Inman Yard',addr:'1500 Memorial Dr SE, Atlanta, GA 30317',short:'1500 Memorial Dr SE, Atlanta, GA',shipper:'Amazon FC',puDist:6.2,type:'Drop load — drop and go',dist:'14 mi · about 35 min',size:"20'",container:'TCLU 220481-3',chassis:'DCLU 51772',seal:'ML-8811204',bol:'RR-BOL-8843',commodity:'Cardboard packaging — dry freight',weight:'18,200 lbs',puPlace:'NS Inman Yard',puContact:'Yard gate office',puPhone:'(404) 555-0177',puAppt:'09:00 – 11:00 AM',puNotes:'Check in at the gate with the container number. Chassis is parked with the container.',delPlace:'Amazon FC',delAddr:'400 Lakeside Way, Hampton, GA 30228',delContact:'Amazon receiving desk',delPhone:'(678) 555-0130',delAppt:'Drop any time before 6:00 PM',delNotes:'Drop in any open spot in rows 10–14. Photo the container in the spot and enter the spot number in the app.',notes:'Drop load — unhook and go, no waiting. Make sure the seal number matches the app before you leave the yard.'},
+ 'lc-3':{id:'#RR-8844',pay:'$463.75',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Home Depot DC',puDist:9.4,type:'Live load — driver waits',dist:'19 mi · about 48 min',size:"40'",container:'MSKU 884120-5',chassis:'TTLU 90217',seal:'ML-9904473',bol:'RR-BOL-8844',commodity:'Lumber and building supplies',weight:'44,100 lbs',puPlace:'CSX Hulsey Yard',puContact:'James Carter — yard dispatch',puPhone:'(404) 555-0142',puAppt:'10:00 AM – 12:00 PM',puNotes:'Scale out at the yard after hook-up and send a photo of the scale ticket in the app.',delPlace:'Home Depot DC',delAddr:'4800 Gulfstream Rd, Savannah, GA 31408',delContact:'Marcus Bell — receiving',delPhone:'(912) 555-0164',delAppt:'3:00 – 5:00 PM',delNotes:'Live unload — expect up to 2 hours. Check in at receiving with your BOL.',notes:'Heavy load, close to the limit. If the scale ticket shows over 45,000 lbs, stop and call RailRunner dispatch before you roll.'},
+ 'lc-4':{id:'#RR-8845',pay:'$694.20',yard:'NS Inman Yard',addr:'1500 Memorial Dr SE, Atlanta, GA 30317',short:'1500 Memorial Dr SE, Atlanta, GA',shipper:'Target DC',puDist:6.2,type:'Drop load — drop and go',dist:'26 mi · about 1 hr 5 min',size:"40'",container:'CSNU 771209-8',chassis:'DCLU 44803',seal:'ML-8773319',bol:'RR-BOL-8845',commodity:'General merchandise — toys and seasonal',weight:'31,750 lbs',puPlace:'NS Inman Yard',puContact:'Yard gate office',puPhone:'(404) 555-0177',puAppt:'07:00 – 09:00 AM',puNotes:'Early gate — be there by 7:30 AM. Container is staged in the front row.',delPlace:'Target DC',delAddr:'2200 Highway 155 N, McDonough, GA 30252',delContact:'Priya Shah — receiving',delPhone:'(470) 555-0126',delAppt:'Drop any time before 4:00 PM',delNotes:'Drop at the far lot, doors facing out. Note the spot number in the app before you leave.',notes:'Seal must match the app exactly. If it does not match, stop and call RailRunner dispatch before you move the container.'},
+ 'lc-5':{id:'#RR-8846',pay:'$521.40',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Amazon FC',puDist:9.4,type:'Live load — driver waits',dist:'20 mi · about 48 min',size:"45'",container:'HLXU 553901-2',chassis:'TTLU 77345',seal:'ML-9951208',bol:'RR-BOL-8846',commodity:'Electronics — high value',weight:'27,300 lbs',puPlace:'CSX Hulsey Yard',puContact:'James Carter — yard dispatch',puPhone:'(404) 555-0142',puAppt:'11:00 AM – 1:00 PM',puNotes:'Bring your TWIC card — the gate checks it on this load.',delPlace:'Amazon FC',delAddr:'400 Lakeside Way, Hampton, GA 30228',delContact:'Amazon receiving desk',delPhone:'(678) 555-0130',delAppt:'4:30 – 6:30 PM',delNotes:'Live unload at door 12. Stay with the truck while they unload.',notes:'High-value load — no stops between pickup and delivery, and keep the doors locked at all times.'}
 };
 let currentLoad=LOADS['lc-featured'];
 function applyLoad(){
   const L=currentLoad, set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
   set('dt-title','Load '+L.id); set('dt-pay',L.pay);
+  set('dt-type',L.type); set('dt-dist',L.dist); set('dt-shipper',L.shipper);
+  set('dt-commodity',L.commodity); set('dt-weight',L.weight);
+  set('dt-container',L.size+' · '+L.container); set('dt-chassis',L.chassis);
+  set('dt-seal',L.seal); set('dt-bol',L.bol);
+  set('dt-pu-place',L.puPlace); set('dt-pu-addr',L.addr); set('dt-pu-contact',L.puContact);
+  set('dt-pu-phone',L.puPhone); set('dt-pu-appt',L.puAppt); set('dt-pu-notes',L.puNotes);
+  set('dt-del-place',L.delPlace); set('dt-del-addr',L.delAddr); set('dt-del-contact',L.delContact);
+  set('dt-del-phone',L.delPhone); set('dt-del-appt',L.delAppt); set('dt-del-notes',L.delNotes);
+  set('dt-notes',L.notes);
   set('pu-load',L.id+' · '+L.shipper); set('pu-addr',L.short); set('pu-pay',L.pay);
+  set('pu-banner','🚛 Driving to '+L.yard+' — '+L.addr);
 }
 window.selectLoad = function(cardId, target) {
   if (LOADS[cardId]) { currentLoad=LOADS[cardId]; applyLoad(); }
