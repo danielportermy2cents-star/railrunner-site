@@ -16,6 +16,8 @@ function say(text,ok=true){const m=document.getElementById('msg');m.textContent=
 function field(label,name,attrs='',req=false){return `<label>${label}${req?' <span class="req">*</span>':''}</label><input name="${name}" ${attrs} ${req?'required':''}>`}
 function area(label,name,ph=''){return `<label>${label}</label><textarea name="${name}" placeholder="${esc(ph)}"></textarea>`}
 function sel(label,name,opts,req=false){return `<label>${label}${req?' <span class="req">*</span>':''}</label><select name="${name}" ${req?'required':''}>${opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`}
+function grp(t){return `<h2 style="margin:20px 0 2px">${esc(t)}</h2>`}
+function ta(label,name){return area(label,name)}
 function formData(form){const o={};new FormData(form).forEach((v,k)=>{o[k]=typeof v==='string'?v.trim():v});return o}
 function clean(o){Object.keys(o).forEach(k=>{if(o[k]==='')o[k]=null});return o}
 // Form drafts (Daniel, Dec 21, 2026): typed values are stashed before any
