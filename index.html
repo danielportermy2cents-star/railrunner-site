@@ -35,6 +35,8 @@ h1 .gold{color:var(--gold)}
 .btn-gold{background:var(--gold);color:var(--navy)}
 .btn-ghost{border:2px solid rgba(255,255,255,.55);color:#fff}
 .btn-navy{background:var(--navy);color:#fff}
+.btn-green{background:#8FE388;color:#0A2540;box-shadow:0 0 16px rgba(110,230,140,.8),0 0 34px rgba(110,230,140,.45);animation:greenPulse 2.2s ease-in-out infinite}
+@keyframes greenPulse{0%,100%{box-shadow:0 0 12px rgba(110,230,140,.65),0 0 26px rgba(110,230,140,.35)}50%{box-shadow:0 0 22px rgba(110,230,140,.95),0 0 44px rgba(110,230,140,.55)}}
 .btn-outline{border:2px solid var(--navy);color:var(--navy)}
 section{padding:64px 0}
 h2{font-size:clamp(28px,4vw,40px);margin:0 0 12px;letter-spacing:-.5px;color:var(--navy)}
@@ -198,7 +200,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
         </ul>
         <div class="cta">
           <a class="btn btn-navy" href="join/shipper/">Join as a shipper</a>
-          <a class="btn" href="shippers/">Go to the shippers site</a>
+          <a class="btn btn-green" href="shippers/">Go to the shippers site</a>
         </div>
       </div>
       <div class="card">
