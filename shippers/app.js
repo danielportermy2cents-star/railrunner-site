@@ -162,10 +162,8 @@ function render(){
 function vHome(){
   app.innerHTML = `<h1>Freight transportation made simple.</h1>
   <p class="sub">You provide the shipment. We handle the transportation — one all-in price, live tracking from pickup to delivery. Launching 2027.</p>
-  <p class="sub">Join RailRunner — three ways in. Pick the one that fits where you are.</p>
-  <div class="grid join3">
-    <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p>
-    <button class="btn navy" onclick="location.href='../join/shipper/'">Join the waiting list</button></div>
+  <p class="sub">Join RailRunner — two ways in. Pick the one that fits where you are.</p>
+  <div class="grid join2">
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about your company and your freight — about two minutes.</p>
     <button class="btn" onclick="go('appshort')">Start short</button></div>
     <div class="card"><h2>Complete application</h2><p class="sub">The full shipper application — company, contacts, billing, shipping profile and references. Fill it out once and you're set up to ship.</p>
@@ -218,10 +216,8 @@ function vJoin(){
    Waiting list (existing form page), short application, complete
    application. Short + complete save to shipper_applications. */
 function vJoinShip(){
-  app.innerHTML = `<h1>Join RailRunner</h1><p class="sub">Three ways in — pick the one that fits where you are.</p>
-  <div class="grid join3">
-    <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p>
-    <button class="btn navy" onclick="location.href='../join/shipper/'">Join the waiting list</button></div>
+  app.innerHTML = `<h1>Join RailRunner</h1><p class="sub">Two ways in — pick the one that fits where you are.</p>
+  <div class="grid join2">
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about your company and your freight — about two minutes.</p>
     <button class="btn" onclick="go('appshort')">Start short</button></div>
     <div class="card"><h2>Complete application</h2><p class="sub">The full shipper application — company, contacts, billing, shipping profile and references. Fill it out once and you're set up to ship.</p>
@@ -1046,10 +1042,8 @@ window.viewDoc=async path=>{
    (industry-standard) application. Short + complete save to
    driver_applications. Account creation stays one tap away. */
 function vJoinDrv(){
-  app.innerHTML = `<h1>Join RailRunner — Drivers</h1><p class="sub">Three ways in — pick the one that fits where you are.</p>
-  <div class="grid join3">
-    <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when loads open up.</p>
-    <button class="btn navy" onclick="location.href='../join/driver/'">Join the waiting list</button></div>
+  app.innerHTML = `<h1>Join RailRunner — Drivers</h1><p class="sub">Two ways in — pick the one that fits where you are.</p>
+  <div class="grid join2">
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about you, your CDL and your experience — about two minutes.</p>
     <button class="btn lite" onclick="go('dappshort')">Start short</button></div>
     <div class="card"><h2>Complete application</h2><p class="sub">The full industry-standard driver application — license, experience, driving record and work history. Fill it out once and you're set up to drive.</p>
