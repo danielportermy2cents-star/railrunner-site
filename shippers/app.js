@@ -538,7 +538,8 @@ async function vBoard(){
   ${d&&blockedReason(d)?`<div class="card"><p class="msg err" style="display:block">⛔ Credential hold: ${esc(blockedReason(d))}. Renew it in My credentials to book loads and claim SOS rescues again.</p></div>`:''}
   ${d?dutyCard(d):''}
   ${(loads||[]).length?'':'<div class="card"><p class="sub">No open loads right now. New loads land here the moment a shipper books.</p></div>'}
-  <div id="loads"></div>`;
+  <div id="loads"></div><div id="release-slot"></div>`;
+  if(d) fillRelease(d);
   const box=document.getElementById('loads');
   for(const l of loads||[]){
     box.insertAdjacentHTML('beforeend',await loadCard(l,{driver:true,pay:payMap[l.id],facs}));
@@ -550,6 +551,32 @@ async function vBoard(){
         : `<button class="btn small" onclick="bookLoad('${l.id}')">Book this load</button>`;}
   }
 }
+/* Release requests (Daniel, Dec 28, 2026): a driver asks to be released
+   from RailRunner; Daniel approves or denies in the backend. The gate is
+   on the account — no app can block its own deletion on a driver's own
+   phone, so leaving runs through this request instead. */
+async function fillRelease(d){
+  const slot=document.getElementById('release-slot'); if(!slot) return;
+  if(d.released_at){ slot.innerHTML=`<div class="card"><h2>Released</h2>
+    <p class="sub">You were released from RailRunner on ${new Date(d.released_at).toLocaleDateString()}. Thanks for driving with us.</p></div>`; return; }
+  const {data:pending}=await sb.from('driver_release_requests').select('*')
+    .eq('driver_id',d.id).eq('status','pending').order('created_at',{ascending:false}).limit(1).maybeSingle();
+  if(pending){ slot.innerHTML=`<div class="card"><h2>Release requested</h2>
+    <p class="sub">Your release request went in on ${new Date(pending.created_at).toLocaleDateString()} and is waiting on RailRunner. You'll hear by email once it's decided.</p></div>`; return; }
+  slot.innerHTML=`<div class="card"><h2>Leaving RailRunner?</h2>
+  <p class="sub">Drivers leave by release, not by deleting the app — send a release request and RailRunner signs off. Your record stays clean, and any pay you're owed still comes to you.</p>
+  <label>Reason (optional)</label><textarea id="rel-reason" placeholder="For example: moving, new job, taking a break"></textarea>
+  <button class="btn navy" onclick="requestRelease()">Request my release</button></div>`;
+}
+window.requestRelease=async()=>{
+  const d=await myDriver(); if(!d) return say('Enroll as a driver first.',false);
+  const reason=document.getElementById('rel-reason')?.value||'';
+  const {error}=await sb.from('driver_release_requests').insert({driver_id:d.id, owner_id:user.id, reason});
+  if(error) return say(error.message,false);
+  say('Release request sent. RailRunner reviews it and replies by email.');
+  render();
+};
+
 window.bookLoad=async id=>{
   const d=await myDriver();
   if(!d)return say('Enroll first.',false);
@@ -1052,7 +1079,7 @@ function vDriverFull(){
 /* ---------------- Admin: launch features ---------------- */
 async function adminExtras(){
   const el=document.getElementById('admin-extras'); if(!el) return;
-  const [rc,qr,pl,su,pm,nt,pf,lm,dm,sa,da]=await Promise.all([
+  const [rc,qr,pl,su,pm,nt,pf,lm,dm,sa,da,rr]=await Promise.all([
     sb.from('rate_cards').select('*').order('origin_city').order('container_size'),
     sb.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(25),
     sb.from('subscription_plans').select('*').order('audience').order('sort'),
@@ -1063,7 +1090,8 @@ async function adminExtras(){
     sb.from('loads').select('id,load_number'),
     sb.from('drivers').select('id,legal_name'),
     sb.from('shipper_applications').select('*').order('created_at',{ascending:false}).limit(50),
-    sb.from('driver_applications').select('*').order('created_at',{ascending:false}).limit(50)]);
+    sb.from('driver_applications').select('*').order('created_at',{ascending:false}).limit(50),
+    sb.from('driver_release_requests').select('*').order('created_at',{ascending:false}).limit(25)]);
   if(rc.error){el.innerHTML=`<div class="card"><h2>Launch features</h2>
     <p class="mut">The launch-features database update has not been applied yet. Run <strong>shippers/migrations/2026-12-21-launch-features.sql</strong> once in the Supabase SQL Editor to turn on the quote engine, notifications, plans, documents, credential checks, and pay records.</p></div>`;return}
   const emailOf=id=>(pf.data||[]).find(p=>p.id===id)?.email||'—';
@@ -1115,6 +1143,12 @@ async function adminExtras(){
     ${a.status==='new'?`<button class="btn small" onclick="setDAppStatus('${a.id}','reviewed')">Mark reviewed</button>`:''}
     ${a.status!=='approved'?`<button class="btn small" onclick="setDAppStatus('${a.id}','approved')">Approve</button>`:''}
     ${a.status!=='closed'?`<button class="btn small ghost" onclick="setDAppStatus('${a.id}','closed')">Close</button>`:''}</div>`}).join('')||'<p class="mut">No driver applications yet.</p>'}
+  <h2>Driver release requests</h2>
+  ${(rr&&rr.data||[]).map(a=>`<div class="load"><strong>${esc(dName(a.driver_id))}</strong>
+    <span class="badge ${a.status==='pending'?'gold':a.status==='approved'?'green':''}">${esc(a.status)}</span>
+    <p class="mut">${a.reason?esc(a.reason)+' · ':''}Requested ${new Date(a.created_at).toLocaleString()}${a.decided_at?` · Decided ${new Date(a.decided_at).toLocaleString()}`:''}</p>
+    ${a.status==='pending'?`<button class="btn small" onclick="setRelease('${a.id}','${a.driver_id}','approved')">Approve release</button>
+    <button class="btn small ghost" onclick="setRelease('${a.id}','${a.driver_id}','denied')">Deny</button>`:''}</div>`).join('')||'<p class="mut">No release requests.</p>'}
   <h2>Driver pay records</h2>
   ${(pm.data||[]).map(p=>`<div class="load"><strong>${esc(loadNo(p.load_id))}</strong> · ${esc(dName(p.driver_id))}
     <span class="badge ${p.status==='paid'?'green':'gold'}">${esc(p.status)}</span>
@@ -1171,6 +1205,15 @@ window.setAppStatus=async(id,status)=>{
 window.setDAppStatus=async(id,status)=>{
   const {error}=await sb.from('driver_applications').update({status}).eq('id',id);
   if(error)return say(error.message,false);say('Application updated.');render();
+};
+window.setRelease=async(id,driverId,status)=>{
+  const {error}=await sb.from('driver_release_requests').update({status,decided_at:new Date().toISOString()}).eq('id',id);
+  if(error)return say(error.message,false);
+  if(status==='approved'){
+    const {error:e2}=await sb.from('drivers').update({released_at:new Date().toISOString(),on_duty:false}).eq('id',driverId);
+    if(e2)return say(e2.message,false);
+  }
+  say(status==='approved'?'Driver released.':'Release denied.');render();
 };
 window.setQuoteStatus=async(id,status)=>{
   const {error}=await sb.from('quote_requests').update({status}).eq('id',id);
@@ -1405,7 +1448,8 @@ window.pinFacility=async id=>{
 
 /* ---------- live location sharing (driver's phone) ---------- */
 const TRK={watch:null,driver:null,loadId:null,sosId:null,load:null,facs:{},
-  lastPos:null,lastSentAt:0,lastSentPos:null,lastEtaWrite:0,insidePickup:false,snooze:{},autoTried:false};
+  lastPos:null,lastSentAt:0,lastSentPos:null,lastEtaWrite:0,insidePickup:false,snooze:{},autoTried:false,
+  batt:null,battPct:null,lastBattAlert:0,lastBattWrite:null};
 const GEO_RADIUS_M=300;
 window.toggleShare=async(loadId,sosId)=>{
   if(TRK.watch!=null&&TRK.loadId===loadId&&TRK.sosId===sosId){ stopShare(); say('Location sharing stopped.'); render(); return; }
@@ -1424,6 +1468,10 @@ async function startShare(loadId,sosId){
     TRK.load=l||null;
     if(l) TRK.facs=await facMap([l.pickup_facility_id,l.delivery_facility_id].filter(Boolean));
   }
+  if(navigator.getBattery){ try{ TRK.batt=await navigator.getBattery();
+    TRK.batt.addEventListener('levelchange',checkBattery);
+    TRK.batt.addEventListener('chargingchange',checkBattery);
+    checkBattery(); }catch(_){ TRK.batt=null; } }
   TRK.watch=navigator.geolocation.watchPosition(onPos,
     err=>{ say('Location problem: '+err.message+'. Check the phone\'s location permission for this site.',false); },
     {enableHighAccuracy:true,maximumAge:8000,timeout:20000});
@@ -1440,8 +1488,25 @@ function updateShareUI(c,note){
     const el=document.getElementById(id); if(el) el.textContent=txt;
   });
 }
+/* Low-battery guard (Daniel, Dec 28, 2026): under 30% and not charging,
+   the driver gets told — charge phone, charge phone, charge phone — and
+   the level rides to the drivers row so dispatch can see it coming. */
+function checkBattery(){
+  const b=TRK.batt; if(!b) return;
+  const pct=Math.round(b.level*100); TRK.battPct=pct;
+  const d=TRK.driver;
+  if(d && TRK.lastBattWrite!==pct){ TRK.lastBattWrite=pct;
+    sb.from('drivers').update({battery_pct:pct}).eq('id',d.id).then(()=>{}); }
+  if(TRK.watch==null) return;
+  if(pct<=30 && !b.charging){
+    const now=Date.now();
+    if(now-(TRK.lastBattAlert||0)>45*60000){ TRK.lastBattAlert=now;
+      say('Charge phone, charge phone, charge phone — your battery is at '+pct+'%. Plug in now so your load stays tracked.', false);
+    }
+  }
+}
 async function onPos(pos){
-  const c=pos.coords; TRK.lastPos=c;
+  const c=pos.coords; TRK.lastPos=c; checkBattery();
   const now=Date.now();
   const moved=TRK.lastSentPos?havKm(TRK.lastSentPos.latitude,TRK.lastSentPos.longitude,c.latitude,c.longitude)*1000:99999;
   if(TRK.lastSentAt&&now-TRK.lastSentAt<20000&&moved<120){ updateShareUI(c); return; }
@@ -2248,9 +2313,11 @@ async function refreshWatch(first){
   const listEl=document.getElementById('watch-list');
   if(listEl) listEl.innerHTML=onDuty.map(d=>{
     const st=watchStatusOf(d,loadByDriver,sosByRescue), load=loadByDriver[d.id];
-    return `<div class="load"><span class="badge ${st.k==='sos'?'red':st.k==='load'?'gold':'green'}">${esc(st.label)}</span>
+    const darkMins=d.location_updated_at?Math.round((Date.now()-new Date(d.location_updated_at).getTime())/60000):null;
+    const dark=!!load&&(darkMins==null||darkMins>30);
+    return `<div class="load"><span class="badge ${st.k==='sos'?'red':st.k==='load'?'gold':'green'}">${esc(st.label)}</span>${dark?'<span class="badge red">NO SIGNAL — WENT DARK</span>':''}
     <strong>${esc(d.legal_name)}</strong>
-    <span class="mut">${d.current_lat!=null?`· last location ${d.location_updated_at?new Date(d.location_updated_at).toLocaleTimeString():'—'}`:'· on duty, no location yet — tracking starts when they open a load and tap Share my location'}${load?` · ${esc(load.pickup_text)} → ${esc(load.delivery_text)}`:''}</span>
+    <span class="mut">${dark?`· on a load with no signal — last seen ${darkMins==null?'never':darkMins+' min ago'}${d.current_lat!=null?` at ${Number(d.current_lat).toFixed(3)}, ${Number(d.current_lng).toFixed(3)}`:''}`:d.current_lat!=null?`· last location ${d.location_updated_at?new Date(d.location_updated_at).toLocaleTimeString():'—'}`:'· on duty, no location yet — tracking starts when they open a load and tap Share my location'}${d.battery_pct!=null?` · Battery ${d.battery_pct}%${d.battery_pct<=30?' — LOW':''}`:''}${load?` · ${esc(load.pickup_text)} → ${esc(load.delivery_text)}`:''}</span>
     ${d.current_lat!=null?`<button class="btn small ghost" onclick="centerWatch('${d.id}')">Center on map</button>`:''}</div>`;
   }).join('')||'<p class="mut">No drivers on duty right now.</p>';
 }
