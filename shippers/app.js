@@ -939,7 +939,8 @@ async function vPlan(){
   <div class="grid">${(plans||[]).map(p=>`<div class="card"><h2>${esc(p.name)}</h2>
     <p style="font-size:26px;font-weight:800;color:var(--navy);margin:4px 0">${p.price_cents!=null?money(p.price_cents)+' <span class="mut" style="font-size:15px;font-weight:600">/ month</span>':'<span style="font-size:19px">Priced by company size</span>'}</p>
     <p class="sub">${esc(p.features)}</p>
-    <button class="btn" onclick="choosePlan('${p.id}')" ${current?.plan_id===p.id?'disabled':''}>${current?.plan_id===p.id?'Your plan':'Choose this plan'}</button></div>`).join('')||'<p class="mut">Plans are being set up — check back shortly.</p>'}</div>`;
+    <button class="btn" onclick="choosePlan('${p.id}')" ${current?.plan_id===p.id?'disabled':''}>${current?.plan_id===p.id?'Your plan':'Choose this plan'}</button></div>`).join('')||'<p class="mut">Plans are being set up — check back shortly.</p>'}</div>
+  ${audience==='driver'?'<p class="mut" style="margin-top:10px">Founding drivers keep the $10.99 price locked for as long as they stay on the platform. When the founding window closes, new drivers join at $24.99/month.</p>':''}`;
 }
 window.choosePlan=async id=>{
   await sb.from('subscriptions').update({status:'cancelled',updated_at:new Date().toISOString()})
@@ -1244,7 +1245,7 @@ async function adminExtras(){
     <td><input id="plan-stripe-${p.id}" value="${esc(p.stripe_price_id||'')}" placeholder="price_…" style="padding:7px"></td>
     <td><input id="plan-active-${p.id}" type="checkbox" ${p.active?'checked':''} style="width:auto"></td>
     <td><button class="btn small" onclick="savePlan('${p.id}')">Save</button></td></tr>`).join('')}
-  </table><p class="mut">Shipper prices are blank on purpose — set them by company size when you're ready. Driver price is Daniel's: one flat Platform plan, $10.99/mo for everyone.</p></div>
+  </table><p class="mut">Shipper prices are blank on purpose — set them by company size when you're ready. Driver prices are Daniel's: founding drivers $10.99/mo locked; new drivers $24.99/mo once the founding window closes (the $24.99 plan row sits inactive until you flip it).</p></div>
   <h2>Subscriptions</h2>
   ${(su.data||[]).map(s=>`<div class="load"><strong>${esc(emailOf(s.profile_id))}</strong> — ${esc(s.subscription_plans?.name||'Plan')}
     <span class="badge ${s.status==='active'?'green':'gold'}">${esc(s.status.replace('_',' '))}</span>
