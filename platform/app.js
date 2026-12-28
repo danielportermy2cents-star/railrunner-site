@@ -630,14 +630,32 @@ function credFlags(d){
 
 /* ---------------- Quote engine ---------------- */
 async function vQuote(){
-  app.innerHTML=`<h1>Get your all-in estimate</h1>
+  app.innerHTML=`<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+  #qwrap{font-family:'Barlow',sans-serif;color:#33475B}
+  #qwrap h1{font-family:'Barlow Semi Condensed',sans-serif;color:#12222F}
+  #qwrap .card{border-radius:18px;box-shadow:0 10px 30px rgba(10,37,64,.10);border-color:#DBE3EA}
+  #qwrap label{color:#12222F;font-size:15px}
+  #qwrap input,#qwrap select{border:1.5px solid #DBE3EA;border-radius:12px;padding:12px 14px;min-height:48px}
+  #qwrap input:focus,#qwrap select:focus{border-color:#1668C4;outline:3px solid rgba(22,104,196,.35)}
+  #qwrap .btn{background:#F26A1B;color:#fff;border-radius:14px}
+  #qwrap .btn:hover{background:#D9540D}
+  #qwrap .btn.navy{background:#0A2540;color:#fff}
+  #qwrap .btn.ghost{background:#E8EEF4;border:0;color:#12222F}
+  #qwrap .chip{background:#EEF3F8;border:1.5px solid #DBE3EA;color:#12222F;border-radius:999px;padding:9px 16px;font-weight:600;font-size:16px;cursor:pointer;font-family:'Barlow',sans-serif;min-height:44px}
+  #qwrap .chip.on{background:#0A2540;border-color:#0A2540;color:#fff}
+  #qwrap .msg.ok{background:#E2F4E9;color:#14703D}
+  </style>
+  <div id="qwrap"><h1>Get your all-in estimate</h1>
   <p class="sub">Full pickup address, full delivery address, container size, and date — you'll see an estimated all-in price right here, and your guaranteed quote will be sent to your email.</p>
   <div class="card" style="max-width:680px"><form id="q">
   <div class="grid">
     <div>${field('Pickup street address','origin_address','placeholder="123 Peachtree Industrial Blvd"',true)}${field('Pickup city','origin_city','placeholder="Atlanta"',true)}${field('Pickup state','origin_state','placeholder="GA"',true)}${field('Pickup ZIP','origin_zip','placeholder="30341" inputmode="numeric"',true)}</div>
     <div>${field('Delivery street address','dest_address','placeholder="456 Broad Street"',true)}${field('Delivery city','dest_city','placeholder="Philadelphia"',true)}${field('Delivery state','dest_state','placeholder="PA"',true)}${field('Delivery ZIP','dest_zip','placeholder="19113" inputmode="numeric"',true)}</div>
   </div>
-  ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}
+  <label>Container size <span class="req">*</span></label>
+  <div id="q-size-chips" style="display:flex;gap:9px;flex-wrap:wrap">${SIZES.map((s,i)=>`<button type="button" class="chip${i===0?' on':''}" data-size="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <input type="hidden" name="container_size" id="q-size" value="${esc(SIZES[0])}">
   ${field('Ship date','ship_date','type="date"')}
   ${field('Weight (lbs) — if you know it','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
   <label>How often do you have this lane?</label>
@@ -650,9 +668,11 @@ async function vQuote(){
     <p class="mut hidden" id="q-freq-note" style="margin:6px 0 0">Simply type in how often you run that lane — like every three weeks, twice a month, or three or four a month.</p>
   </div>
   ${profile?'':field('Your email (your guaranteed quote is sent here)','email','type="email"',true)}
-  <button class="btn">Get my estimate</button>
-  </form><div id="qres"></div></div>`;
+  <button class="btn" style="width:100%;margin-top:16px">Get my estimate</button>
+  </form><div id="qres"></div></div></div>`;
   applyDraft('q');
+  const qSize=document.getElementById('q-size'),qChips=document.querySelectorAll('#q-size-chips .chip');
+  if(qSize&&qChips.length){ const syncChips=()=>qChips.forEach(c=>c.classList.toggle('on',c.dataset.size===qSize.value)); qChips.forEach(c=>c.onclick=()=>{qSize.value=c.dataset.size;syncChips();}); syncChips(); }
   const fq=document.getElementById('q-freq'),fqWrap=document.getElementById('q-freq-wrap'),fqInfo=document.getElementById('q-freq-info'),fqNote=document.getElementById('q-freq-note');
   if(fq&&fqWrap){ const syncFreq=()=>fqWrap.classList.toggle('hidden',fq.value!=='custom'); fq.onchange=syncFreq; syncFreq(); }
   if(fqInfo&&fqNote){ fqInfo.onclick=()=>fqNote.classList.toggle('hidden'); }
