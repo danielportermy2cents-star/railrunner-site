@@ -640,6 +640,7 @@ async function vQuote(){
   ${sel('Container size','container_size',SIZES.map(s=>[s,s]),true)}
   ${field('Ship date','ship_date','type="date"')}
   ${field('Weight (lbs) — if you know it','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
+  ${sel('How often do you ship this lane?','ship_frequency',[['one_time','One-time shipment'],['weekly','Every week']])}
   ${profile?'':field('Your email (we send the rate here)','email','type="email"',true)}
   <button class="btn">Get my all-in rate</button>
   </form><div id="qres"></div></div>`;
@@ -653,10 +654,12 @@ async function vQuote(){
     const {data,error}=await sb.rpc('get_quote',{p_origin_city:d.origin_city,p_origin_state:d.origin_state,p_dest_city:d.dest_city,p_dest_state:d.dest_state,p_size:d.container_size});
     if(error){res.innerHTML=`<p class="msg err" style="display:block">We couldn't price that lane automatically. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> and we'll send your all-in rate.</p>`;return}
     if(data!=null){
+      // Save the quote (marked priced) so the ship frequency lands in the admin quote list — a weekly shipper is a recurring lead.
+      await sb.from('quote_requests').insert({profile_id:user?.id||null,email:profile?.email||d.email||'',origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:d.ship_frequency||null,status:'priced'});
       res.innerHTML=`<div class="msg ok">Your all-in rate: <strong style="font-size:24px">${money(data)}</strong><br>One price — pickup to delivery, everything in, with live tracking and SOS rescue standing behind the load.
       ${profile?.role==='shipper'?' <button class="btn small navy" onclick="go(\'shipper\')">Book this lane</button>':''}</div>`;return}
     const email=profile?.email||d.email||'';
-    const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed});
+    const {error:e2}=await sb.from('quote_requests').insert({profile_id:user?.id||null,email,origin_address:d.origin_address,origin_city:d.origin_city,origin_state:d.origin_state,origin_zip:d.origin_zip,dest_address:d.dest_address,dest_city:d.dest_city,dest_state:d.dest_state,dest_zip:d.dest_zip,container_size:d.container_size,ship_date:d.ship_date||null,weight_lbs:wLbs,weight_assumed:wAssumed,ship_frequency:d.ship_frequency||null});
     res.innerHTML=e2
       ?`<p class="msg err" style="display:block">Something went wrong saving your request. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> with your lane and we'll price it.</p>`
       :`<div class="msg ok">We'll price this lane and email your all-in rate to ${esc(email)}. RailRunner prices new lanes by hand so the number is real.</div>`;
@@ -820,7 +823,7 @@ async function adminExtras(){
   </div><button class="btn navy small">Add lane</button></form></div>
   <h2>Quote requests (lanes with no rate card)</h2>
   ${(qr.data||[]).map(q=>`<div class="load"><strong>${esc(q.origin_city)}, ${esc(q.origin_state)} → ${esc(q.dest_city)}, ${esc(q.dest_state)}</strong>
-    <span class="badge">${esc(q.container_size)}</span><span class="badge ${q.status==='new'?'gold':'green'}">${esc(q.status)}</span>
+    <span class="badge">${esc(q.container_size)}</span><span class="badge ${q.status==='new'?'gold':'green'}">${esc(q.status)}</span>${q.ship_frequency==='weekly'?'<span class="badge gold">Ships every week</span>':q.ship_frequency==='one_time'?'<span class="badge">One-time shipment</span>':''}
     <p class="mut">${q.origin_address?`Pickup: ${esc(q.origin_address)}, ${esc(q.origin_city)}, ${esc(q.origin_state)} ${esc(q.origin_zip||'')}<br>`:''}${q.dest_address?`Delivery: ${esc(q.dest_address)}, ${esc(q.dest_city)}, ${esc(q.dest_state)} ${esc(q.dest_zip||'')}<br>`:''}${esc(q.email)}${q.ship_date?` · Ships ${esc(q.ship_date)}`:''}${q.weight_lbs?` · Weight ${Number(q.weight_lbs).toLocaleString()} lbs${q.weight_assumed?' (assumed max — none given)':''}`:''} · ${new Date(q.created_at).toLocaleString()}</p>
     ${q.status==='new'?`<button class="btn small" onclick="setQuoteStatus('${q.id}','priced')">Mark priced (rate emailed)</button>`:''}
     ${q.status!=='closed'?`<button class="btn small ghost" onclick="setQuoteStatus('${q.id}','closed')">Close</button>`:''}</div>`).join('')||'<p class="mut">No quote requests.</p>'}
