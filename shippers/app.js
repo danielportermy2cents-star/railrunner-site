@@ -101,6 +101,11 @@ function renderWhoami(){
   whoami.innerHTML = `<div>✅ <strong>You're signed in</strong> as ${esc(name)} <span class="badge gold">${esc(role)}</span>${email && email!==name ? ` <span class="wem">${esc(email)}</span>` : ''}</div>
   <button class="btn small ghost" onclick="go('logout')">Sign out</button>`;
 }
+// Back button (Daniel, Dec 28, 2026): every screen in the app gets a way
+// back to the screen the user came from; Home always leaves to the main site.
+let viewStack=[];
+window.goBack = ()=>{ const prev = viewStack.pop(); view = prev || 'home'; render(); };
+function updateBackbar(){ const b=document.getElementById('backbar'); if(!b) return; if(view==='home') viewStack=[]; b.classList.toggle('hidden', !(viewStack.length && view!=='home')); }
 function renderNav(){
   const items = [['quote','Get a quote']];
   if(profile?.role==='shipper') items.push(['shipper','Book a load'],['myloads','My loads'],['track','Live tracking'],['plan','Plan & billing']);
@@ -115,6 +120,7 @@ window.go = async v=>{
   // Leaving a screen never throws away typed form entries.
   ['company','facility','load','q'].forEach(stashForm);
   if(typeof captureAppDraft==='function') captureAppDraft();
+  if(v!==view) viewStack.push(view);
   view=v;render();
 };
 function render(){
@@ -124,6 +130,7 @@ function render(){
   if(user && (view==='login' || view==='join')) view = homeView();
   renderNav();
   renderWhoami();
+  updateBackbar();
   if(user && !profile) return vFinishProfile();
   if(view==='login') return vLogin();
   if(view==='join') return vJoin();
