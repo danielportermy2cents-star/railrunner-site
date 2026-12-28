@@ -937,10 +937,13 @@ async function vPlan(){
     <p><span class="badge gold">${esc(current.subscription_plans?.name||'Plan')}</span> <span class="badge">${esc(current.status.replace('_',' '))}</span></p>
     ${current.status==='pending_payment'?'<p class="mut">Billing is not turned on yet. RailRunner confirms your plan with you before any charge — nothing is charged today.</p>':''}</div>`:''}
   <div class="grid">${(plans||[]).map(p=>`<div class="card"><h2>${esc(p.name)}</h2>
-    <p style="font-size:26px;font-weight:800;color:var(--navy);margin:4px 0">${p.price_cents===0?'<span style="font-size:22px">Free</span>':p.price_cents!=null?money(p.price_cents)+' <span class="mut" style="font-size:15px;font-weight:600">/ month</span>':'<span style="font-size:19px">Priced by company size</span>'}</p>
+    <p style="font-size:26px;font-weight:800;color:var(--navy);margin:4px 0">${p.price_cents===0?(audience==='driver'?'<span style="font-size:22px;font-weight:800;color:#C62828;text-decoration:line-through">$10.99</span> <span style="font-size:26px;font-weight:800;color:var(--green)">FREE</span><br><span class="badge red">Free for the first 50 drivers</span>':'<span style="font-size:22px">Free</span>'):p.price_cents!=null?money(p.price_cents)+' <span class="mut" style="font-size:15px;font-weight:600">/ month</span>':'<span style="font-size:19px">Priced by company size</span>'}</p>
     <p class="sub">${esc(p.features)}</p>
     <button class="btn" onclick="choosePlan('${p.id}')" ${current?.plan_id===p.id?'disabled':''}>${current?.plan_id===p.id?'Your plan':'Choose this plan'}</button></div>`).join('')||'<p class="mut">Plans are being set up — check back shortly.</p>'}</div>
-  ${audience==='driver'?'<p class="mut" style="margin-top:10px">The first 50 drivers ride free. After that, early drivers lock in $10.99/month — and once RailRunner passes 150 drivers, new drivers join at $24.99/month.</p>':''}`;
+  ${audience==='driver'?`<div class="card" style="margin-top:14px"><h2>How the price climbs</h2>
+  <p><span class="badge red">You are here</span> <b>First 50 drivers — FREE</b> <span class="mut">($10.99 struck through — the first 50 ride free)</span></p>
+  <p><b>Drivers 51–150 — $10.99/month</b> <span class="mut">locked at that price for as long as you stay</span></p>
+  <p><b>After 150 drivers — $24.99/month</b> <span class="mut">for new drivers joining then</span></p></div>`:''}`;
 }
 window.choosePlan=async id=>{
   await sb.from('subscriptions').update({status:'cancelled',updated_at:new Date().toISOString()})
