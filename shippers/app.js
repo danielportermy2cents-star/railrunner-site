@@ -155,11 +155,14 @@ function vHome(){
   app.innerHTML = `<p style="margin:0 0 10px"><button class="btn ghost small" onclick="location.href='../'">← Back to main site</button></p>
   <h1>Freight transportation made simple.</h1>
   <p class="sub">You provide the shipment. We handle the transportation — one all-in price, live tracking from pickup to delivery. Launching 2027.</p>
+  <p class="sub">Join RailRunner — three ways in. Pick the one that fits where you are.</p>
   <div class="grid">
-    <div class="card"><h2>Get a quote</h2><p class="sub">See your estimated all-in price for your lane right away — your guaranteed quote is sent to your email.</p>
-    <button class="btn navy" onclick="go('quote')">Get my estimate</button></div>
-    <div class="card"><h2>Book a load</h2><p class="sub">Enroll your company, save your docks and entry rules, book a load in a few taps.</p>
-    <button class="btn" onclick="go('${profile?.role==='shipper'?'shipper':'joinship'}')">Book a load</button></div>
+    <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p>
+    <button class="btn navy" onclick="location.href='../join/shipper/'">Join the waiting list</button></div>
+    <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about your company and your freight — about two minutes.</p>
+    <button class="btn" onclick="go('appshort')">Start the short application</button></div>
+    <div class="card"><h2>Complete application</h2><p class="sub">The full shipper application — company, contacts, billing, shipping profile and references. Fill it out once and you're set up to ship.</p>
+    <button class="btn" onclick="go('appfull')">Start the complete application</button></div>
   </div>`;
 }
 function vLogin(){
