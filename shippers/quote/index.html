@@ -131,8 +131,74 @@ footer a{color:var(--orange)}
     <div class="step"><div class="num">1</div><div><h3>Tell us about the load</h3><p>Pickup, delivery, container size, and what you're shipping. That's all we need to get started.</p></div></div>
     <div class="step"><div class="num">2</div><div><h3>Estimate now, guaranteed quote by email</h3><p>Your estimated all-in price shows right away. The guaranteed quote — the number you pay — is sent to your email.</p></div></div>
     <div class="step"><div class="num">3</div><div><h3>Book it and watch it move</h3><p>Join RailRunner to book the load, then follow every step live — pickup, on the train or on the road, and delivered.</p></div></div>
-    <a class="btn navy" href="../">Join RailRunner</a>
+    <a class="btn navy" href="#join">Join RailRunner</a>
     <a class="btn soft" href="../">Log in</a>
+  </div>
+  <div class="card" id="join" style="max-width:680px">
+    <h2 style="margin-top:0;font-size:30px">Join RailRunner</h2>
+    <p class="mut" style="margin-top:0">Three ways in — pick the one that fits where you are.</p>
+    <div class="step"><div class="num">1</div><div><h3>Waiting list</h3><p>Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p><a class="btn navy" href="../../join/shipper/">Join the waiting list</a></div></div>
+    <div class="step"><div class="num">2</div><div><h3>Short application</h3><p>The quick way in. A few basics about your company and your freight — about two minutes.</p><button type="button" class="btn" onclick="toggleApp('short')">Start the short application</button></div></div>
+    <div class="step"><div class="num">3</div><div><h3>Complete application</h3><p>The full shipper application — company, contacts, billing, shipping profile and references. Fill it out once and you're set up to ship.</p><button type="button" class="btn" onclick="toggleApp('full')">Start the complete application</button></div></div>
+    <form id="app-short" class="hidden" style="margin-top:14px">
+      <h3 style="margin-top:0">Short shipper application</h3>
+      <label>Company name <span class="req">*</span></label><input name="company_name" required>
+      <label>Your name <span class="req">*</span></label><input name="contact_name" required>
+      <label>Email <span class="req">*</span></label><input name="email" type="email" required>
+      <label>Phone <span class="req">*</span></label><input name="phone" type="tel" required>
+      <label>Company city</label><input name="city">
+      <label>State</label><input name="state">
+      <label>What do you ship? <span class="req">*</span></label><input name="commodity" required>
+      <label>Loads per week</label><select name="loads_week"><option value="1-5">1–5</option><option value="6-20">6–20</option><option value="21-50">21–50</option><option value="50+">50+</option></select>
+      <label>Main lanes (for example Atlanta to Philadelphia)</label><input name="lanes">
+      <label>Anything else we should know?</label><input name="notes">
+      <button class="btn" style="width:100%;margin-top:14px">Send my application</button>
+      <div class="app-res"></div>
+    </form>
+    <form id="app-full" class="hidden" style="margin-top:14px">
+      <h3 style="margin-top:0">Complete shipper application</h3>
+      <p class="mut" style="margin-top:0">Your company</p>
+      <label>Legal company name <span class="req">*</span></label><input name="company_name" required>
+      <label>DBA (if different)</label><input name="dba">
+      <label>Business type</label><select name="biz_type"><option>Corporation</option><option>LLC</option><option>Partnership</option><option>Sole proprietor</option></select>
+      <label>EIN (last 4 digits)</label><input name="ein_last4" maxlength="4" inputmode="numeric">
+      <label>Years in business</label><input name="years" type="number" min="0">
+      <label>Street address <span class="req">*</span></label><input name="address" required>
+      <label>City <span class="req">*</span></label><input name="city" required>
+      <label>State <span class="req">*</span></label><input name="state" required>
+      <label>ZIP <span class="req">*</span></label><input name="zip" required>
+      <label>Company phone</label><input name="company_phone" type="tel">
+      <label>Website</label><input name="website" placeholder="https://">
+      <p class="mut">Contacts</p>
+      <label>Primary contact name <span class="req">*</span></label><input name="contact_name" required>
+      <label>Title</label><input name="title">
+      <label>Email <span class="req">*</span></label><input name="email" type="email" required>
+      <label>Phone <span class="req">*</span></label><input name="phone" type="tel" required>
+      <label>Billing contact name</label><input name="billing_name">
+      <label>Billing email (accounts payable)</label><input name="billing_email" type="email">
+      <label>Billing address (if different)</label><input name="billing_address">
+      <p class="mut">Your freight</p>
+      <label>What do you ship? <span class="req">*</span></label><input name="commodity" required>
+      <label>Loads per week <span class="req">*</span></label><select name="loads_week"><option value="1-5">1–5</option><option value="6-20">6–20</option><option value="21-50">21–50</option><option value="50+">50+</option></select>
+      <label>Container sizes you use</label>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 10px" id="app-sizes"></div>
+      <label>Pickup style</label><select name="pickup_pref"><option value="both">Live and drop</option><option value="live">Live — driver waits</option><option value="drop">Drop — pick up when ready</option></select>
+      <label>Main lanes</label><input name="lanes" placeholder="For example: Atlanta, GA to Philadelphia, PA — 6 loads a week">
+      <label>Shipping locations</label><input name="locations" placeholder="One per line: facility name and full address">
+      <p class="mut">References</p>
+      <label>Bank name</label><input name="bank_name">
+      <label>Bank phone</label><input name="bank_phone" type="tel">
+      <label>Trade reference 1 — company</label><input name="ref1_name">
+      <label>Trade reference 1 — contact and phone</label><input name="ref1_contact">
+      <label>Trade reference 2 — company</label><input name="ref2_name">
+      <label>Trade reference 2 — contact and phone</label><input name="ref2_contact">
+      <p class="mut">Agreement</p>
+      <label style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" required style="width:auto;margin-top:5px"> <span>I confirm this information is accurate and I agree to be contacted about shipping with RailRunner. <span class="req">*</span></span></label>
+      <label>Type your full name as your signature <span class="req">*</span></label><input name="signature" required>
+      <label>Title</label><input name="sig_title">
+      <button class="btn" style="width:100%;margin-top:14px">Send my complete application</button>
+      <div class="app-res"></div>
+    </form>
   </div>
 </main>
 
@@ -184,6 +250,32 @@ document.getElementById('q').onsubmit = async e => {
     ? `<p class="msg err" style="display:block">Something went wrong saving your request. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> with your lane and we'll price it.</p>`
     : `<div class="msg ok">We'll price this lane by hand and email your guaranteed quote to ${esc(d.email)} — the number we email is the number you pay.</div>`;
 };
+// Join RailRunner applications (Daniel, Dec 28, 2026): the three options live
+// at the bottom of this page; short + complete save to shipper_applications.
+const appSizes = document.getElementById('app-sizes');
+if (appSizes) appSizes.innerHTML = ["20'","40'","40' High Cube","45'","45' High Cube","53'"].map(z => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" name="sizes" value="${z}" style="width:auto">${z}</label>`).join('');
+window.toggleApp = kind => {
+  const short = document.getElementById('app-short'), full = document.getElementById('app-full');
+  const show = kind === 'short' ? short : full, hide = kind === 'short' ? full : short;
+  hide.classList.add('hidden');
+  show.classList.toggle('hidden');
+  if (!show.classList.contains('hidden')) show.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+async function sendApp(form, kind) {
+  const d = Object.fromEntries(new FormData(form).entries());
+  const res = form.querySelector('.app-res');
+  res.innerHTML = '<p class="mut">Sending…</p>';
+  const details = kind === 'short'
+    ? { city: d.city || '', state: d.state || '', commodity: d.commodity || '', loads_week: d.loads_week || '', lanes: d.lanes || '', notes: d.notes || '' }
+    : { ...d, sizes: [...form.querySelectorAll('input[name="sizes"]:checked')].map(x => x.value) };
+  const { error } = await sb.from('shipper_applications').insert({ kind, company_name: d.company_name || '', contact_name: d.contact_name || '', email: d.email || '', phone: d.phone || '', details });
+  res.innerHTML = error
+    ? `<p class="msg err" style="display:block">Something went wrong sending your application. Email <a href="mailto:railrunner@my2cents.solutions">railrunner@my2cents.solutions</a> and we'll take it from there.</p>`
+    : `<div class="msg ok">Application received — thanks. We review every application by hand and reply by email. RailRunner launches in 2027, and approved shippers get early access.</div>`;
+  if (!error) form.querySelectorAll('input,select,textarea,button').forEach(el => el.disabled = true);
+}
+const asf = document.getElementById('app-short'); if (asf) asf.onsubmit = e => { e.preventDefault(); sendApp(e.target, 'short'); };
+const aff = document.getElementById('app-full'); if (aff) aff.onsubmit = e => { e.preventDefault(); sendApp(e.target, 'full'); };
 </script>
 </body>
 </html>
