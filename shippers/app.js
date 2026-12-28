@@ -941,7 +941,7 @@ async function vPlan(){
     <p class="sub">${esc(p.features)}</p>
     <button class="btn" onclick="choosePlan('${p.id}')" ${current?.plan_id===p.id?'disabled':''}>${current?.plan_id===p.id?'Your plan':'Choose this plan'}</button></div>`).join('')||'<p class="mut">Plans are being set up — check back shortly.</p>'}</div>
   ${audience==='driver'?`<div class="card" style="margin-top:14px"><h2>How the price climbs</h2>
-  <p><span class="badge red">You are here</span> <b>First 50 drivers — FREE</b> <span class="mut">($10.99 struck through — the first 50 ride free)</span></p>
+  <p><span class="badge red">You are here</span> <b>First 50 drivers — FREE</b> <span class="mut">($10.99 struck through — the first 50 ride free until regular pricing starts; then your price is $10.99/month, never $24.99, and you get an alert before it changes)</span></p>
   <p><b>Drivers 51–150 — $10.99/month</b> <span class="mut">locked at that price for as long as you stay</span></p>
   <p><b>After 150 drivers — $24.99/month</b> <span class="mut">for new drivers joining then</span></p></div>`:''}`;
 }
@@ -1251,7 +1251,9 @@ async function adminExtras(){
     <td><input id="plan-stripe-${p.id}" value="${esc(p.stripe_price_id||'')}" placeholder="price_…" style="padding:7px"></td>
     <td><input id="plan-active-${p.id}" type="checkbox" ${p.active?'checked':''} style="width:auto"></td>
     <td><button class="btn small" onclick="savePlan('${p.id}')">Save</button></td></tr>`).join('')}
-  </table><p class="mut">Shipper prices are blank on purpose — set them by company size when you're ready. Driver prices are Daniel's ladder: the first 50 drivers free, then $10.99/mo until 150 drivers, then $24.99/mo. Flip the active plan in this table as each step fills — the other two rows sit inactive, ready.</p></div>
+  </table><p class="mut">Shipper prices are blank on purpose — set them by company size when you're ready.
+  <p style="margin-top:10px"><button class="btn small navy" onclick="ladderStep('early')">Step 2 — first 50 full: turn on $10.99 Early</button>
+  <button class="btn small" onclick="ladderStep('regular')">Step 3 — 150 drivers in: turn on $24.99, move the first 50 to $10.99 + alert them</button></p> Driver prices are Daniel's ladder: the first 50 drivers free, then $10.99/mo until 150 drivers, then $24.99/mo. Flip the active plan in this table as each step fills — the other two rows sit inactive, ready.</p></div>
   <h2>Subscriptions</h2>
   ${(su.data||[]).map(s=>`<div class="load"><strong>${esc(emailOf(s.profile_id))}</strong> — ${esc(s.subscription_plans?.name||'Plan')}
     <span class="badge ${s.status==='active'?'green':'gold'}">${esc(s.status.replace('_',' '))}</span>
@@ -1290,6 +1292,13 @@ window.setAppStatus=async(id,status)=>{
 window.setDAppStatus=async(id,status)=>{
   const {error}=await sb.from('driver_applications').update({status}).eq('id',id);
   if(error)return say(error.message,false);say('Application updated.');render();
+};
+window.ladderStep=async step=>{
+  if(step==='regular'&&!confirm('Start regular pricing? New drivers will see $24.99. Every first-50 driver moves to the $10.99 Early plan and gets the alert email queued.'))return;
+  if(step==='early'&&!confirm('First 50 full? The free plan turns off and new drivers see $10.99 Early. The first 50 keep riding free until regular pricing.'))return;
+  const {data,error}=await sb.rpc(step==='early'?'start_early_pricing':'start_regular_pricing');
+  if(error)return say(error.message,false);
+  say(step==='early'?'Early pricing is on: new drivers see $10.99.':`Regular pricing is on: $24.99 for new drivers, and ${data} first-50 driver(s) moved to $10.99 with the alert queued.`);render();
 };
 window.setSOSApp=async(id,driverId,status)=>{
   const {error}=await sb.from('sos_applications').update({status,decided_at:new Date().toISOString()}).eq('id',id);
