@@ -110,7 +110,7 @@ let viewStack=[];
 window.goBack = ()=>{ if(viewStack.length){ view = viewStack.pop(); render(); } else if(history.length>1){ history.back(); } else { location.href='../'; } };
 function updateBackbar(){ const b=document.getElementById('backbar'); if(!b) return; if(view==='home') viewStack=[]; b.classList.remove('hidden'); }
 function renderNav(){
-  const items = [['quote','Get a quote']];
+  const items = [];
   if(profile?.role==='shipper') items.push(['shipper','Book a load'],['myloads','My loads'],['track','Live tracking'],['plan','Plan & billing']);
   if(profile?.role==='driver') items.push(['board','Load board'],['myloads','My loads'],['sos','SOS'],['pay','My pay'],['plan','Plan & billing'],['credentials','My credentials']);
   if(profile?.role==='admin') items.push(['admin','Backend'],['watch','Watch drivers'],['board','Load board'],['sos','SOS']);
