@@ -111,7 +111,7 @@ function renderNav(){
   if(profile?.role==='shipper') items.push(['shipper','Book a load'],['myloads','My loads'],['track','Live tracking'],['plan','Plan & billing']);
   if(profile?.role==='driver') items.push(['board','Load board'],['myloads','My loads'],['sos','SOS'],['pay','My pay'],['plan','Plan & billing'],['credentials','My credentials']);
   if(profile?.role==='admin') items.push(['admin','Backend'],['watch','Watch drivers'],['board','Load board'],['sos','SOS']);
-  if(!user) items.push(['login','Log in'],['join','Join']);
+  if(!user) items.push(['login','Log in'],['joinship','Join']);
   else items.push(['logout','Log out']);
   nav.innerHTML = `<button onclick="location.href='../'">Home</button>` + items.map(([v,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('');
 }
@@ -127,13 +127,17 @@ function render(){
   clearView();
   // A signed-in user NEVER sees the sign-in or join screens again — if
   // anything routes them there, send them to their role's home instead.
-  if(user && (view==='login' || view==='join')) view = homeView();
+  if(user && (view==='login' || view==='join' || view==='joinship' || view==='appshort' || view==='appfull' || view==='appdone')) view = homeView();
   renderNav();
   renderWhoami();
   updateBackbar();
   if(user && !profile) return vFinishProfile();
   if(view==='login') return vLogin();
   if(view==='join') return vJoin();
+  if(view==='joinship') return vJoinShip();
+  if(view==='appshort') return vAppShort();
+  if(view==='appfull') return vAppFull();
+  if(view==='appdone') return vAppDone();
   if(view==='quote') return vQuote();
   if(view==='plan') return vPlan();
   if(view==='pay') return vPay();
@@ -155,7 +159,7 @@ function vHome(){
     <div class="card"><h2>Get a quote</h2><p class="sub">See your estimated all-in price for your lane right away — your guaranteed quote is sent to your email.</p>
     <button class="btn navy" onclick="go('quote')">Get my estimate</button></div>
     <div class="card"><h2>Book a load</h2><p class="sub">Enroll your company, save your docks and entry rules, book a load in a few taps.</p>
-    <button class="btn" onclick="go('${profile?.role==='shipper'?'shipper':'join'}')">Book a load</button></div>
+    <button class="btn" onclick="go('${profile?.role==='shipper'?'shipper':'joinship'}')">Book a load</button></div>
   </div>`;
 }
 function vLogin(){
@@ -163,7 +167,7 @@ function vLogin(){
   <form id="f">${field('Email','email','type="email" autocomplete="email"',true)}
   ${field('Password','password','type="password" autocomplete="current-password"',true)}
   <button class="btn">Log in</button></form>
-  <p class="mut">New here? <a href="#" onclick="go('join');return false">Join RailRunner</a></p></div>
+  <p class="mut">New here? <a href="#" onclick="go('joinship');return false">Join RailRunner</a></p></div>
   <div style="max-width:520px">${downloadAppHTML()}</div>`;
   document.getElementById('f').onsubmit = async e=>{
     e.preventDefault();const d=formData(e.target);
@@ -199,6 +203,108 @@ function vJoin(){
     view = d.role==='driver' ? 'credentials' : 'shipper'; render();
   };
 }
+
+/* -------- Join as a shipper: three options (Daniel, Dec 28, 2026) --------
+   Waiting list (existing form page), short application, complete
+   application. Short + complete save to shipper_applications. */
+function vJoinShip(){
+  app.innerHTML = `<h1>Join RailRunner</h1><p class="sub">Three ways in — pick the one that fits where you are.</p>
+  <div class="grid">
+    <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when booking opens.</p>
+    <button class="btn navy" onclick="location.href='../join/shipper/'">Join the waiting list</button></div>
+    <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about your company and your freight — about two minutes.</p>
+    <button class="btn" onclick="go('appshort')">Start the short application</button></div>
+    <div class="card"><h2>Complete application</h2><p class="sub">The full shipper application — company, contacts, billing, shipping profile and references. Fill it out once and you're set up to ship.</p>
+    <button class="btn" onclick="go('appfull')">Start the complete application</button></div>
+  </div>
+  <p class="mut" style="margin-top:14px">Driving instead? <a href="#" onclick="go('join');return false">Join as a driver</a></p>`;
+}
+let appKind='';
+async function submitApp(kind, top, details){
+  const {error} = await sb.from('shipper_applications').insert({kind, company_name:top.company_name||'', contact_name:top.contact_name||'', email:top.email||'', phone:top.phone||'', details});
+  if(error) return say(error.message,false);
+  appKind = kind; view='appdone'; render();
+}
+function vAppDone(){
+  app.innerHTML = `<h1>Application received</h1><div class="card" style="max-width:560px">
+  <p class="sub">Thanks — your ${appKind==='full'?'complete':'short'} shipper application is in. We review every application by hand and reply by email. RailRunner launches in 2027, and approved shippers get early access.</p>
+  <button class="btn" onclick="go('quote')">Get a quote meanwhile</button>
+  <button class="btn ghost" onclick="go('home')">Back to start</button></div>`;
+}
+function vAppShort(){
+  app.innerHTML = `<h1>Short shipper application</h1><p class="sub">The basics — about two minutes. Rather get everything set up at once? <a href="#" onclick="go('appfull');return false">Use the complete application</a>.</p>
+  <div class="card" style="max-width:560px"><form id="f">
+  ${field('Company name','company_name','autocomplete="organization"',true)}
+  ${field('Your name','contact_name','autocomplete="name"',true)}
+  ${field('Email','email','type="email" autocomplete="email"',true)}
+  ${field('Phone','phone','type="tel" autocomplete="tel"',true)}
+  ${field('Company city','city')}
+  ${field('State','state')}
+  ${field('What do you ship?','commodity','',true)}
+  ${sel('Loads per week','loads_week',[['1-5','1\u20135'],['6-20','6\u201320'],['21-50','21\u201350'],['50+','50+']])}
+  ${field('Main lanes (for example Atlanta to Philadelphia)','lanes')}
+  ${area('Anything else we should know?','notes')}
+  <button class="btn">Send my application</button></form></div>`;
+  document.getElementById('f').onsubmit = async e=>{
+    e.preventDefault(); const d = formData(e.target);
+    await submitApp('short', d, {city:d.city||'', state:d.state||'', commodity:d.commodity||'', loads_week:d.loads_week||'', lanes:d.lanes||'', notes:d.notes||''});
+  };
+}
+function vAppFull(){
+  app.innerHTML = `<h1>Complete shipper application</h1><p class="sub">The industry-standard application — fill it out once and your company is set up to ship with RailRunner.</p>
+  <form id="f">
+  <div class="card"><h2>Your company</h2>
+  ${field('Legal company name','company_name','autocomplete="organization"',true)}
+  ${field('DBA (if different)','dba')}
+  ${sel('Business type','biz_type',[['Corporation','Corporation'],['LLC','LLC'],['Partnership','Partnership'],['Sole proprietor','Sole proprietor']])}
+  ${field('EIN (last 4 digits)','ein_last4','maxlength="4" inputmode="numeric"')}
+  ${field('Years in business','years','type="number" min="0"')}
+  ${field('Street address','address','autocomplete="street-address"',true)}
+  ${field('City','city','autocomplete="address-level2"',true)}
+  ${field('State','state','autocomplete="address-level1"',true)}
+  ${field('ZIP','zip','autocomplete="postal-code"',true)}
+  ${field('Company phone','company_phone','type="tel"')}
+  ${field('Website','website','placeholder="https://"')}
+  </div>
+  <div class="card"><h2>Contacts</h2>
+  ${field('Primary contact name','contact_name','autocomplete="name"',true)}
+  ${field('Title','title')}
+  ${field('Email','email','type="email" autocomplete="email"',true)}
+  ${field('Phone','phone','type="tel" autocomplete="tel"',true)}
+  ${field('Billing contact name','billing_name')}
+  ${field('Billing email (accounts payable)','billing_email','type="email"')}
+  ${field('Billing address (if different)','billing_address')}
+  </div>
+  <div class="card"><h2>Your freight</h2>
+  ${field('What do you ship?','commodity','',true)}
+  ${sel('Loads per week','loads_week',[['1-5','1\u20135'],['6-20','6\u201320'],['21-50','21\u201350'],['50+','50+']],true)}
+  <label>Container sizes you use</label>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 10px">${SIZES.map(z=>`<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" name="sizes" value="${esc(z)}" style="width:auto">${esc(z)}</label>`).join('')}</div>
+  ${sel('Pickup style','pickup_pref',[['both','Live and drop'],['live','Live \u2014 driver waits'],['drop','Drop \u2014 pick up when ready']])}
+  ${area('Main lanes','lanes','For example: Atlanta, GA to Philadelphia, PA \u2014 6 loads a week')}
+  ${area('Shipping locations','locations','One per line: facility name and full address')}
+  </div>
+  <div class="card"><h2>References</h2>
+  ${field('Bank name','bank_name')}
+  ${field('Bank phone','bank_phone','type="tel"')}
+  ${field('Trade reference 1 \u2014 company','ref1_name')}
+  ${field('Trade reference 1 \u2014 contact and phone','ref1_contact')}
+  ${field('Trade reference 2 \u2014 company','ref2_name')}
+  ${field('Trade reference 2 \u2014 contact and phone','ref2_contact')}
+  </div>
+  <div class="card"><h2>Agreement</h2>
+  <label style="display:flex;gap:9px;align-items:flex-start;margin:0 0 10px"><input type="checkbox" required style="width:auto;margin-top:5px"> <span>I confirm this information is accurate and I agree to be contacted about shipping with RailRunner. *</span></label>
+  ${field('Type your full name as your signature','signature','autocomplete="name"',true)}
+  ${field('Title','sig_title')}
+  <button class="btn">Send my complete application</button></div>
+  </form>`;
+  document.getElementById('f').onsubmit = async e=>{
+    e.preventDefault(); const d = formData(e.target);
+    d.sizes = [...e.target.querySelectorAll('input[name="sizes"]:checked')].map(x=>x.value);
+    await submitApp('full', d, d);
+  };
+}
+
 function vFinishProfile(){
   app.innerHTML = `<h1>Finish your account</h1><div class="card" style="max-width:560px"><form id="f">
   ${sel('I am a','role',[['shipper','Shipper'],['driver','Driver']],true)}
@@ -826,7 +932,7 @@ window.viewDoc=async path=>{
 /* ---------------- Admin: launch features ---------------- */
 async function adminExtras(){
   const el=document.getElementById('admin-extras'); if(!el) return;
-  const [rc,qr,pl,su,pm,nt,pf,lm,dm]=await Promise.all([
+  const [rc,qr,pl,su,pm,nt,pf,lm,dm,sa]=await Promise.all([
     sb.from('rate_cards').select('*').order('origin_city').order('container_size'),
     sb.from('quote_requests').select('*').order('created_at',{ascending:false}).limit(25),
     sb.from('subscription_plans').select('*').order('audience').order('sort'),
@@ -835,7 +941,8 @@ async function adminExtras(){
     sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(25),
     sb.from('profiles').select('id,email,full_name,role'),
     sb.from('loads').select('id,load_number'),
-    sb.from('drivers').select('id,legal_name')]);
+    sb.from('drivers').select('id,legal_name'),
+    sb.from('shipper_applications').select('*').order('created_at',{ascending:false}).limit(50)]);
   if(rc.error){el.innerHTML=`<div class="card"><h2>Launch features</h2>
     <p class="mut">The launch-features database update has not been applied yet. Run <strong>shippers/migrations/2026-12-21-launch-features.sql</strong> once in the Supabase SQL Editor to turn on the quote engine, notifications, plans, documents, credential checks, and pay records.</p></div>`;return}
   const emailOf=id=>(pf.data||[]).find(p=>p.id===id)?.email||'—';
@@ -873,6 +980,13 @@ async function adminExtras(){
     <p class="mut">${q.origin_address?`Pickup: ${esc(q.origin_address)}, ${esc(q.origin_city)}, ${esc(q.origin_state)} ${esc(q.origin_zip||'')}<br>`:''}${q.dest_address?`Delivery: ${esc(q.dest_address)}, ${esc(q.dest_city)}, ${esc(q.dest_state)} ${esc(q.dest_zip||'')}<br>`:''}${esc(q.email)}${q.ship_date?` · Ships ${esc(q.ship_date)}`:''}${q.weight_lbs?` · Weight ${Number(q.weight_lbs).toLocaleString()} lbs${q.weight_assumed?' (assumed max — none given)':''}`:''} · ${new Date(q.created_at).toLocaleString()}</p>
     ${q.status==='new'?`<button class="btn small" onclick="setQuoteStatus('${q.id}','priced')">Mark priced (rate emailed)</button>`:''}
     ${q.status!=='closed'?`<button class="btn small ghost" onclick="setQuoteStatus('${q.id}','closed')">Close</button>`:''}</div>`).join('')||'<p class="mut">No quote requests.</p>'}
+  <h2>Shipper applications</h2>
+  ${(sa&&sa.data||[]).map(a=>{const t=a.details||{};return `<div class="load"><strong>${esc(a.company_name)}</strong>
+    <span class="badge ${a.kind==='full'?'gold':''}">${a.kind==='full'?'Complete application':'Short application'}</span><span class="badge ${a.status==='new'?'gold':a.status==='approved'?'green':''}">${esc(a.status)}</span>
+    <p class="mut">${esc(a.contact_name)} · ${esc(a.email)} · ${esc(a.phone)}<br>${t.commodity?`Ships: ${esc(t.commodity)}`:''}${t.loads_week?` · ${esc(t.loads_week)} loads/week`:''}${t.city?` · ${esc(t.city)}${t.state?', '+esc(t.state):''}`:''}${t.address?`<br>${esc(t.address)}, ${esc(t.city||'')}, ${esc(t.state||'')} ${esc(t.zip||'')}`:''}${t.ein_last4?`<br>EIN last 4: ${esc(t.ein_last4)}`:''}${t.sizes&&t.sizes.length?` · Sizes: ${t.sizes.map(esc).join(', ')}`:''}${t.signature?`<br>Signed: ${esc(t.signature)}`:''} · ${new Date(a.created_at).toLocaleString()}</p>
+    ${a.status==='new'?`<button class="btn small" onclick="setAppStatus('${a.id}','reviewed')">Mark reviewed</button>`:''}
+    ${a.status!=='approved'?`<button class="btn small" onclick="setAppStatus('${a.id}','approved')">Approve</button>`:''}
+    ${a.status!=='closed'?`<button class="btn small ghost" onclick="setAppStatus('${a.id}','closed')">Close</button>`:''}</div>`}).join('')||'<p class="mut">No shipper applications yet.</p>'}
   <h2>Driver pay records</h2>
   ${(pm.data||[]).map(p=>`<div class="load"><strong>${esc(loadNo(p.load_id))}</strong> · ${esc(dName(p.driver_id))}
     <span class="badge ${p.status==='paid'?'green':'gold'}">${esc(p.status)}</span>
@@ -921,6 +1035,10 @@ window.addRateCard=async e=>{
   const {error}=await sb.from('rate_cards').insert({origin_city:d.origin_city,origin_state:d.origin_state||'',dest_city:d.dest_city,dest_state:d.dest_state||'',container_size:d.container_size,needs_rates:true});
   if(error){say(error.message,false);return false}
   say('Lane added — now enter its rates.');render();return false;
+};
+window.setAppStatus=async(id,status)=>{
+  const {error}=await sb.from('shipper_applications').update({status}).eq('id',id);
+  if(error)return say(error.message,false);say('Application updated.');render();
 };
 window.setQuoteStatus=async(id,status)=>{
   const {error}=await sb.from('quote_requests').update({status}).eq('id',id);
