@@ -91,6 +91,8 @@
   .dropPanel.open{display:block}
   .pickupNotice{margin:0 0 12px;font-weight:600;line-height:1.45}
   .pickupNotice b{color:var(--navy)}
+  .dropAlert{background:#EAF6EF;border:1px solid var(--green);color:var(--green-dark);border-radius:12px;padding:12px 14px;font-weight:700;opacity:1}
+  .dropAlert b{color:var(--green-dark)}
   .sendDriverBtn{width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font-size:16px;font-weight:800;padding:13px 22px;min-height:52px;margin:0}
   .sendDriverBtn:hover{background:var(--green-dark)}
   .sendDriverBtn[disabled]{background:var(--soft);color:var(--body);cursor:not-allowed;opacity:1}
@@ -489,16 +491,14 @@
     dropChip.setAttribute("aria-pressed", state.live ? "false":"true");
     var heading=$("pickupHeading"), notice=$("pickupNotice");
     var note=$("liveDropNote");
+    note.classList.toggle("dropAlert", !state.live);
+    notice.classList.toggle("dropAlert", !state.live);
     if(state.live){
       note.textContent="Live load: the driver waits while the container is loaded.";
-      note.style.color=""; note.style.fontWeight="";
-      notice.style.color="";
       heading.textContent="Live load — driver waits";
       notice.innerHTML="Live load: the driver waits while the container is loaded. Hit <b>Pick up</b> to send the driver to pickup.";
     }else{
       note.textContent="Drop: you have 48 hours to pick up the load or you'll get charged.";
-      note.style.color="#1D9E57"; note.style.fontWeight="700";
-      notice.style.color="#1D9E57";
       heading.textContent="Drop — 48 hours to pick up";
       notice.innerHTML="Drop: you have 48 hours to pick up the load or you'll get charged. Hit <b>Pick up</b> within 48 hours and we'll send a driver.";
     }
