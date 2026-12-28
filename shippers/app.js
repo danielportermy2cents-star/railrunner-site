@@ -663,6 +663,7 @@ async function vQuote(){
   <label>Live or drop?</label>
   <div id="q-pickup-chips" style="display:flex;gap:9px;flex-wrap:wrap">${[['live','Live — driver waits'],['drop','Drop — pick up when ready']].map(([v,t],i)=>`<button type="button" class="chip${i===0?' on':''}" data-pickup="${v}">${t}</button>`).join('')}</div>
   <input type="hidden" name="pickup_type" id="q-pickup" value="live">
+  <p class="mut" id="q-pickup-note" style="margin:6px 0 0">Live load: the driver waits while the container is loaded.</p>
   ${field('Ship date','ship_date','type="date"')}
   ${field('Weight (lbs) — if you know it','weight_lbs','type="number" min="0" placeholder="e.g. 32000"')}
   <label>How often do you have this lane?</label>
@@ -680,8 +681,9 @@ async function vQuote(){
   applyDraft('q');
   const qSize=document.getElementById('q-size'),qChips=document.querySelectorAll('#q-size-chips .chip');
   if(qSize&&qChips.length){ const syncChips=()=>qChips.forEach(c=>c.classList.toggle('on',c.dataset.size===qSize.value)); qChips.forEach(c=>c.onclick=()=>{qSize.value=c.dataset.size;syncChips();}); syncChips(); }
-  const qPickup=document.getElementById('q-pickup'),qPChips=document.querySelectorAll('#q-pickup-chips .chip');
-  if(qPickup&&qPChips.length){ const syncP=()=>qPChips.forEach(c=>c.classList.toggle('on',c.dataset.pickup===qPickup.value)); qPChips.forEach(c=>c.onclick=()=>{qPickup.value=c.dataset.pickup;syncP();}); syncP(); }
+  const qPickup=document.getElementById('q-pickup'),qPChips=document.querySelectorAll('#q-pickup-chips .chip'),qPNote=document.getElementById('q-pickup-note');
+  const pickupNotes={live:'Live load: the driver waits while the container is loaded.',drop:"Drop: you have 48 hours to pick up the load or you'll get charged."};
+  if(qPickup&&qPChips.length){ const syncP=()=>{qPChips.forEach(c=>c.classList.toggle('on',c.dataset.pickup===qPickup.value)); if(qPNote)qPNote.textContent=pickupNotes[qPickup.value]||'';}; qPChips.forEach(c=>c.onclick=()=>{qPickup.value=c.dataset.pickup;syncP();}); syncP(); }
   const fq=document.getElementById('q-freq'),fqWrap=document.getElementById('q-freq-wrap'),fqInfo=document.getElementById('q-freq-info'),fqNote=document.getElementById('q-freq-note');
   if(fq&&fqWrap){ const syncFreq=()=>fqWrap.classList.toggle('hidden',fq.value!=='custom'); fq.onchange=syncFreq; syncFreq(); }
   if(fqInfo&&fqNote){ fqInfo.onclick=()=>fqNote.classList.toggle('hidden'); }

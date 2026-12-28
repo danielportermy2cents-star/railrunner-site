@@ -110,6 +110,7 @@ footer a{color:var(--orange)}
     <button type="button" class="chip" data-pickup="drop">Drop — pick up when ready</button>
   </div>
   <input type="hidden" name="pickup_type" id="q-pickup" value="live">
+  <p class="mut" id="q-pickup-note" style="margin:6px 0 0">Live load: the driver waits while the container is loaded.</p>
   <label>Ship date</label><input name="ship_date" type="date">
   <label>Weight (lbs) — if you know it</label><input name="weight_lbs" type="number" min="0" placeholder="e.g. 32000">
   <label>How often do you have this lane?</label>
@@ -152,9 +153,12 @@ document.querySelectorAll('#size-chips .chip').forEach(ch => ch.onclick = () => 
   ch.classList.add('on'); sizeInput.value = ch.dataset.size;
 });
 const pickupInput = document.getElementById('q-pickup');
+const pickupNote = document.getElementById('q-pickup-note');
+const pickupNotes = { live: 'Live load: the driver waits while the container is loaded.', drop: "Drop: you have 48 hours to pick up the load or you'll get charged." };
 document.querySelectorAll('#pickup-chips .chip').forEach(ch => ch.onclick = () => {
   document.querySelectorAll('#pickup-chips .chip').forEach(c => c.classList.remove('on'));
   ch.classList.add('on'); pickupInput.value = ch.dataset.pickup;
+  if (pickupNote) pickupNote.textContent = pickupNotes[ch.dataset.pickup] || '';
 });
 const fq = document.getElementById('q-freq'), fqWrap = document.getElementById('q-freq-wrap'),
       fqInfo = document.getElementById('q-freq-info'), fqNote = document.getElementById('q-freq-note');
