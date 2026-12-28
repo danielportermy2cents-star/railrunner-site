@@ -1284,7 +1284,7 @@ function fillTrackBox(l,d){
 const sigState={};
 function wireSig(id){
   const cv=document.getElementById('sig-'+id); if(!cv) return;
-  const ctx=cv.getContext('2d'); ctx.lineWidth=2; ctx.lineCap='round'; ctx.strokeStyle='#16283f';
+  const ctx=cv.getContext('2d'); ctx.lineWidth=2; ctx.lineCap='round'; ctx.strokeStyle='#12222F';
   let down=false;
   const pt=e=>{ const r=cv.getBoundingClientRect();
     return [(e.clientX-r.left)*(cv.width/r.width),(e.clientY-r.top)*(cv.height/r.height)]; };
@@ -1447,7 +1447,7 @@ window.printInvoice=async id=>{
   const w=window.open('','_blank');
   if(!w) return say('Allow pop-ups to print the invoice.',false);
   w.document.write(`<html><head><title>RailRunner invoice ${esc(l.load_number)}</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#16283f}h1{color:#0b2447}td{padding:6px 16px 6px 0}</style></head><body>
+  <style>body{font-family:Arial,sans-serif;padding:32px;color:#12222F}h1{color:#0A2540}td{padding:6px 16px 6px 0}</style></head><body>
   <h1>RailRunner — Invoice</h1><p>Freight transportation made simple.</p>
   <table>
   <tr><td><strong>Load</strong></td><td>${esc(l.load_number)} (Tracking ${esc(l.tracking_number)})</td></tr>
@@ -1514,7 +1514,7 @@ async function buildTrackMap(l){
   let truck=null, dest=null;
   if(p) truck=truckMarker(p.lat,p.lng,'Your driver — '+new Date(p.created_at).toLocaleTimeString()).addTo(m);
   if(df&&df.lat!=null) dest=L.marker([df.lat,df.lng],{icon:L.divIcon({className:'',html:'<div class="destpin">📍</div>',iconSize:[26,26],iconAnchor:[13,20]})}).addTo(m).bindPopup('Delivery: '+esc(df.name));
-  if(truck&&dest&&p){ const line=L.polyline([[p.lat,p.lng],[df.lat,df.lng]],{color:'#12325f',weight:3,dashArray:'6 8'}).addTo(m); m.fitBounds(line.getBounds().pad(0.25)); }
+  if(truck&&dest&&p){ const line=L.polyline([[p.lat,p.lng],[df.lat,df.lng]],{color:'#0E3054',weight:3,dashArray:'6 8'}).addTo(m); m.fitBounds(line.getBounds().pad(0.25)); }
   trackMaps[l.id]={map:m,truck,df};
   updatePosLine(l.id,p,df);
 }
