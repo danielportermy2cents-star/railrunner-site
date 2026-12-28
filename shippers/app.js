@@ -1051,9 +1051,9 @@ function vJoinDrv(){
     <div class="card"><h2>Waiting list</h2><p class="sub">Just save my spot. Name and email and you're on the list for the 2027 launch — first to hear when loads open up.</p>
     <button class="btn navy" onclick="location.href='../join/driver/'">Join the waiting list</button></div>
     <div class="card"><h2>Short application</h2><p class="sub">The quick way in. A few basics about you, your CDL and your experience — about two minutes.</p>
-    <button class="btn" onclick="go('dappshort')">Start short</button></div>
+    <button class="btn lite" onclick="go('dappshort')">Start short</button></div>
     <div class="card"><h2>Complete application</h2><p class="sub">The full industry-standard driver application — license, experience, driving record and work history. Fill it out once and you're set up to drive.</p>
-    <button class="btn" onclick="go('dappfull')">Start complete</button></div>
+    <button class="btn lite" onclick="go('dappfull')">Start complete</button></div>
   </div>
   <p class="mut" style="margin-top:14px">Ready to create your account instead? <a href="#" onclick="go('join');return false">Create your driver account</a></p>`;
 }
