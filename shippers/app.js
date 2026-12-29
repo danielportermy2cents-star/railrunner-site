@@ -637,6 +637,16 @@ window.pickupNow=async id=>{
   await sb.from('load_events').insert({load_id:id,step:'pickup_requested',note:'Shipper pressed Pick up',created_by:user.id});
   say('Pick up sent. A driver is being dispatched.');
 };
+/* SOS RESCUE PAY MODEL (Daniel, Dec 28, 2026 — supersedes the earlier
+   percentage options): the rescue driver is paid for the leg from the
+   rescue pickup to the drop-off, in time: miles / 60 = hours, at
+   $150/hour, with a $150 MINIMUM. Add $75 when a chain pull-out is
+   needed (can_move = pull_out). Add a fuel surcharge (working figure
+   20% of the rescue pay — Daniel has not set the exact surcharge yet).
+   The rescue pay comes OUT of the down driver's load pay; the down
+   driver keeps the rest. The rescue driver does NOT inherit the whole
+   load pay. When billing is built: at delivery, split driver_pay —
+   rescue driver gets the computed rescue pay, down driver the rest. */
 async function vSOS(){
   const d = profile?.role==='driver' ? await myDriver() : null;
   const {data:open}=await sb.from('sos_requests').select('*').in('status',['open','claimed','hooked']).order('created_at',{ascending:false});
@@ -650,7 +660,7 @@ async function vSOS(){
     <p class="sub">${d.sos_on?'🟢 Your SOS is ON — drivers near you can see you as an available rescuer, and you can claim rescues.':'⚪ Your SOS is OFF — nobody sees you as a rescuer until you turn it on.'}</p>
     <button class="btn ${d.sos_on?'ghost':'navy'}" onclick="toggleSOS()">${d.sos_on?'Turn SOS off':'Turn SOS on — I can rescue'}</button></div>`
   :d&&isApproved(d)?`<div class="card"><h2>Become an SOS driver</h2>
-    <p class="sub">SOS drivers rescue loads when a driver goes down — accident, breakdown, out of service, sick, or flat-out fatigued. You get paid for the rescue: the load pay follows the load to you, plus a rescue fee and fuel from RailRunner. Applying is free right now; the certification fee starts when the platform launches.</p>
+    <p class="sub">SOS drivers rescue loads when a driver goes down — accident, breakdown, out of service, sick, or flat-out fatigued. You get paid for the rescue by the leg you run: the miles from the rescue pickup to the drop-off pay $150 an hour (60 miles = 1 hour), with a $150 minimum, plus $75 if you have to chain-pull the down truck out from under the load, plus a fuel surcharge. It comes out of the down driver's load pay — you earn for the leg you finish, not the whole load. Applying is free right now; the certification fee starts when the platform launches.</p>
     <button class="btn navy" onclick="go('sosapply')">Apply to be an SOS driver</button></div>`:''}
   ${d?'<div id="sos-nearby"></div>':''}
   ${d?`<div class="card"><h2>Your rescue record</h2>
@@ -676,7 +686,7 @@ async function vSOS(){
     <p class="mut">${esc(s.location_text||'')} · ${new Date(s.created_at).toLocaleString()}
     ${s.can_move?`<br>Truck: ${esc(s.can_move.replaceAll('_',' '))} · Weather: ${esc((s.weather||'').replaceAll('_',' '))} · Urgency: ${esc((s.urgency||'').replaceAll('_',' '))}`:''}
     ${s.conditions?`<br>Conditions: ${esc(s.conditions)}`:''}
-    ${s.status==='open'?`<br>💵 Rescue pay: ${s.load_id&&sosPayMap[s.load_id]?`this load pays $${(sosPayMap[s.load_id]/100).toLocaleString()} — the pay follows the load to you, `:'a percentage of the load pay, '}plus a rescue fee and fuel from RailRunner.`:''}
+    ${s.status==='open'?`<br>💵 Rescue pay: $150/hour for the miles from pickup to drop-off (60 miles = 1 hour), $150 minimum, +$75 if a chain pull-out is needed, plus a fuel surcharge — paid out of the down driver's load pay.`:''}
     ${s.lat?`<br>📍 <a target="_blank" href="https://maps.google.com/?q=${s.lat},${s.lng}">Live location</a>`:''}
     ${s.eta_minutes&&s.status==='claimed'?`<br>🚑 Rescue driver ETA: about ${s.eta_minutes} min`:''}</p>
     ${d?.sos_certified && s.driver_id!==d.id && s.status==='open'?`<button class="btn small" onclick="claimSOS('${s.id}')">Claim this rescue</button>`:''}
