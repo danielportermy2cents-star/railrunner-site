@@ -210,8 +210,12 @@ html,body{
 }
 .phone-screen{
   background:#fff;border-radius:28px;
-  overflow:hidden;min-height:620px;position:relative;
+  overflow:hidden;position:relative;
   display:flex;flex-direction:column;
+  /* Bounded app shell: the tab bar always stays inside the screen and the
+     screen body scrolls internally, instead of the page growing past the window */
+  height:min(760px, calc(100dvh - 300px));
+  min-height:600px;
 }
 .screen{display:none;flex-direction:column;flex:1;min-height:0;animation:fadeIn .25s ease}
 .screen.active{display:flex}
@@ -686,6 +690,9 @@ html,body{
 .atab span{font-size:.58rem;font-weight:800;letter-spacing:.2px;margin-top:1px}
 .atab.active{color:var(--brand);background:var(--brand-lt)}
 .atab.sos.active{color:var(--danger);background:#FEE2E2}
+.ival a{color:#1668C4;text-decoration:none;font-weight:700}
+.load-card.completed{opacity:.78}
+.done-badge{display:inline-block;background:#16A34A;color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.4px;padding:3px 9px;border-radius:999px;margin-bottom:7px}
 
 /* ══════════════════════════════════════════
    RESCUE / SOS NETWORK
@@ -1030,7 +1037,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet"></head>
 <body>
 <div style="position:fixed;top:10px;left:10px;z-index:9999;display:flex;gap:8px">
-<button onclick="history.back()" style="background:#0A2540;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px;cursor:pointer;font-family:'Barlow',sans-serif;box-shadow:0 4px 14px rgba(10,37,64,.3)">← Back</button>
+<button onclick="appBack()" style="background:#0A2540;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px;cursor:pointer;font-family:'Barlow',sans-serif;box-shadow:0 4px 14px rgba(10,37,64,.3)">← Back</button>
 <a href="https://railrunner.my2cents.solutions/" style="background:#F26A1B;color:#fff;border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px;text-decoration:none;font-family:'Barlow',sans-serif;box-shadow:0 4px 14px rgba(10,37,64,.3)">Home</a>
 </div>
 
@@ -1056,7 +1063,10 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
     function rrOpenBtn(){ return '<a href="'+APP+'" style="display:inline-block;background:#0A2540;color:#fff;font-weight:800;font-size:15px;padding:11px 18px;border-radius:10px;text-decoration:none;margin-top:4px">Open the Driver App →</a>'; }
     document.getElementById('rr-dl-btn').addEventListener('click',function(){
       var p=document.getElementById('rr-dl-panel'), k=rrKind();
-      if(rrDlPrompt){ rrDlPrompt.prompt(); rrDlPrompt.userChoice.then(function(){ rrDlPrompt=null; }); p.innerHTML=''; return; }
+      if(rrDlPrompt){
+        try{ rrDlPrompt.prompt(); rrDlPrompt.userChoice.then(function(){ rrDlPrompt=null; }); p.innerHTML=''; return; }
+        catch(e){ rrDlPrompt=null; /* stale/consumed prompt — fall through to the instruction panel */ }
+      }
       if(k==='ios'){
         p.innerHTML='<p style="font-size:14px;margin:4px 0"><strong>On iPhone it\'s 3 quick taps:</strong></p>'
           + rrStep(1,'Tap this button to open the Driver App:<br>'+rrOpenBtn())
@@ -1068,14 +1078,23 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
           + rrStep(2,'When Chrome offers, tap <strong>Install</strong> — or tap the menu (⋮) → <strong>Install app</strong>. RailRunner lands on your home screen.');
       } else {
         var qrHtml='';
-        try{ var q=qrcode(0,'M'); q.addData(HERE); q.make(); qrHtml=q.createSvgTag({cellSize:5,margin:10,scalable:true}); }catch(e){}
-        p.innerHTML='<p style="font-size:14px;margin:4px 0"><strong>You\'re on a computer — grab your phone:</strong></p>'
-          + '<div style="text-align:center"><div style="display:inline-block;border:1px solid #DBE3EA;border-radius:12px;padding:10px;background:#fff;width:190px;height:190px;box-sizing:border-box">'+qrHtml+'</div></div>'
-          + rrStep(1,'Point your <strong>phone camera</strong> at the code.')
-          + rrStep(2,'Tap the <strong>RailRunner link</strong> that pops up.')
-          + rrStep(3,'On the page, tap <strong>Download the Driver App</strong> and follow the steps.');
-        var svg=p.querySelector('svg'); if(svg){ svg.style.width='168px'; svg.style.height='168px'; }
+        try{ if(typeof qrcode==='function'){ var q=qrcode(0,'M'); q.addData(HERE); q.make(); qrHtml=q.createSvgTag({cellSize:5,margin:10,scalable:true}); } }catch(e){ qrHtml=''; }
+        if(qrHtml){
+          p.innerHTML='<p style="font-size:14px;margin:4px 0"><strong>You\'re on a computer — grab your phone:</strong></p>'
+            + '<div style="text-align:center"><div style="display:inline-block;border:1px solid #DBE3EA;border-radius:12px;padding:10px;background:#fff;width:190px;height:190px;box-sizing:border-box">'+qrHtml+'</div></div>'
+            + rrStep(1,'Point your <strong>phone camera</strong> at the code.')
+            + rrStep(2,'Tap the <strong>RailRunner link</strong> that pops up.')
+            + rrStep(3,'On the page, tap <strong>Download the Driver App</strong> and follow the steps.');
+          var svg=p.querySelector('svg'); if(svg){ svg.style.width='168px'; svg.style.height='168px'; }
+        } else {
+          p.innerHTML='<p style="font-size:14px;margin:4px 0"><strong>You\'re on a computer — grab your phone:</strong></p>'
+            + rrStep(1,'On your phone, open <strong>railrunner.my2cents.solutions/driver/</strong>')
+            + rrStep(2,'Tap <strong>Download the Driver App</strong> on that page.')
+            + rrStep(3,'Follow the 3 steps to put RailRunner on your home screen — or use your browser menu → <strong>Add to Home screen</strong>.');
+        }
       }
+      if(p.scrollIntoView) p.scrollIntoView({behavior:'smooth',block:'nearest'});
+      if(window.showToast) showToast('📲 Follow the steps below to add the Driver App');
     });
   })();
   </script>
@@ -1110,7 +1129,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
         <div class="screen-hdr">
           <button class="back-btn" onclick="DS('d-login')">‹</button>
           <h2>Your Loads Today</h2>
-          <span class="badge green">5 Ready</span>
+          <span class="badge green" id="loads-ready-badge">5 Ready</span>
         </div>
         <div class="screen-body nop">
 
@@ -1200,7 +1219,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
         <div class="screen-hdr">
           <button class="back-btn" onclick="DS('d-loads')">‹</button>
           <h2 id="dt-title">Load #RR-8842</h2>
-          <span class="badge gold">Accepted ✓</span>
+          <span class="badge gold" id="dt-badge" style="display:none">Accepted ✓</span>
         </div>
         <div class="screen-body">
           <div class="info-block">
@@ -1220,7 +1239,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
             <div class="info-row"><span class="ilabel">Place</span><span class="ival" id="dt-pu-place">CSX Hulsey Yard</span></div>
             <div class="info-row"><span class="ilabel">Address</span><span class="ival" id="dt-pu-addr">1950 Main St NE, Atlanta, GA 30374</span></div>
             <div class="info-row"><span class="ilabel">Contact</span><span class="ival" id="dt-pu-contact">James Carter — yard dispatch</span></div>
-            <div class="info-row"><span class="ilabel">Phone</span><span class="ival" id="dt-pu-phone">(404) 555-0142</span></div>
+            <div class="info-row"><span class="ilabel">Phone</span><span class="ival"><a id="dt-pu-phone" href="tel:+14045550142">(404) 555-0142</a></span></div>
             <div class="info-row"><span class="ilabel">Appt.</span><span class="ival" id="dt-pu-appt">08:00 – 10:00 AM</span></div>
             <div class="info-row"><span class="ilabel">At pickup</span><span class="ival" id="dt-pu-notes">Enter off Main St and scale in. If no door is open, drop the trailer in row C.</span></div>
           </div>
@@ -1229,22 +1248,23 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
             <div class="info-row"><span class="ilabel">Place</span><span class="ival" id="dt-del-place">Walmart DC</span></div>
             <div class="info-row"><span class="ilabel">Address</span><span class="ival" id="dt-del-addr">1700 GA-155 N, McDonough, GA 30252</span></div>
             <div class="info-row"><span class="ilabel">Contact</span><span class="ival" id="dt-del-contact">Dana Whitfield — receiving</span></div>
-            <div class="info-row"><span class="ilabel">Phone</span><span class="ival" id="dt-del-phone">(470) 555-0119</span></div>
+            <div class="info-row"><span class="ilabel">Phone</span><span class="ival"><a id="dt-del-phone" href="tel:+14705550119">(470) 555-0119</a></span></div>
             <div class="info-row"><span class="ilabel">Appt.</span><span class="ival" id="dt-del-appt">12:30 – 2:30 PM</span></div>
             <div class="info-row"><span class="ilabel">At delivery</span><span class="ival" id="dt-del-notes">Live unload — driver waits. Check in at the guard shack; your door comes by text.</span></div>
           </div>
           <h3 style="margin:16px 0 6px;color:#0A2540">⚠️ Special notes</h3>
           <div style="background:#FFF6E8;border:2px solid #F26A1B;border-radius:12px;padding:12px 14px;font-weight:600;color:#5b3a12" id="dt-notes">Reefer must stay running the whole trip. Check in at Gate 3 with your BOL number. Lumpers are on site — the receipt goes to RailRunner, do not pay cash.</div>
+          <a id="dt-dispatch" href="tel:+18005550147" class="tap-btn ghost full" style="margin-top:10px;display:none;text-decoration:none;text-align:center">📞 Call RailRunner Dispatch — (800) 555-0147</a>
 
-          <!-- Per-load insurance — deducted automatically on every load -->
+          <!-- Per-load insurance — included on every load, never deducted from pay -->
           <div class="ins-card" id="ins-card" style="opacity:.95">
             <div class="ins-left">
               <div class="ins-title">Load Insurance — $500,000 Coverage <span class="badge green">AUTO</span></div>
-              <div style="font-size:.68rem;color:var(--muted);font-weight:600">Deducted automatically on every load</div>
+              <div style="font-size:.68rem;color:var(--muted);font-weight:600">Included in the load pay — nothing is deducted from you</div>
             </div>
-            <div class="ins-price" id="ins-price">$88.20<small>THIS LOAD</small></div>
+            <div class="ins-price" id="ins-price">$88.20<small>INCLUDED</small></div>
           </div>
-          <button class="tap-btn success xl full" onclick="DS('d-pickuptrip')" style="margin-top:12px">✅ ACCEPT LOAD — HEAD TO PICKUP</button>
+          <button class="tap-btn success xl full" id="dt-accept" onclick="acceptLoad()" style="margin-top:12px">✅ ACCEPT LOAD — HEAD TO PICKUP</button>
         </div>
       </div>
 
@@ -1273,7 +1293,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
           <div class="info-block" style="margin-top:4px">
             <div class="info-row"><span class="ilabel">Load</span><span class="ival" id="pu-load">#RR-8842 · Global Fresh Foods</span></div>
             <div class="info-row"><span class="ilabel">Pickup</span><span class="ival" id="pu-addr">1950 Main St NE, Atlanta, GA</span></div>
-            <div class="info-row"><span class="ilabel">Earning</span><span class="ival green-text">$587.97</span></div>
+            <div class="info-row"><span class="ilabel">Earning</span><span class="ival green-text" id="pu-earn">$587.97</span></div>
           </div>
           <button class="tap-btn success xl full" id="pu-btn" onclick="pickupArrived()" style="margin-top:12px;opacity:.4;pointer-events:none">🏁 ARRIVED — START SCAN</button>
         </div>
@@ -1285,7 +1305,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
         <div class="screen-hdr dark-hdr">
           <button class="back-btn light-back" onclick="DS('d-pickuptrip')">‹</button>
           <h2 style="color:#fff">Scan Load</h2>
-          <span style="font-size:.75rem;color:rgba(255,255,255,.6)">Step 1 of 5</span>
+          <span style="font-size:.75rem;color:rgba(255,255,255,.6)" id="scan-step-label">Step 1 of 5</span>
         </div>
         <div class="scan-screen">
           <div class="viewfinder" id="viewfinder" onclick="startScan()" style="cursor:pointer">
@@ -1382,7 +1402,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
         <div class="screen-hdr">
           <button class="back-btn" onclick="DS('d-scanresult')">‹</button>
           <h2>🚪 Gate Check-Out</h2>
-          <span class="badge green">Verified</span>
+          <span class="badge green" id="gate-badge" style="display:none">Verified ✓</span>
         </div>
         <div class="screen-body center">
           <div class="big-icon">🚪</div>
@@ -1486,17 +1506,17 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
           <div class="summary-card">
             <div class="sum-row"><span>📸 POD photo</span><span id="sum-pod">✅ Captured</span></div>
             <div class="sum-row"><span>✍️ Signed by</span><span id="sum-signer">—</span></div>
-            <div class="sum-row"><span>Load #</span><span class="mono">RR-8842</span></div>
-            <div class="sum-row"><span>Load pays</span><span>$587.97</span></div>
-            <div class="sum-row"><span>🛡️ Insurance</span><span id="sum-ins" style="color:var(--muted)">−$88.20</span></div>
-            <div class="sum-row"><span>Platform fee (7%)</span><span id="sum-fee" style="color:var(--danger)">−$41.16</span></div>
+            <div class="sum-row"><span>Load #</span><span class="mono" id="sum-loadno">RR-8842</span></div>
+            <div class="sum-row"><span>Load pays</span><span id="sum-pay">$587.97</span></div>
+            <div class="sum-row"><span>🛡️ Insurance</span><span id="sum-ins" style="color:var(--muted)">−$0.00 · Included</span></div>
+            <div class="sum-row"><span>Platform fee (7%)</span><span id="sum-fee" style="color:var(--muted)">−$0.00 · Included</span></div>
             <div class="sum-row"><span>💵 You earn</span><span class="green-text" id="sum-net">$587.97</span></div>
-            <div class="sum-row"><span>Distance</span><span>38.6 mi</span></div>
+            <div class="sum-row"><span>Distance</span><span id="sum-dist">38 mi</span></div>
             <div class="sum-row"><span>On-Time</span><span class="badge green">YES ✓</span></div>
           </div>
           <div class="next-load-hint">💰 Payment in your account within 48 hrs</div>
           <button class="tap-btn gold-btn xl full" onclick="DS('d-loads')" style="margin-top:4px">🔄 FIND NEXT LOAD</button>
-          <button class="tap-btn ghost full" onclick="DS('d-login')" style="margin-top:8px">↩ Restart Demo</button>
+          <button class="tap-btn ghost full" onclick="resetDemo()" style="margin-top:8px">↩ Restart Demo</button>
         </div>
       </div>
 
@@ -1795,12 +1815,12 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
                 </div>
                 <div class="pay-line-amt pos" id="pb-ins-amt">−$0.00</div>
               </div>
-              <div class="pay-line">
+              <div class="pay-line" style="opacity:.55">
                 <div class="pay-line-l">
                   <div class="pay-line-name">Platform fee (7%)</div>
-                  <div class="pay-line-desc">Rail Runner dispatch · 7% of the load</div>
+                  <div class="pay-line-desc">Rail Runner dispatch · included in your load pay</div>
                 </div>
-                <div class="pay-line-amt neg" id="pb-fee-amt">−$41.16</div>
+                <div class="pay-line-amt pos" id="pb-fee-amt">−$0.00</div>
               </div>
             </div>
 
@@ -1820,7 +1840,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
             </div>
 
             <p class="pay-note" style="margin-top:10px">
-              Up to $500,000 coverage per load — deducted automatically, no subscription.<br>
+              Up to $500,000 coverage per load — included in your pay, no subscription, no deductions.<br>
               <strong>The number you see is the number you get.</strong>
             </p>
           </div>
@@ -1921,7 +1941,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
                   <div class="week-name">Load insurance (this load)</div>
                   <div class="week-desc">Up to $500,000 · every load</div>
                 </div>
-                <div class="week-amt" id="pb-week-ins" style="color:var(--danger)">$0.00</div>
+                <div class="week-amt" id="pb-week-ins" style="color:var(--muted)">$0.00</div>
               </div>
             </div>
 
@@ -1935,7 +1955,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
             </div>
 
             <p class="pay-note" style="margin-top:10px">
-              Insurance is deducted automatically per load — never a monthly subscription.<br>
+              Insurance is included on every load — never a monthly subscription, never deducted from your pay.<br>
               Fuel and tolls are covered by Rail Runner on company loads.
             </p>
           </div>
@@ -2077,7 +2097,7 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
             </div>
           </div>
           <button class="tap-btn primary lg full" onclick="DS('d-pay')">💰 View Pay Breakdown</button>
-          <button class="tap-btn ghost full" onclick="DS('d-login')">↩ Restart Demo</button>
+          <button class="tap-btn ghost full" onclick="resetDemo()">↩ Restart Demo</button>
         </div>
       </div>
       <!-- ── APP BOTTOM NAV ── -->
@@ -2116,10 +2136,14 @@ let etaTimer = null;
 let scanTimer = null;
 let scanPhase = 0;
 
-window.DS = function(targetId) {
+/* In-app navigation history — the page header "← Back" walks this stack and
+   can never leave the demo (no history.back()). */
+const navStack = [];
+window.DS = function(targetId, fromBack) {
   const prev = document.getElementById(currentStep);
   const next = document.getElementById(targetId);
   if (!next) return;
+  if (!fromBack && currentStep !== targetId) navStack.push(currentStep);
   if (prev) prev.classList.remove('active');
   next.classList.add('active');
   const scr = document.getElementById('driver-screen');
@@ -2128,6 +2152,17 @@ window.DS = function(targetId) {
   updateProgress(targetId);
   syncTabbar(targetId);
   onEnter(targetId);
+};
+
+/* Header "← Back": back within the app; from a top-level screen (or with an
+   empty stack) go to the welcome/login screen. Never exits the page. */
+window.appBack = function() {
+  if (currentStep === 'd-login') return;
+  while (navStack.length) {
+    const prev = navStack.pop();
+    if (prev && prev !== currentStep) { DS(prev, true); return; }
+  }
+  DS('d-login', true);
 };
 
 /* ── Bottom nav ── */
@@ -2181,6 +2216,8 @@ const SCAN_PHASES=[
 ];
 function setScanScene(){
   const ph=SCAN_PHASES[Math.min(scanPhase,SCAN_PHASES.length-1)];
+  const stepLbl=document.getElementById('scan-step-label');
+  if (stepLbl) stepLbl.textContent='Step '+(Math.min(scanPhase,SCAN_PHASES.length-1)+1)+' of '+SCAN_PHASES.length;
   document.querySelectorAll('.vf-container-sim').forEach(el=>{el.innerHTML=ph.scene;});
   document.querySelectorAll('.vf-hint').forEach(el=>{el.textContent=ph.hint;});
   document.querySelectorAll('#scan-btn').forEach(el=>{el.textContent=ph.btn;el.disabled=false;});
@@ -2301,6 +2338,9 @@ window.pickupArrived = function() {
 
 /* ── Gate check-out sign-out ── */
 function gateOut() {
+  /* Scan confirmed on the previous screen — only now may the gate show Verified */
+  const gb = document.getElementById('gate-badge');
+  if (gb) gb.style.display = '';
   const t = document.getElementById('go-time');
   if (t) {
     const d = new Date();
@@ -2333,6 +2373,7 @@ window.gateSign = function() {
 };
 
 /* ── Transit: traveling simulation → counts down → auto-arrives ── */
+let etaNavT = null;
 const TRAVEL_MINS = 55;        /* real trip: 55 min  */
 const TRAVEL_SECONDS = 3;      /* demo: compress to ~3 s */
 function startETA() {
@@ -2372,7 +2413,8 @@ function startETA() {
       }
       if (btn) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; btn.textContent = '✅ CHECK IN AT DELIVERY'; }
       showToast('🏁 You have arrived — 1700 GA-155 N, McDonough, GA');
-      setTimeout(() => DS('d-delivery'), 1800);
+      if (etaNavT) clearTimeout(etaNavT);
+      etaNavT = setTimeout(() => DS('d-delivery'), 1800);
     }
   }, 250);
 }
@@ -2457,28 +2499,53 @@ window.updateSigner = function() {
 
 function pad(n) { return String(n).padStart(2,'0'); }
 
-/* ── Complete ── */
+/* ── Complete ──
+   PAY MODEL (unified): the advertised load pay IS the driver's take-home pay.
+   Platform fee and load insurance are "included" lines — never deducted. */
+let completeToastT = null;
+function currentPayNum() {
+  return parseFloat(String(currentLoad.pay).replace(/[^0-9.]/g, '')) || 0;
+}
+function markCompleted(cardId) {
+  const already = completedCards.has(cardId);
+  if (!already) {
+    completedCards.add(cardId);
+    const card = document.getElementById(cardId);
+    if (card) {
+      card.classList.add('completed');
+      if (!card.querySelector('.done-badge'))
+        card.insertAdjacentHTML('afterbegin', '<div class="done-badge">COMPLETED ✓</div>');
+    }
+    const rb = document.getElementById('loads-ready-badge');
+    if (rb) rb.textContent = (5 - completedCards.size) + ' Ready';
+  }
+  refreshDetailState();
+}
 function animateComplete() {
+  markCompleted(currentCardId);
+  const pay = currentPayNum();
   const signerEl = document.getElementById('sum-signer');
   if (signerEl) signerEl.textContent = (document.getElementById('signer-name') || {}).value || '—';
-  const feeRow = document.getElementById('sum-fee');
-  if (feeRow) feeRow.textContent = '−' + money(FEE_RATE);
-  const el = document.getElementById('big-check');
-  if (!el) return;
-  el.style.animation = 'none';
-  void el.offsetWidth;
-  el.style.animation = 'popIn .5s ease';
-
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  set('sum-loadno', currentLoad.id.replace('#', ''));
+  set('sum-pay', money(pay));
+  set('sum-dist', currentLoad.dist.split('·')[0].trim());
   const insRow = document.getElementById('sum-ins');
+  if (insRow) { insRow.textContent = '−$0.00 · Included'; insRow.style.color = 'var(--muted)'; }
+  const feeRow = document.getElementById('sum-fee');
+  if (feeRow) { feeRow.textContent = '−$0.00 · Included'; feeRow.style.color = 'var(--muted)'; }
   const netRow = document.getElementById('sum-net');
-  const ded = window.insOn ? INS_RATE : 0;
-  if (insRow) {
-    insRow.textContent = '−' + money(ded);
-    insRow.style.color = 'var(--danger)';
-  }
-  if (netRow) netRow.textContent = money(LOAD_PAY - ded);
+  if (netRow) netRow.textContent = money(pay);
 
-  setTimeout(() => showToast('💰 ' + netOf(LOAD_PAY) + ' logged! Pays out in 48 hrs.'), 600);
+  const el = document.getElementById('big-check');
+  if (el) {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = 'popIn .5s ease';
+  }
+
+  if (completeToastT) clearTimeout(completeToastT);
+  completeToastT = setTimeout(() => showToast('💰 ' + money(pay) + ' logged! Pays out in 48 hrs.'), 600);
 }
 
 /* ── Per-load insurance ── */
@@ -2490,13 +2557,14 @@ function insCost(pay) { return Math.round(pay * INS_PCT * 100) / 100; }
 function feeCost(pay) { return Math.round(pay * FEE_PCT * 100) / 100; }
 const INS_RATE = insCost(LOAD_PAY);   /* $88.20 on this load */
 const FEE_RATE = feeCost(LOAD_PAY);   /* $41.16 on this load */
-window.insOn = true;   /* insurance auto-deducted on every load */
+window.insOn = true;   /* insurance included on every load (never deducted from pay) */
 
 function money(n) {
   return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function netOf(pay) {
-  return money((window.insOn ? pay - INS_RATE : pay) - FEE_RATE);
+  /* Take-home = the advertised load pay. Fee/insurance are included, not deducted. */
+  return money(pay);
 }
 
 
@@ -2510,26 +2578,19 @@ function recalcPay() {
   const weekIns  = document.getElementById('pb-week-ins');
   const weekNet  = document.getElementById('pb-week-net');
 
-  const ded = window.insOn ? INS_RATE : 0;
-  const net = LOAD_PAY - ded - FEE_RATE;
-
+  /* Unified model: take-home = the full load pay; insurance/fee are included lines */
   if (insAmt) {
-    insAmt.textContent = ded ? '−' + money(ded) : '−$0.00';
-    insAmt.classList.toggle('neg', !!ded);
-    insAmt.classList.toggle('pos', !ded);
+    insAmt.textContent = '−$0.00';
+    insAmt.classList.remove('neg');
+    insAmt.classList.add('pos');
   }
-  if (insLine) insLine.style.opacity = ded ? '1' : '.55';
-  if (total) total.textContent = money(net);
-  if (hero) hero.textContent = money(net);
-  if (heroNote) heroNote.textContent = ded
-    ? 'Load #RR-8842 · ' + money(ded) + ' insurance deducted · paid within 48 hrs'
-    : 'Load #RR-8842 · paid within 48 hrs';
+  if (insLine) insLine.style.opacity = '.55';
+  if (total) total.textContent = money(LOAD_PAY);
+  if (hero) hero.textContent = money(LOAD_PAY);
+  if (heroNote) heroNote.textContent = 'Load #RR-8842 · paid within 48 hrs';
 
-  if (weekIns) weekIns.textContent = money(ded);
-  if (weekNet) {
-    const wk = 5498.15 - ded - Math.round(5498.15 * FEE_PCT * 100) / 100;
-    weekNet.textContent = money(wk);
-  }
+  if (weekIns) weekIns.textContent = '$0.00';
+  if (weekNet) weekNet.textContent = money(5498.15);
 }
 
 /* ── Rescue network ── */
@@ -2574,8 +2635,16 @@ window.claimRescue = function(cardId, driverName, bonus, loadPay, minsLeft) {
   if (el('rt-earn'))   el('rt-earn').textContent   = money(loadPay + bonus);
 
   showToast('🤝 You rescued ' + driverName + "'s load! Heading to pickup…");
-  setTimeout(() => DS('d-rescuetransit'), 1000);
+  if (claimNavT) clearTimeout(claimNavT);
+  claimNavT = setTimeout(() => DS('d-rescuetransit'), 1000);
 };
+let claimNavT = null;
+/* Pristine copies of the rescue cards so Restart Demo can restore them exactly */
+const RC_HTML = {}, RC_CLS = {};
+['rc1','rc2'].forEach(id => {
+  const c = document.getElementById(id);
+  if (c) { RC_HTML[id] = c.innerHTML; RC_CLS[id] = c.className; }
+});
 
 /* ── Rescue trip: live countdown of arrival time & distance ── */
 function fmtClock(ts) {
@@ -2676,10 +2745,11 @@ window.openDay = function(mi, wi, di){
 window.openLoad = function(mi, wi, di, li){
   const L = PAYD.months[mi].weeks[wi].days[di].loads[li];
   if (L.rr !== 'RR-8842') renderLoadBreakdown(L);
+  else restoreThisLoad();
   paySeg('load');
 };
 function renderLoadBreakdown(L){
-  const T = L.amt, fee = Math.round(T * 7) / 100;
+  const T = L.amt;
   const hasWait = (parseInt(L.rr.slice(3), 10) % 3 !== 0);
   const wait = hasWait ? Math.round(T * 18.4) / 100 : 0;
   const fsc = Math.round(T * 12.75) / 100;
@@ -2691,7 +2761,22 @@ function renderLoadBreakdown(L){
   setText('pb-wait-amt', '+' + money(wait));
   setText('pb-wait-desc', hasWait ? 'Wait time at the dock · shipper pays wait' : 'Drop load · no wait time');
   setText('pb-fsc-amt', '+' + money(fsc));
-  setText('pb-fee-amt', '−' + money(fee));
+  /* Fee is an included line — the total above is the full take-home pay */
+  setText('pb-fee-amt', '−$0.00');
+  setText('pb-ins-amt', '−$0.00');
+}
+/* Restore the Pay tab's original static RR-8842 breakdown (used after viewing
+   another load's drill-down, and on demo restart) */
+function restoreThisLoad(){
+  setText('pay-net', '$587.97'); setText('pb-total', '$587.97');
+  setText('pb-hero-note', 'Load #RR-8842 · paid within 48 hrs');
+  setText('pb-linehaul-amt', '+$405.00');
+  setText('pb-linehaul-desc', '1950 Main St NE, Atlanta → 1700 GA-155 N, McDonough · 38 mi');
+  setText('pb-wait-amt', '+$108.00');
+  setText('pb-wait-desc', '1 hr 30 min @ $72/hr · shipper pays wait');
+  setText('pb-fsc-amt', '+$74.97');
+  setText('pb-fee-amt', '−$0.00');
+  setText('pb-ins-amt', '−$0.00');
 }
 /* Wire the rows already on the Pay screen so they drill down too */
 document.addEventListener('DOMContentLoaded', () => {
@@ -2785,23 +2870,61 @@ const LOADS={
  'lc-5':{id:'#RR-8846',pay:'$521.40',yard:'CSX Hulsey Yard',addr:'1950 Main St NE, Atlanta, GA 30374',short:'1950 Main St NE, Atlanta, GA',shipper:'Amazon FC',puDist:9.4,type:'Live load — driver waits',dist:'20 mi · about 48 min',size:"45'",container:'HLXU 553901-2',chassis:'TTLU 77345',seal:'ML-9951208',bol:'RR-BOL-8846',commodity:'Electronics — high value',weight:'27,300 lbs',puPlace:'CSX Hulsey Yard',puContact:'James Carter — yard dispatch',puPhone:'(404) 555-0142',puAppt:'11:00 AM – 1:00 PM',puNotes:'Bring your TWIC card — the gate checks it on this load.',delPlace:'Amazon FC',delAddr:'400 Lakeside Way, Hampton, GA 30228',delContact:'Amazon receiving desk',delPhone:'(678) 555-0130',delAppt:'4:30 – 6:30 PM',delNotes:'Live unload at door 12. Stay with the truck while they unload.',notes:'High-value load — no stops between pickup and delivery, and keep the doors locked at all times.'}
 };
 let currentLoad=LOADS['lc-featured'];
+let currentCardId='lc-featured';
+let acceptedCardId=null;
+const completedCards=new Set();
 function applyLoad(){
   const L=currentLoad, set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
+  const setPhone=(id,num)=>{const e=document.getElementById(id); if(e){e.textContent=num; e.href='tel:+1'+String(num).replace(/\D/g,'');}};
   set('dt-title','Load '+L.id); set('dt-pay',L.pay);
   set('dt-type',L.type); set('dt-dist',L.dist); set('dt-shipper',L.shipper);
   set('dt-commodity',L.commodity); set('dt-weight',L.weight);
   set('dt-container',L.size+' · '+L.container); set('dt-chassis',L.chassis);
   set('dt-seal',L.seal); set('dt-bol',L.bol);
   set('dt-pu-place',L.puPlace); set('dt-pu-addr',L.addr); set('dt-pu-contact',L.puContact);
-  set('dt-pu-phone',L.puPhone); set('dt-pu-appt',L.puAppt); set('dt-pu-notes',L.puNotes);
+  setPhone('dt-pu-phone',L.puPhone); set('dt-pu-appt',L.puAppt); set('dt-pu-notes',L.puNotes);
   set('dt-del-place',L.delPlace); set('dt-del-addr',L.delAddr); set('dt-del-contact',L.delContact);
-  set('dt-del-phone',L.delPhone); set('dt-del-appt',L.delAppt); set('dt-del-notes',L.delNotes);
+  setPhone('dt-del-phone',L.delPhone); set('dt-del-appt',L.delAppt); set('dt-del-notes',L.delNotes);
   set('dt-notes',L.notes);
+  /* "Call dispatch" link appears only when this load's notes mention dispatch */
+  const dsp=document.getElementById('dt-dispatch');
+  if (dsp) dsp.style.display = /dispatch/i.test(L.notes) ? '' : 'none';
+  /* The accepted load's pay follows the whole trip flow */
   set('pu-load',L.id+' · '+L.shipper); set('pu-addr',L.short); set('pu-pay',L.pay);
+  set('pu-earn',L.pay);
   set('pu-banner','🚛 Driving to '+L.yard+' — '+L.addr);
+  refreshDetailState();
 }
+/* Detail header badge + Accept button reflect THIS load's real state:
+   "Accepted ✓" only on the load actually accepted, completed loads locked. */
+function refreshDetailState(){
+  const badge=document.getElementById('dt-badge');
+  const btn=document.getElementById('dt-accept');
+  const done=completedCards.has(currentCardId);
+  const acc=acceptedCardId===currentCardId;
+  if (badge){
+    if (done){ badge.style.display=''; badge.textContent='Completed ✓'; }
+    else if (acc){ badge.style.display=''; badge.textContent='Accepted ✓'; }
+    else badge.style.display='none';
+  }
+  if (btn){
+    if (done){
+      btn.textContent='✅ LOAD COMPLETED';
+      btn.style.opacity='.5'; btn.style.pointerEvents='none';
+    } else {
+      btn.textContent= acc ? '✅ ACCEPTED — HEAD TO PICKUP' : '✅ ACCEPT LOAD — HEAD TO PICKUP';
+      btn.style.opacity='1'; btn.style.pointerEvents='auto';
+    }
+  }
+}
+window.acceptLoad = function() {
+  if (completedCards.has(currentCardId)) return;   /* a finished load can't restart */
+  acceptedCardId = currentCardId;
+  refreshDetailState();
+  DS('d-pickuptrip');
+};
 window.selectLoad = function(cardId, target) {
-  if (LOADS[cardId]) { currentLoad=LOADS[cardId]; applyLoad(); }
+  if (LOADS[cardId]) { currentLoad=LOADS[cardId]; currentCardId=cardId; applyLoad(); }
   document.querySelectorAll('.load-card').forEach(c => c.classList.toggle('selected', c.id === cardId));
   DS(target);
 };
@@ -2856,6 +2979,66 @@ if(sec<=0){clearInterval(sosTimer);if(c)c.textContent='ARRIVED';if(b){b.style.op
 function sosSignCheck(){var a=document.getElementById('sos-sign-down').value.trim(),b=document.getElementById('sos-sign-rescue').value.trim();
 var btn=document.getElementById('sos-final-btn');var ok=a.length>2&&b.length>2;
 btn.style.opacity=ok?'1':'.45';btn.style.pointerEvents=ok?'auto':'none';}
+
+/* ── Restart Demo: reset ALL demo state ──
+   Accepted/completed loads, claimed rescues, SOS state, inputs, badges,
+   pay drill-down, every live timer, and any pending toast/navigation. */
+window.resetDemo = function() {
+  if (puTimer) { clearInterval(puTimer); puTimer = null; }
+  if (etaTimer) { clearInterval(etaTimer); etaTimer = null; }
+  if (rescueTimer) { clearInterval(rescueTimer); rescueTimer = null; }
+  if (sosTimer) { clearInterval(sosTimer); sosTimer = null; }
+  if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+  if (completeToastT) { clearTimeout(completeToastT); completeToastT = null; }
+  if (claimNavT) { clearTimeout(claimNavT); claimNavT = null; }
+  if (etaNavT) { clearTimeout(etaNavT); etaNavT = null; }
+  if (_toastTimer) { clearTimeout(_toastTimer); _toastTimer = null; }
+  const toast = document.getElementById('toast');
+  if (toast) { toast.classList.remove('show'); toast.textContent = ''; }
+
+  acceptedCardId = null;
+  completedCards.clear();
+  currentCardId = 'lc-featured';
+  currentLoad = LOADS['lc-featured'];
+
+  document.querySelectorAll('.load-card').forEach(c => c.classList.remove('selected','completed'));
+  document.querySelectorAll('.done-badge').forEach(b => b.remove());
+  const rb = document.getElementById('loads-ready-badge');
+  if (rb) rb.textContent = '5 Ready';
+
+  ['rc1','rc2'].forEach(id => {
+    const card = document.getElementById(id);
+    if (card && RC_HTML[id]) { card.innerHTML = RC_HTML[id]; card.className = RC_CLS[id]; }
+  });
+
+  document.querySelectorAll('#d-sossend .chip.sel').forEach(c => c.classList.remove('sel'));
+  const sf = document.getElementById('sos-send-final');
+  if (sf) { sf.style.opacity = '.45'; sf.style.pointerEvents = 'none'; }
+  const fb = document.getElementById('sos-final-btn');
+  if (fb) { fb.style.opacity = '.45'; fb.style.pointerEvents = 'none'; }
+  const hb = document.getElementById('sos-hooked-btn');
+  if (hb) { hb.style.opacity = '.45'; hb.style.pointerEvents = 'none'; }
+  ['sos-sign-down','sos-sign-rescue','gate-sign','signer-name'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.value = '';
+  });
+  const sc = document.getElementById('sos-countdown'); if (sc) sc.textContent = '12:00';
+  const sd = document.getElementById('sos-dist'); if (sd) sd.textContent = '9.4 mi';
+  const st = document.getElementById('sos-truck'); if (st) st.style.left = '88%';
+  const ss = document.getElementById('sos-summary'); if (ss) ss.textContent = '—';
+
+  const gb = document.getElementById('gate-badge'); if (gb) gb.style.display = 'none';
+  const dn = document.getElementById('dmg-no'); if (dn) dn.classList.add('active');
+  const dy = document.getElementById('dmg-yes'); if (dy) dy.classList.remove('active');
+
+  resetDelivery();
+  resetScan();
+  restoreThisLoad();
+  drillParent = null;
+  paySeg('load');
+  applyLoad();
+  navStack.length = 0;
+  DS('d-login', true);
+};
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
