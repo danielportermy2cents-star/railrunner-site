@@ -793,13 +793,26 @@ html,body{
 /* ══════════════════════════════════════════
    PAY BREAKDOWN
 ══════════════════════════════════════════ */
-.seg{display:flex;gap:5px;background:var(--bg);padding:4px;border-radius:100px}
+.seg{display:flex;gap:5px;background:#DCFCE7;padding:4px;border-radius:100px}
 .seg-btn{
   flex:1;padding:8px 6px;border:none;border-radius:100px;background:none;
   font-family:'Barlow',sans-serif;font-size:.74rem;font-weight:800;
-  color:var(--muted);cursor:pointer;transition:all .15s;
+  color:#166534;cursor:pointer;transition:all .15s;
 }
-.seg-btn.active{background:#fff;color:var(--brand);box-shadow:0 1px 5px rgba(0,0,0,.1)}
+.seg-btn.active{background:#16A34A;color:#fff;box-shadow:0 1px 5px rgba(22,163,74,.35)}
+/* Pay period buttons radiate very light green, one to the other, so a driver sees he can tap across Load / Day / Week / Month / Year (Daniel, Dec 31, 2026) */
+.seg .seg-btn{animation:payRadiate 2.5s ease-in-out infinite}
+.seg .seg-btn:nth-child(2){animation-delay:.5s}
+.seg .seg-btn:nth-child(3){animation-delay:1s}
+.seg .seg-btn:nth-child(4){animation-delay:1.5s}
+.seg .seg-btn:nth-child(5){animation-delay:2s}
+@keyframes payRadiate{0%,100%{box-shadow:0 0 0 0 rgba(134,239,172,0)}50%{box-shadow:0 0 0 6px rgba(134,239,172,.55);background:rgba(240,253,244,.85)}}
+.seg .seg-btn.active{animation:payRadiateActive 2.5s ease-in-out infinite}
+@keyframes payRadiateActive{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.45)}50%{box-shadow:0 0 0 7px rgba(22,163,74,0)}}
+/* The pay total card carries the same light-green radiance */
+#d-pay .pay-total{animation:payTotalGlow 2.5s ease-in-out infinite}
+@keyframes payTotalGlow{0%,100%{box-shadow:0 0 0 0 rgba(134,239,172,0)}50%{box-shadow:0 0 0 9px rgba(134,239,172,.35)}}
+@media (prefers-reduced-motion: reduce){.seg .seg-btn,#d-pay .pay-total{animation:none}}
 
 .pay-total{
   background:linear-gradient(135deg,#14532D 0%,#16A34A 100%);
@@ -1728,8 +1741,11 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
         </div>
         <div class="screen-body">
           <div class="seg">
-            <button class="seg-btn active" id="seg-load" onclick="paySeg('load')">This Load</button>
-            <button class="seg-btn" id="seg-week" onclick="paySeg('week')">This Week</button>
+            <button class="seg-btn active" id="seg-load" onclick="paySeg('load')">Load</button>
+            <button class="seg-btn" id="seg-day" onclick="paySeg('day')">Day</button>
+            <button class="seg-btn" id="seg-week" onclick="paySeg('week')">Week</button>
+            <button class="seg-btn" id="seg-month" onclick="paySeg('month')">Month</button>
+            <button class="seg-btn" id="seg-year" onclick="paySeg('year')">Year</button>
           </div>
 
           <!-- THIS LOAD -->
@@ -1806,6 +1822,47 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
             </p>
           </div>
 
+          <!-- TODAY -->
+          <div id="pay-day" style="display:none">
+            <div class="pay-total">
+              <div class="pay-total-lbl">Today So Far</div>
+              <div class="pay-total-val">$587.97</div>
+              <div class="pay-total-note">Friday · 1 of 2 loads delivered · 1 on the road</div>
+            </div>
+
+            <div class="pay-card" style="margin-top:10px">
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Load #RR-8842 · Delivered</div>
+                  <div class="week-desc">CSX Hulsey Yard → Walmart DC, McDonough · 40' reefer</div>
+                </div>
+                <div class="week-amt">$587.97</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">⏳</div>
+                <div class="week-t">
+                  <div class="week-name">Load #RR-8846 · In progress</div>
+                  <div class="week-desc">45' · high-value electronics · on the road now</div>
+                </div>
+                <div class="week-amt pending">$521.40 · pending</div>
+              </div>
+            </div>
+
+            <div class="payout-card" style="margin-top:9px">
+              <div class="payout-ic">📅</div>
+              <div class="payout-t">
+                <div class="payout-lbl">Next deposit</div>
+                <div class="payout-val">$587.97 · Friday 6 AM</div>
+                <div class="payout-sub">Direct deposit to Chase ••4412</div>
+              </div>
+            </div>
+
+            <p class="pay-note" style="margin-top:10px">
+              Today's second load pays the moment it's delivered — the day total updates on the spot.
+            </p>
+          </div>
+
           <!-- THIS WEEK -->
           <div id="pay-week" style="display:none">
             <div class="pay-total">
@@ -1877,6 +1934,108 @@ h1,h2,h3{font-family:'Barlow Semi Condensed','Barlow',sans-serif}</style>
             <p class="pay-note" style="margin-top:10px">
               Insurance is deducted automatically per load — never a monthly subscription.<br>
               Fuel and tolls are covered by Rail Runner on company loads.
+            </p>
+          </div>
+
+          <!-- THIS MONTH -->
+          <div id="pay-month" style="display:none">
+            <div class="pay-total">
+              <div class="pay-total-lbl">This Month</div>
+              <div class="pay-total-val">$27,338.00</div>
+              <div class="pay-total-note">52 loads · Dec 1–31 · avg $525.73/load</div>
+            </div>
+
+            <div class="pay-card" style="margin-top:10px">
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Week of Dec 1</div>
+                  <div class="week-desc">10 loads</div>
+                </div>
+                <div class="week-amt">$5,120.40</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Week of Dec 8</div>
+                  <div class="week-desc">11 loads</div>
+                </div>
+                <div class="week-amt">$5,664.90</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Week of Dec 15</div>
+                  <div class="week-desc">10 loads</div>
+                </div>
+                <div class="week-amt">$5,209.35</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">✅</div>
+                <div class="week-t">
+                  <div class="week-name">Week of Dec 22</div>
+                  <div class="week-desc">11 loads</div>
+                </div>
+                <div class="week-amt">$5,845.20</div>
+              </div>
+              <div class="week-row">
+                <div class="week-ic">⏳</div>
+                <div class="week-t">
+                  <div class="week-name">This week so far</div>
+                  <div class="week-desc">10 loads · Mon–Fri · still adding</div>
+                </div>
+                <div class="week-amt">$5,498.15</div>
+              </div>
+            </div>
+
+            <div class="payout-card" style="margin-top:9px">
+              <div class="payout-ic">📅</div>
+              <div class="payout-t">
+                <div class="payout-lbl">Deposits</div>
+                <div class="payout-val">$27,338.00 this month · paid every Friday</div>
+                <div class="payout-sub">Direct deposit to Chase ••4412</div>
+              </div>
+            </div>
+
+            <p class="pay-note" style="margin-top:10px">
+              Every week lands by direct deposit Friday 6 AM — the month total is the weeks added up.
+            </p>
+          </div>
+
+          <!-- THIS YEAR -->
+          <div id="pay-year" style="display:none">
+            <div class="pay-total">
+              <div class="pay-total-lbl">This Year</div>
+              <div class="pay-total-val">$315,138.80</div>
+              <div class="pay-total-note">615 loads · Jan–Dec 2026 · avg $512.42/load</div>
+            </div>
+
+            <div class="pay-card" style="margin-top:10px">
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">January</div><div class="week-desc">49 loads</div></div><div class="week-amt">$24,180.55</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">February</div><div class="week-desc">47 loads</div></div><div class="week-amt">$23,940.20</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">March</div><div class="week-desc">52 loads</div></div><div class="week-amt">$26,310.75</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">April</div><div class="week-desc">50 loads</div></div><div class="week-amt">$25,480.60</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">May</div><div class="week-desc">53 loads</div></div><div class="week-amt">$27,125.45</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">June</div><div class="week-desc">52 loads</div></div><div class="week-amt">$26,890.10</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">July</div><div class="week-desc">54 loads</div></div><div class="week-amt">$27,540.30</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">August</div><div class="week-desc">51 loads</div></div><div class="week-amt">$26,215.85</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">September</div><div class="week-desc">50 loads</div></div><div class="week-amt">$25,730.40</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">October</div><div class="week-desc">54 loads</div></div><div class="week-amt">$27,905.65</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">November</div><div class="week-desc">51 loads</div></div><div class="week-amt">$26,480.95</div></div>
+              <div class="week-row"><div class="week-ic">✅</div><div class="week-t"><div class="week-name">December</div><div class="week-desc">52 loads</div></div><div class="week-amt">$27,338.00</div></div>
+            </div>
+
+            <div class="payout-card" style="margin-top:9px">
+              <div class="payout-ic">🏆</div>
+              <div class="payout-t">
+                <div class="payout-lbl">Best month</div>
+                <div class="payout-val">October · $27,905.65 · 54 loads</div>
+                <div class="payout-sub">Strongest month of 2026</div>
+              </div>
+            </div>
+
+            <p class="pay-note" style="margin-top:10px">
+              A full year on Rail Runner — every load, every week, added up in one place.
             </p>
           </div>
         </div>
@@ -2465,25 +2624,16 @@ window.arriveRescue = function() {
 
 /* ── Pay breakdown segments ── */
 window.paySeg = function(which) {
-  const loadView = document.getElementById('pay-load');
-  const weekView = document.getElementById('pay-week');
-  const loadBtn  = document.getElementById('seg-load');
-  const weekBtn  = document.getElementById('seg-week');
-  const badge    = document.getElementById('pay-badge');
-
-  if (which === 'week') {
-    loadView.style.display = 'none';
-    weekView.style.display = 'block';
-    loadBtn.classList.remove('active');
-    weekBtn.classList.add('active');
-    if (badge) { badge.textContent = 'This Week'; }
-  } else {
-    weekView.style.display = 'none';
-    loadView.style.display = 'block';
-    weekBtn.classList.remove('active');
-    loadBtn.classList.add('active');
-    if (badge) { badge.textContent = 'This Load'; }
-  }
+  const periods = ['load','day','week','month','year'];
+  const labels  = {load:'This Load', day:'Today', week:'This Week', month:'This Month', year:'This Year'};
+  periods.forEach(p => {
+    const view = document.getElementById('pay-' + p);
+    const btn  = document.getElementById('seg-' + p);
+    if (view) view.style.display = (p === which) ? 'block' : 'none';
+    if (btn)  btn.classList.toggle('active', p === which);
+  });
+  const badge = document.getElementById('pay-badge');
+  if (badge) { badge.textContent = labels[which] || 'This Load'; }
   const scr = document.getElementById('driver-screen');
   if (scr) scr.scrollTop = 0;
 };
