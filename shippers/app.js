@@ -976,6 +976,7 @@ async function vPay(){
   let loadMap={};
   if(ids.length){const {data:ls}=await sb.from('loads').select('id,load_number,pickup_text,delivery_text').in('id',ids);
     loadMap=Object.fromEntries((ls||[]).map(l=>[l.id,l]));}
+  window._pays=pays||[]; window._payLoadMap=loadMap;
   app.innerHTML=`<h1>My pay</h1>
   <p class="sub">Every delivered load releases a pay record here. Cash out anytime — instantly to your debit card, or free on the standard schedule.</p>
   ${!d.stripe_account_id?`<div class="card"><h2>Set up payouts first</h2>
@@ -984,6 +985,7 @@ async function vPay(){
   :!d.stripe_payouts_enabled?`<div class="card"><h2>Stripe setup not finished</h2>
     <p class="sub">Your payout account is started but Stripe still needs a few details before money can move.</p>
     <button class="btn" onclick="stripeOnboard()">Finish Stripe setup</button></div>`:''}
+  ${payBreakdownHTML()}
   ${(pays||[]).map(p=>{const l=loadMap[p.load_id];return `<div class="load"><h3>${esc(l?.load_number||'Load')} ${l?`· ${esc(l.pickup_text)} → ${esc(l.delivery_text)}`:''}</h3>
     <span class="badge ${p.status==='paid'?'green':'gold'}">${esc(p.status)}</span>
     <strong>${money(p.amount_cents)}</strong>
@@ -997,7 +999,66 @@ async function vPay(){
       :p.payout_status==='failed'?'<br><span class="badge red">Payout failed</span> <span class="mut">Check your Stripe payout details, then try again or contact RailRunner.</span>'
       :''}</div>`}).join('')
     ||'<div class="card"><p class="sub">No pay records yet. Deliver a load and the record appears here automatically, ready to cash out.</p></div>'}`;
+  payGo('week');
 }
+/* ---------------- Driver pay breakdown: periods + drill-down ----------------
+   Same behavior as the driver demo (Daniel, Dec 31, 2026): Day / Week /
+   Month / Year buttons radiate light green one to the other; tap a month,
+   week, or day to open it; every level's rows add up to the total above
+   it. Computed from the driver's real driver_payments records, grouped
+   by pay record date. */
+let payState=null, payStack=[];
+function payDayOf(iso){ const d=new Date(iso); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function payAddDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function payMondayOf(d){ const x=new Date(d); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+function payInRange(start,end){ return (window._pays||[]).filter(p=>{ const t=payDayOf(p.created_at); return t>=start && t<end; }); }
+function paySumCents(list){ return list.reduce((s,p)=>s+(p.amount_cents||0),0); }
+function payBreakdownHTML(){ return `<div class="card"><h2>💰 Pay breakdown</h2>
+  <div class="payseg" id="payseg">
+    <button data-p="day" onclick="payGo('day')">Day</button>
+    <button data-p="week" onclick="payGo('week')">Week</button>
+    <button data-p="month" onclick="payGo('month')">Month</button>
+    <button data-p="year" onclick="payGo('year')">Year</button>
+  </div>
+  <div id="payview"></div></div>`; }
+window.payGo=function(period){
+  const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  payStack=[];
+  if(period==='day') payState={level:'day',start:today,end:payAddDays(today,1),label:'Today'};
+  else if(period==='week'){ const m=payMondayOf(today); payState={level:'week',start:m,end:payAddDays(m,7),label:'This week'}; }
+  else if(period==='month'){ payState={level:'month',start:new Date(today.getFullYear(),today.getMonth(),1),end:new Date(today.getFullYear(),today.getMonth()+1,1),label:'This month'}; }
+  else { payState={level:'year',start:new Date(today.getFullYear(),0,1),end:new Date(today.getFullYear()+1,0,1),label:'This year'}; }
+  renderPayBreakdown();
+};
+window.payDrill=function(level,startISO,endISO,label){
+  payStack.push(payState);
+  payState={level:level,start:new Date(startISO),end:new Date(endISO),label:label};
+  renderPayBreakdown();
+};
+window.payBack=function(){ if(payStack.length){ payState=payStack.pop(); renderPayBreakdown(); } };
+function renderPayBreakdown(){
+  const el=document.getElementById('payview'); if(!el||!payState) return;
+  document.querySelectorAll('#payseg button').forEach(b=>b.classList.toggle('active', b.dataset.p===payState.level));
+  const level=payState.level, start=payState.start, end=payState.end, label=payState.label;
+  const list=payInRange(start,end), total=paySumCents(list);
+  const fmtD=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  let rows='';
+  if(level==='day'){
+    rows = list.length ? list.map(p=>{ const l=(window._payLoadMap||{})[p.load_id]; return `<div class="payrow"><div class="payrow-t"><strong>${esc(l?.load_number||'Load')}</strong><br><span class="mut">${l?esc(l.pickup_text)+' → '+esc(l.delivery_text):''}</span></div><span class="badge ${p.status==='paid'?'green':'gold'}">${esc(p.status)}</span><strong>${money(p.amount_cents)}</strong></div>`; }).join('')
+      : '<p class="sub">No pay records on this day.</p>';
+  } else {
+    let subs=[];
+    if(level==='week'){ for(let i=0;i<7;i++){ const s=payAddDays(start,i); subs.push({level:'day',start:s,end:payAddDays(s,1),label:s.toLocaleDateString('en-US',{weekday:'short'})+' · '+fmtD(s)}); } }
+    else if(level==='month'){ let s=payMondayOf(start); while(s<end){ const we=payAddDays(s,7); subs.push({level:'week',start:new Date(Math.max(s,start)),end:new Date(Math.min(we,end)),label:'Week of '+fmtD(s)}); s=we; } }
+    else if(level==='year'){ for(let m=0;m<12;m++){ subs.push({level:'month',start:new Date(start.getFullYear(),m,1),end:new Date(start.getFullYear(),m+1,1),label:new Date(start.getFullYear(),m,1).toLocaleDateString('en-US',{month:'long'})}); } }
+    rows = subs.map(sp=>{ const sl=payInRange(sp.start,sp.end), st=paySumCents(sl); return `<div class="payrow tap" onclick="payDrill('${sp.level}','${sp.start.toISOString()}','${sp.end.toISOString()}','${sp.label}')"><div class="payrow-t"><strong>${sp.label}</strong><br><span class="mut">${sl.length} pay record${sl.length===1?'':'s'}</span></div><strong>${money(st)}</strong><span class="paychev">›</span></div>`; }).join('');
+  }
+  el.innerHTML=`${payStack.length?'<button class="btn small ghost" onclick="payBack()" style="margin:0 0 10px">‹ Back</button>':''}
+  <div class="paytotal"><div class="paytotal-l">${esc(label)}</div><div class="paytotal-v">${money(total)}</div><div class="paytotal-n">${list.length} pay record${list.length===1?'':'s'} · by pay record date</div></div>
+  <div style="margin-top:10px">${rows}</div>
+  ${level!=='day'?'<p class="sub" style="margin-top:8px">Tap a row to open it — every level adds up to the total above it.</p>':''}`;
+}
+
 window.stripeOnboard=async()=>{
   say('Opening Stripe setup…');
   try{
