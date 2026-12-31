@@ -149,6 +149,13 @@
   .sees{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   .sees button{background:var(--chip);border:0;color:var(--navy);font-weight:700;font-size:14px;padding:8px 15px;border-radius:999px;cursor:pointer;min-height:40px}
   .sees button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .journey li.dim{opacity:.35}
+  .viewPanel{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .viewPanel h3{font-family:"Barlow Semi Condensed",sans-serif;color:var(--navy);margin:0 0 8px;font-size:20px}
+  .viewPanel .vpLine{margin:4px 0;font-weight:600}
+  .viewPanel .vpNote{margin:10px 0 0;font-weight:600;color:var(--navy)}
+  .viewPanel .nums{margin-top:8px}
+  .viewPanel .nums b.big{font-size:19px}
 
   @media (max-width:900px){
     .trackGrid{grid-template-columns:1fr}
@@ -212,11 +219,6 @@
       <button type="button" class="chipbtn" id="dropChip" aria-pressed="false">Drop — pick up when ready</button>
     </div>
     <p class="mut" id="liveDropNote" aria-live="polite" style="margin:6px 0 0">Live load: the driver waits while the container is loaded.</p>
-    <div id="dropPickupAction" class="hidden" style="margin-top:12px">
-      <button type="button" class="sendDriverBtn" id="dropPickupBtn">Pick up</button>
-      <p class="driverStatus" id="dropDriverStatus" aria-live="polite"></p>
-    </div>
-
     <label for="shipDate">Ship date</label>
     <input id="shipDate" type="date">
 
@@ -241,6 +243,7 @@
     <input id="emailInput" type="email" autocomplete="email" value="shipper@example.com" placeholder="you@company.com">
 
     <button type="button" class="btn big" id="rateBtn">Get my estimate</button>
+    <p class="msg" id="formError" aria-live="polite"></p>
 
     <div class="deciding" id="deciding" aria-live="polite"><p class="mut">Pricing your lane&hellip;</p></div>
 
@@ -256,6 +259,7 @@
       </div>
       <button type="button" class="btn navy" id="confirmBtn">Confirm</button>
       <button type="button" class="btn ghost" id="changeBtn">Change</button>
+      <p class="msg" id="confirmError" aria-live="polite"></p>
     </div>
 
   </div>
@@ -326,6 +330,7 @@
         </svg>
       </div>
       <div id="journeyWrap" class="hidden">
+        <div class="viewPanel" id="viewPanel"></div>
         <div class="alert" id="alertBox"></div>
         <ol class="journey" id="journey"></ol>
       </div>
@@ -382,13 +387,13 @@
     {label:"45' High Cube", mult:1.18},
     {label:"53'", mult:1.28}
   ];
-  var state = { lane:0, laneMatched:true, size:1, live:true, step:0, driverSent:false };
+  var state = { lane:0, laneMatched:true, size:1, live:true, step:0, driverSent:false, viewer:"shipper" };
 
   /* Navigation — two fixed pills at the top-left. Home leaves the demo
      for the main site (target="_top"). Back steps back one stage inside
      the demo (tracking → booking → estimate → form) by restoring the
      snapshots below, keeping the visitor's entries in place; on the
-     first screen, with nothing to restore, it uses history back. */
+     first screen, with nothing to restore, it leaves for the main site. */
   var currentStage = "form";
   var navStack = [];
   function snapshot(){
@@ -432,19 +437,8 @@
     btn.disabled = snap.driverBtnDisabled;
     btn.textContent = snap.driverBtnText;
     btn.classList.toggle("sent", snap.driverBtnSent);
-    var dropBtn = $("dropPickupBtn");
-    if(dropBtn){
-      dropBtn.disabled = snap.driverBtnDisabled;
-      dropBtn.textContent = snap.driverBtnText;
-      dropBtn.classList.toggle("sent", snap.driverBtnSent);
-    }
     $("driverStatus").textContent = snap.driverStatusText;
     $("driverStatus").classList.toggle("open", snap.driverStatusOpen);
-    var dropStatus = $("dropDriverStatus");
-    if(dropStatus){
-      dropStatus.textContent = snap.driverStatusText;
-      dropStatus.classList.toggle("open", snap.driverStatusOpen);
-    }
     var banner = $("driverBanner");
     banner.textContent = snap.driverBannerText;
     banner.classList.toggle("open", snap.driverBannerOpen);
@@ -462,8 +456,8 @@
     cancelDriverAnim();
     if(navStack.length){
       restoreSnapshot(navStack.pop());
-    }else if(window.history.length>1){
-      window.history.back();
+    }else{
+      window.location.href="https://railrunner.my2cents.solutions/";
     }
   });
 
@@ -508,8 +502,6 @@
     var note=$("liveDropNote");
     note.classList.toggle("dropAlert", !state.live);
     notice.classList.toggle("dropAlert", !state.live);
-    var dropAction=$("dropPickupAction");
-    if(dropAction) dropAction.classList.toggle("hidden", state.live);
     if(state.live){
       note.textContent="Live load: the driver waits while the container is loaded.";
       heading.textContent="Live load — driver waits";
@@ -554,7 +546,7 @@
     $("destLabel").textContent=short;
   }
   ["originAddress","originCity","originState","originZip"].forEach(function(id){
-    $(id).addEventListener("input",function(){ syncRoute(); hideResult(); });
+    $(id).addEventListener("input",function(){ this.classList.remove("error"); syncRoute(); hideResult(); });
   });
   ["destAddress","destCity","destState","destZip"].forEach(function(id){
     $(id).addEventListener("input",function(){
@@ -563,7 +555,18 @@
     });
   });
   ["shipDate","weightInput","emailInput"].forEach(function(id){
-    $(id).addEventListener("input",hideResult);
+    $(id).addEventListener("input",function(){ this.classList.remove("error"); hideResult(); });
+  });
+
+  /* Ship date — clicking the field (or its calendar icon) opens the
+     native date picker where the browser supports showPicker(). */
+  var shipDateEl=$("shipDate");
+  shipDateEl.addEventListener("click",function(){
+    if(typeof shipDateEl.showPicker==="function"){
+      try{ shipDateEl.showPicker(); }catch(e){ shipDateEl.focus(); }
+    }else{
+      shipDateEl.focus();
+    }
   });
 
   /* How often — same behavior as the real quote form */
@@ -573,14 +576,61 @@
   fqInfo.addEventListener("click",function(){ fqNote.classList.toggle("hidden"); });
   syncFreq();
 
-  /* Who can see this load */
+  /* Who can see this load — three real views of the same load. The
+     shipper sees every step and every number; the receiver sees the
+     delivery end (final-mile steps highlighted); the rail yard sees
+     the container/chassis/seal numbers big with the yard steps
+     highlighted. renderJourney() applies the highlighting and fills
+     the per-view panel above the steps. */
   Array.prototype.forEach.call(document.querySelectorAll(".sees button"),function(btn){
     btn.addEventListener("click",function(){
       Array.prototype.forEach.call(document.querySelectorAll(".sees button"),function(b){
         b.setAttribute("aria-pressed", b===btn?"true":"false");
       });
+      state.viewer=btn.getAttribute("data-viewer")||"shipper";
+      renderJourney();
     });
   });
+  function viewerFocus(i, len){
+    if(state.viewer==="receiver") return i>=Math.max(0, len-5);
+    if(state.viewer==="yard") return i>=1 && i<=Math.min(5, len-1);
+    return true;
+  }
+  function escText(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function numCell(label, value, big){
+    return '<div><small>'+label+'</small><b'+(big?' class="big"':"")+'>'+escText(value)+'</b></div>';
+  }
+  function updateViewPanel(){
+    var panel=$("viewPanel");
+    if(!panel) return;
+    var load=$("numLoad").textContent, track=$("numTrack").textContent,
+        bol=$("numBol").textContent, cont=$("numContainer").textContent,
+        chas=$("numChassis").textContent, seal=$("numSeal").textContent;
+    if(state.viewer==="receiver"){
+      panel.innerHTML="<h3>Receiver view — delivery</h3>"
+        +'<p class="vpLine"><b>Deliver to:</b> '+escText(fullDest()||"—")+"</p>"
+        +'<p class="vpLine"><b>ETA:</b> '+escText(LANES[state.lane].eta)+(state.live?" · Live unload — the driver waits":" · Drop delivery")+"</p>"
+        +'<div class="nums">'
+        +numCell("BOL No.", bol)+numCell("Container", cont)+numCell("Seal", seal)
+        +"</div>"
+        +'<p class="vpNote">Have your receiving dock ready — the final-mile steps are highlighted below, and the driver will need the BOL number above to release the container.</p>';
+    }else if(state.viewer==="yard"){
+      panel.innerHTML="<h3>Rail yard view — gate &amp; yard</h3>"
+        +'<div class="nums">'
+        +numCell("Container", cont, true)+numCell("Chassis", chas, true)+numCell("Seal", seal, true)
+        +"</div>"
+        +'<p class="vpNote">Gate note: the driver checks in with the container, chassis and seal numbers above. Yard arrival and departure steps are highlighted below.</p>';
+    }else{
+      panel.innerHTML="<h3>Shipper view — full tracking</h3>"
+        +'<p class="vpLine">You see every step, pickup to delivery.</p>'
+        +'<div class="nums">'
+        +numCell("Load No.", load)+numCell("Tracking No.", track)+numCell("BOL No.", bol)
+        +numCell("Container", cont)+numCell("Chassis", chas)+numCell("Seal", seal)
+        +"</div>";
+    }
+  }
 
   function currentRate(){
     var lane=LANES[state.lane];
@@ -607,12 +657,49 @@
     return missing;
   }
 
-  $("rateBtn").addEventListener("click",function(){
-    if(destMissing()){
-      var first=document.querySelector("input.error");
-      if(first) first.focus();
-      return;
+  /* Required-field validation — pickup address, delivery address and
+     a usable email must all be present before an estimate or a
+     booking. Anything missing is named in a red message and the
+     offending fields are outlined. */
+  function validateRequired(){
+    var missing=[], firstBad=null;
+    function need(id, label){
+      var el=$(id);
+      if(!val(id)){ el.classList.add("error"); missing.push(label); if(!firstBad) firstBad=el; }
+      else el.classList.remove("error");
     }
+    need("originAddress","pickup street address");
+    need("originCity","pickup city");
+    need("originState","pickup state");
+    need("originZip","pickup ZIP");
+    need("destAddress","delivery street address");
+    need("destCity","delivery city");
+    need("destState","delivery state");
+    need("destZip","delivery ZIP");
+    var email=val("emailInput"), at=email.indexOf("@");
+    if(!(at>0 && email.indexOf(".", at)>at+1)){
+      $("emailInput").classList.add("error");
+      missing.push("your email");
+      if(!firstBad) firstBad=$("emailInput");
+    }else{
+      $("emailInput").classList.remove("error");
+    }
+    return { missing:missing, firstBad:firstBad };
+  }
+  function showMissing(el, check){
+    if(!check.missing.length){
+      el.classList.remove("err");
+      el.textContent="";
+      return false;
+    }
+    el.textContent="Please add: "+check.missing.join(", ")+".";
+    el.classList.add("err");
+    if(check.firstBad) check.firstBad.focus();
+    return true;
+  }
+
+  $("rateBtn").addEventListener("click",function(){
+    if(showMissing($("formError"), validateRequired())) return;
     var btn=this;
     btn.disabled=true;
     $("result").classList.remove("open");
@@ -658,14 +745,14 @@
     "Traveling to the next rail yard",
     "Arrived — ready for final mile",
     "Picked up",
-    "In route",
+    "En route",
     "30 minutes away",
     "Delivered"
   ];
   var STEPS_TRUCK=[
     "Driver on the way to pickup",
     "Picked up",
-    "In route",
+    "En route",
     "30 minutes away",
     "Delivered"
   ];
@@ -685,6 +772,7 @@
       li.innerHTML='<span class="jdot">'+(i<state.step?"&#10003;":(i===state.step?"&#9679;":""))+'</span><span>'+text+'</span>';
       if(i<state.step) li.className="done";
       else if(i===state.step) li.className="now";
+      if(!viewerFocus(i, arr.length)) li.classList.add("dim");
       list.appendChild(li);
     });
     var pts=markers(), p=pts[Math.min(state.step,pts.length-1)];
@@ -700,6 +788,7 @@
     }else{
       alertBox.classList.remove("open");
     }
+    updateViewPanel();
   }
 
   var journeyTimer=null;
@@ -744,12 +833,13 @@
   }
 
   $("confirmBtn").addEventListener("click",function(){
+    if(showMissing($("confirmError"), validateRequired())) return;
     if(currentStage !== "booked") pushHistory("booked");
     bookLoad(false);
   });
 
   function setDriverMessage(text, confirmed){
-    [$("driverStatus"), $("dropDriverStatus")].forEach(function(status){
+    [$("driverStatus")].forEach(function(status){
       if(!status) return;
       status.textContent=text;
       status.classList.add("open");
@@ -793,7 +883,7 @@
     }
     if(currentStage !== "tracking") pushHistory("tracking");
     state.driverSent=true;
-    var btns=[$("sendDriverBtn"), $("dropPickupBtn")].filter(Boolean);
+    var btns=[$("sendDriverBtn")];
     btns.forEach(function(btn){ btn.disabled=true; btn.textContent="Driver is on the way"; });
     setDriverMessage("Driver is on the way", false);
     $("driverPath").setAttribute("opacity","1");
@@ -810,8 +900,6 @@
     },1800);
   }
   $("sendDriverBtn").addEventListener("click",sendDriver);
-  var dropPickupBtnEl=$("dropPickupBtn");
-  if(dropPickupBtnEl) dropPickupBtnEl.addEventListener("click",sendDriver);
 
   /* Email Rail Runner — opens Gmail's compose screen in the top-level
      page with the demo load details pre-filled, addressed to RailRunner. */
