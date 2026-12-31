@@ -114,6 +114,10 @@ th{color:var(--navy)}
 #scan-view.h5 video{border-radius:12px;background:#000}
 .scanrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px dashed var(--line);padding:10px 0;flex-wrap:wrap}
 .scanlog{border-top:1px dashed var(--line);padding:8px 0}
+/* Scan buttons radiate — orange to pale orange with a spreading glow — so a driver can see they must be pressed to start the scan (Daniel, Dec 31, 2026) */
+.btn.scan-pulse{animation:scanRadiate 1.6s ease-in-out infinite}
+@keyframes scanRadiate{0%,100%{background:#F26A1B;box-shadow:0 0 0 0 rgba(242,106,27,.55)}50%{background:#FBD9BE;box-shadow:0 0 0 12px rgba(242,106,27,0)}}
+@media (prefers-reduced-motion: reduce){.btn.scan-pulse{animation:none}}
 .bigok{font-size:19px;font-weight:800;color:var(--green)}
 .bigwarn{font-size:17px;font-weight:800;color:var(--red)}
 .dl-step{display:flex;gap:12px;margin:16px 0;align-items:flex-start;text-align:left}

@@ -2167,7 +2167,7 @@ async function fillScan(l,myD){
     ${SCAN_TYPES.map(t=>{ const b=(l[t.field]||'').trim(); const s=latest[t.key];
       return `<div class="scanrow"><div><strong>${t.icon} ${t.label}</strong><br>
       <span class="mut">On the booking: <strong>${b?esc(b):'— not given —'}</strong></span> ${badge(s)}</div>
-      <div><button class="btn small" onclick="openScanner('${l.id}','${t.key}')">📷 Scan</button>
+      <div><button class="btn small scan-pulse" onclick="openScanner('${l.id}','${t.key}')">📷 Scan</button>
       <label class="btn small ghost" style="margin:8px 0 0">Photo<input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanPhoto(this,'${l.id}','${t.key}')"></label></div></div>`; }).join('')}
     </div>`;
   } else if(list.length){
